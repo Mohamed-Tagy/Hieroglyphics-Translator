@@ -1,0 +1,34 @@
+# Versions are not pinned yet. The first member to get a working setup pins
+# the exact versions here through a pull request (GUIDELINES.md section 8).
+# Install the PyTorch build that matches your GPU first: https://pytorch.org
+
+# Core
+numpy
+pandas
+pillow
+pyyaml
+tqdm
+matplotlib
+
+# Classical vision and machine learning (Track A, scoring)
+scikit-learn
+scikit-image
+opencv-python
+
+# Deep learning (Tracks B, C, D)
+torch
+torchvision
+timm
+transformers
+
+# Detection (Track E)
+ultralytics
+sahi
+pycocotools
+
+# Demo
+gradio
+
+# Development
+pytest
+black
