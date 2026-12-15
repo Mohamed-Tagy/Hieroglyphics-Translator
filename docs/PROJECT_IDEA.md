@@ -108,7 +108,7 @@ A normal classifier always answers, even for a damaged sign or one it never saw.
 
 Asking a language model to "tell the story behind the inscription" invites invented history. Published translation results in this field are also shaky: a 2026 reproducibility study [9] re-ran a system reported at 61.5 BLEU and obtained 37.0, and traced part of the gap to test sentences that were also in the training data. Collecting and labelling cartouche photos is a project of its own.
 
-**Fix:** Tour Guide Mode becomes a lookup table from Gardiner code to a short, sourced description. No generated history. Cartouches are out of scope for 22 December.
+**Fix:** Tour Guide Mode becomes a lookup table from Gardiner code to a short description copied from the Unicode hieroglyph data file [10]. No generated history. Cartouches are out of scope for 22 December. The details are under "The glossary" in Part 2.
 
 ### 14. The repository name promises translation
 
@@ -154,11 +154,27 @@ picture
 [4] crop each box --> classifier --> Gardiner code + score  Tracks A, B, C, D
    |
    v
-[5] look up the code in the glossary
+[5] look up the code in the glossary                        Track E
    |
    v
 picture with labelled boxes (demo)
 ```
+
+### The glossary
+
+This is what is left of the proposal's Tour Guide Mode. For each detected sign the demo shows a short description, for example `G17`: "An owl."
+
+- **Owner:** Track E, because the demo shows it.
+- **File:** `data/glossary.csv`, stored in Git, one row per code in `labels.json`.
+- **Source:** `Unikemet.txt` from the Unicode Character Database, version 16.0.0 [10]. For each hieroglyph it gives a description, a function and, where there is one, a sound value. It also gives the code used by the JSesh editor, which is the Gardiner code for standard signs (`G17`, `N35A`, `Aa1`).
+- **How it is built:** a script matches each label to the file's JSesh code and copies the text unchanged. Nobody types or rewrites a description, and no language model writes one.
+- **What the demo says:** the text is shown as a sign description with its source. The demo states that it is not a translation.
+
+Checked on 2026-12-15: the file covers 5,067 hieroglyphs; 3,740 have a code in Gardiner form, and 3,187 of those have a description. How many of our own labels are covered is unknown until `labels.json` exists. A label with no description is shown as "No description available".
+
+The function field uses three terms the demo can explain in one line each. A phonemogram stands for a sound. A logogram stands for a whole word. A classifier is not read aloud; it marks the kind of word that comes before it.
+
+Not included: stories, history written by us or by a model, and cartouche recognition.
 
 ### The unified dataset
 
@@ -218,7 +234,7 @@ Each member owns one model family, reviews the paper behind it, and has one shar
 | B | CNN | Fine-tuned ResNet-50; Glyphnet | GPU | [8] Barucci et al., 2021 | Report PDF |
 | C | Metric learning | Siamese MobileNetV2 with nearest prototype | GPU | [1] Fuentes-Jimenez et al., 2025 | Poster, slides, video |
 | D | Transformer | Frozen DINOv2 with prototypes, k-nearest neighbours, linear layer | Colab or Kaggle | [7] Oquab et al., 2024 | Shared scoring code |
-| E | Detector and pipeline | One-class YOLO detector with sliced inference | GPU | [2] Golyadkin et al., ICCV 2025 | Demo app |
+| E | Detector and pipeline | One-class YOLO detector with sliced inference | GPU | [2] Golyadkin et al., ICCV 2025 | Demo app and glossary |
 
 Three members have NVIDIA GPUs and take B, C and E. The two members on free Colab or Kaggle take A and D, which need little or no training. Names are filled in [decisions.md](decisions.md).
 
@@ -344,3 +360,4 @@ Poster, slides and the two-minute video are also graded. Put their dates in [dec
 7. M. Oquab et al. DINOv2: Learning Robust Visual Features without Supervision. TMLR, 2024. https://arxiv.org/abs/2304.07193
 8. A. Barucci et al. A Deep Learning Approach to Ancient Egyptian Hieroglyphs Classification. IEEE Access 9, 2021. Authors' code: https://github.com/GAIA-IFAC-CNR/Glyphnet PyTorch version: https://github.com/alexeyev/glyphnet-pytorch
 9. A. Toutou et al. Data Contamination in Neural Hieroglyphic Translation: A Reproducibility Study. arXiv:2605.07453, 2026. https://arxiv.org/abs/2605.07453
+10. The Unicode Consortium. Unikemet.txt, Unicode Character Database, version 16.0.0, 2024. https://www.unicode.org/Public/16.0.0/ucd/Unikemet.txt Terms of use: https://www.unicode.org/terms_of_use.html

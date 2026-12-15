@@ -10,7 +10,7 @@ Newest entries at the bottom. One entry per decision: date, what was decided, wh
 | B, CNN + report | to fill in | | Local GPU |
 | C, metric learning + poster, slides, video | to fill in | | Local GPU |
 | D, transformer + scoring code | to fill in | | Colab or Kaggle |
-| E, detector, pipeline + demo | to fill in | | Local GPU |
+| E, detector, pipeline + demo and glossary | to fill in | | Local GPU |
 
 ## Dates
 
@@ -48,3 +48,10 @@ Newest entries at the bottom. One entry per decision: date, what was decided, wh
 - Git workflow: short branches, pull request to `main`, one approval from another track.
 - Compute: three members have NVIDIA GPUs (tracks B, C, E); two use free Colab or Kaggle (tracks A, D).
 - The data from proposal reference [3] is not used, because its public availability could not be confirmed.
+
+### 2026-12-15: Tour Guide Mode becomes a glossary
+
+- The proposal's stretch goal (Tour Guide Mode) is kept only as a glossary: the demo shows a short description for each detected sign. No stories, no generated history, no cartouche recognition.
+- Owner: Track E. File: `data/glossary.csv`. Source: `Unikemet.txt`, Unicode Character Database 16.0.0. Text is copied unchanged by a script. Rules are in [GUIDELINES.md](../GUIDELINES.md), section 5.
+- Why: a generated story can contain invented history that nobody on the team can check, and cartouche photos would need their own labelled dataset.
+- Not yet known: how many of our labels have a description. Check once `labels.json` exists.

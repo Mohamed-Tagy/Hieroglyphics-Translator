@@ -55,7 +55,7 @@ Rules specific to "Review and implement":
 | B | CNN | Fine-tuned ResNet-50; Glyphnet | GPU | Barucci et al., 2021 | Report PDF |
 | C | Metric learning | Siamese MobileNetV2 with nearest prototype | GPU | Fuentes-Jimenez et al., 2025 | Poster, slides, video |
 | D | Transformer | Frozen DINOv2 with prototypes, k-NN, linear layer | Colab or Kaggle | Oquab et al., 2024 (DINOv2) | Shared scoring code |
-| E | Detector and pipeline | One-class YOLO detector with sliced inference | GPU | Golyadkin et al., ICCV 2025 (MEH) | Demo app |
+| E | Detector and pipeline | One-class YOLO detector with sliced inference | GPU | Golyadkin et al., ICCV 2025 (MEH) | Demo app and glossary |
 
 Member names for each track are recorded in [docs/decisions.md](docs/decisions.md).
 
@@ -80,7 +80,8 @@ Hieroglyphics-Translator/
 │   ├── raw/               downloads, untouched            (not in Git)
 │   ├── interim/           temporary files                 (not in Git)
 │   ├── processed/         unified crops and pages         (not in Git)
-│   └── splits/            crops.csv, pages.csv, labels.json (in Git)
+│   ├── splits/            crops.csv, pages.csv, labels.json (in Git)
+│   └── glossary.csv       sign descriptions for the demo  (in Git) (E)
 ├── src/hieroglyph/        all reusable code
 │   ├── data/              build the unified dataset, loaders      (A)
 │   ├── evaluation/        metrics and tables                      (D)
@@ -160,6 +161,25 @@ Track A builds the unified dataset from Pyramid of Unas, MMM and MEH. Download s
 | P2, rare signs | Same models as P1 | P1 test results grouped by training examples per sign: 0, 1, 2 to 5, 6 to 20, more than 20 |
 | P3, style shift | `split_p3 == train` | `split_p3 == test` (held-out styles, shared classes only) |
 
+### Glossary
+
+Track E builds `data/glossary.csv`, the sign descriptions the demo shows next to each detected sign. It is for the demo only and is never used for training or scoring.
+
+| Column | Meaning |
+|---|---|
+| `label` | Gardiner code, exactly as in `labels.json` |
+| `codepoint` | Unicode code point of the sign, for example `U+13153` |
+| `description` | The `kEH_Desc` text, copied unchanged, for example `An owl.` |
+| `function` | The `kEH_Func` text, copied unchanged, for example `Phonemogram` |
+| `sound` | The `kEH_FVal` text, copied unchanged, for example `m`; empty if the source has none |
+| `source` | `Unikemet 16.0.0`, or a full citation for a row added by hand |
+
+- **Source:** `Unikemet.txt` from the Unicode Character Database, version 16.0.0, downloaded to `data/raw/unicode/`. Link in [data/README.md](data/README.md).
+- **Built by a script, not by hand.** The script matches each label to the file's `kEH_JSesh` code and copies the fields. One row per label in `labels.json`.
+- **No written or generated text.** Nobody writes a description from memory, and no AI tool writes or rewrites one. A row added by hand needs a citation to a published source in `source`, and the reviewer checks it.
+- **Missing entries stay visible.** A label with no match keeps its row with empty fields, and the demo shows "No description available". The pull request states how many labels have a description.
+- **Wording in the demo:** the text is shown as a sign description with its source, and the demo says it is not a translation.
+
 ---
 
 ## 6. Predictions and scoring contract
@@ -214,6 +234,7 @@ So the pipeline and demo can use any track's model, each classifier provides one
   - MMM and MEH: CC BY-SA 4.0. Credit the authors.
   - DINOv2: Apache 2.0. DINOv3 has a custom licence and gated download; use it only if the member accepts those terms.
   - Ultralytics YOLO: AGPL-3.0.
+  - Unicode `Unikemet.txt` (glossary source): Unicode terms of use, https://www.unicode.org/terms_of_use.html. Cite the Unicode Character Database and its version.
 - Own photos or web images used for qualitative tests: record source, licence and date in a small table next to the images. Test only, never training.
 - No API keys, tokens or passwords in the repository, in notebooks or in prompts pasted into AI tools.
 
