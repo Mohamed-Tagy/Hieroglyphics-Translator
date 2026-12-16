@@ -1,0 +1,23 @@
+# Settings for building the unified dataset.
+# Build with:  python scripts/build_dataset.py configs/data/data-v1.yaml
+
+data_tag: data-v1
+
+# Only decides the order of groups that have exactly the same size.
+seed: 0
+
+# Target share of signs for train, validation, test.
+fractions: [0.7, 0.1, 0.2]
+
+# A style with at least this many documents is split by whole document.
+# A style with fewer is cut by reading order inside each document.
+min_documents_for_group_split: 3
+
+# MMM styles left out. GLH is a copy of the Pyramid of Unas crops (same 171
+# classes, same images), so keeping it would put the same signs in train and test.
+mmm_drop_styles: [GLH]
+
+# Protocol P3, style shift: train on drawn, printed and font signs,
+# test on photographed carved-stone signs.
+p3_train_styles: [ABD, BIO, DEN, MED, SPL, STH, UNC]
+p3_test_styles: [BAH, STN]

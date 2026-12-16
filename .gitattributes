@@ -1,0 +1,2 @@
+# Split files are compared by hash across machines, so keep one line ending.
+data/splits/** text eol=lf
