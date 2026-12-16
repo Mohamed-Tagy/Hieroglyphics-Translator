@@ -1,0 +1,141 @@
+{
+ "data_tag": "data-v1",
+ "crops_total": 36245,
+ "crops_labelled": 35831,
+ "crops_unknown": 414,
+ "meh_non_egypt_boxes_skipped": 362,
+ "classes_total": 817,
+ "classes_in_train": 751,
+ "crops_by_source": {
+  "meh": {
+   "train": 14043,
+   "val": 2002,
+   "test": 4005
+  },
+  "mmm": {
+   "train": 7661,
+   "val": 1798,
+   "test": 2526
+  },
+  "unas": {
+   "train": 2940,
+   "val": 455,
+   "test": 815
+  }
+ },
+ "crops_by_style": {
+  "ABD": {
+   "train": 2054,
+   "val": 293,
+   "test": 587
+  },
+  "BAH": {
+   "train": 177,
+   "val": 65,
+   "test": 118
+  },
+  "BIO": {
+   "train": 334,
+   "val": 273,
+   "test": 322
+  },
+  "DEN": {
+   "train": 685,
+   "val": 217,
+   "test": 227
+  },
+  "MED": {
+   "train": 971,
+   "val": 139,
+   "test": 277
+  },
+  "SPL": {
+   "train": 544,
+   "val": 215,
+   "test": 251
+  },
+  "STH": {
+   "train": 439,
+   "val": 63,
+   "test": 125
+  },
+  "STN": {
+   "train": 598,
+   "val": 85,
+   "test": 171
+  },
+  "UNC": {
+   "train": 1859,
+   "val": 448,
+   "test": 448
+  },
+  "meh": {
+   "train": 14043,
+   "val": 2002,
+   "test": 4005
+  },
+  "unas": {
+   "train": 2940,
+   "val": 455,
+   "test": 815
+  }
+ },
+ "notes": {
+  "var": 99,
+  "damaged": 96,
+  "uncertain": 121,
+  "hierat": 18,
+  "uncertain+hierat": 2
+ },
+ "classes_by_training_examples": {
+  ">20": 151,
+  "1": 157,
+  "0": 66,
+  "6-20": 231,
+  "2-5": 212
+ },
+ "test_crops_by_training_examples": {
+  ">20": 6306,
+  "6-20": 684,
+  "2-5": 202,
+  "1": 32,
+  "0": 57
+ },
+ "pages_by_source": {
+  "meh": {
+   "train": 34,
+   "val": 9,
+   "test": 13
+  },
+  "unas": {
+   "train": 7,
+   "val": 1,
+   "test": 2
+  }
+ },
+ "boxes_by_split": {
+  "train": 16983,
+  "val": 2457,
+  "test": 4820
+ },
+ "p3": {
+  "train_styles": [
+   "ABD",
+   "BIO",
+   "DEN",
+   "MED",
+   "SPL",
+   "STH",
+   "UNC"
+  ],
+  "test_styles": [
+   "BAH",
+   "STN"
+  ],
+  "train": 9123,
+  "val": 1648,
+  "test": 1214,
+  "train_classes": 516,
+  "test_crops_with_class_in_train": 1214
+ }
+}
