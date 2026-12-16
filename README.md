@@ -47,6 +47,8 @@ On Linux, Colab or Kaggle the activate line is `source .venv/bin/activate`. If y
 
 Then follow [data/README.md](data/README.md) to download the datasets.
 
+To score the prediction files in `results/predictions/`, run `python scripts/score_predictions.py`. The tables go to `results/metrics/`.
+
 ## Repository layout
 
 ```

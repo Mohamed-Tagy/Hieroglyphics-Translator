@@ -69,3 +69,15 @@ Built by the Track D member, because nothing had been pushed for the dataset by 
 - **New columns in `crops.csv`:** `page_id`, `raw_label`, `note`. GUIDELINES.md section 5 is updated.
 - **Changed from the plan of 11 December:** MMM contributes 11,985 signs, not 16,015. P2 gets a group for classes with no training example (66 classes, 57 test signs).
 - **Still to do:** tag the merge commit `data-v1`. Every member then runs the two build commands in `data/README.md`.
+
+### 2026-12-16: Scoring code for classifiers
+
+Written by the Track D member. Rules are in [GUIDELINES.md](../GUIDELINES.md), section 6.
+
+- **One command.** `python scripts/score_predictions.py` reads every prediction file and writes `results/metrics/classification_runs.csv` and `classification_summary.csv`.
+- **Headline row.** `main`: test signs whose class has at least one training example. `UNKNOWN` signs are never scored.
+- **Macro-F1 and balanced accuracy** average over the classes that have test signs. A class that is only predicted has no term of its own.
+- **P2 groups** use the recall and F1 each class has in `main`, so the groups average back to the `main` macro-F1.
+- **A wrong file gives no numbers.** A missing crop, an extra crop, a label outside `labels.json` or a bad file name stops the script.
+- **Prediction file rules made exact:** P1 files hold every `split == test` row, `UNKNOWN` rows included. Model names have no underscore. `top5` starts with `pred_label`.
+- **Not covered yet:** detection scores (mAP) and the end-to-end pipeline F1. The contract has no top-5 accuracy; the `top5` column is checked but not scored.
