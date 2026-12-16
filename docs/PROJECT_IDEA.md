@@ -185,7 +185,7 @@ Built once, by Track A, and used by everyone. Nobody trains on a private copy.
 | Dataset | What it is | Size | Goes into | Licence |
 |---|---|---|---|---|
 | Pyramid of Unas [5] | Black-and-white book plates, every sign boxed and labelled | 10 pictures, 4,210 crops (179 UNKNOWN), 171 classes | Crops and pages | Research use; the authors ask that you have access to the source book. Read the dataset README. |
-| MMM [6] | Single-sign crops grouped by writing style | 16,015 crops, 10 styles | Crops | CC BY-SA 4.0 |
+| MMM [6] | Single-sign crops grouped by writing style | 16,015 crops, 10 styles; 11,985 used (style GLH is a copy of Unas and is left out) | Crops | CC BY-SA 4.0 |
 | MEH [2] | Full pages with a box and Gardiner code per sign | 56 pages | Pages; signs cut out as extra crops | CC BY-SA 4.0 |
 
 MMM crops per style: ABD 2,934; BAH 360; BIO 929; DEN 1,129; GLH 4,030; MED 1,387; SPL 1,010; STH 627; STN 854; UNC 2,755.
@@ -207,8 +207,8 @@ Three protocols use these splits:
 | Protocol | Train on | Test on | Answers |
 |---|---|---|---|
 | P1, standard | Train split, all sources | Test split, all sources; also reported per source | How good is each model overall? |
-| P2, rare signs | Same models as P1 | P1 test results grouped by training examples per sign: 1, 2 to 5, 6 to 20, more than 20 | Which model copes with rare signs? |
-| P3, style shift | All styles except the held-out ones | The held-out styles, shared classes only | Which model loses least when the style changes? |
+| P2, rare signs | Same models as P1 | P1 test results grouped by training examples per sign: 0, 1, 2 to 5, 6 to 20, more than 20 | Which model copes with rare signs? |
+| P3, style shift | MMM styles ABD, BIO, DEN, MED, SPL, STH, UNC (drawn, printed and font signs) | MMM styles BAH and STN (photographed carved stone) | Which model loses least when the style changes? |
 
 P2 needs no extra training. P3 needs one extra training run per trained model. The held-out styles are chosen during the data audit and written in [decisions.md](decisions.md).
 
@@ -223,6 +223,8 @@ Confirm and write down:
 - Whether MEH pages are photos or drawings.
 
 **Fallback.** If the unified dataset is not frozen by the evening of 13 December, everyone starts on Unas crops alone and MMM and MEH are merged in when ready.
+
+**Outcome of the audit (16 December).** The dataset is built: 36,245 signs, 817 classes, 66 pages. The Unas pictures and box files were obtained. MMM style GLH turned out to be a copy of the Unas crops and is left out. Styles that come from a single document are cut by reading order instead of by document. The full list of findings and decisions is in [decisions.md](decisions.md), and the counts are in `data/splits/summary.json`.
 
 ### The five tracks
 
