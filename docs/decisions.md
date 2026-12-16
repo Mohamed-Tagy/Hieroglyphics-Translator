@@ -33,8 +33,7 @@ Newest entries at the bottom. One entry per decision: date, what was decided, wh
 
 ## Open questions
 
-- Which MMM styles are held out for protocol P3? Decide in the data audit.
-- Are the Unas page pictures and box files obtainable? If not, the detector uses MEH only.
+- What does each MMM style code stand for? The dataset does not say and the paper is not open access.
 - What is the instructor's policy on disclosing AI assistance? Ask, then record the answer here.
 - Is the repository to be renamed, given that translation is out of scope?
 
@@ -55,3 +54,18 @@ Newest entries at the bottom. One entry per decision: date, what was decided, wh
 - Owner: Track E. File: `data/glossary.csv`. Source: `Unikemet.txt`, Unicode Character Database 16.0.0. Text is copied unchanged by a script. Rules are in [GUIDELINES.md](../GUIDELINES.md), section 5.
 - Why: a generated story can contain invented history that nobody on the team can check, and cartouche photos would need their own labelled dataset.
 - Not yet known: how many of our labels have a description. Check once `labels.json` exists.
+
+### 2026-12-16: Unified dataset built (`data-v1`)
+
+Built by the Track D member, because nothing had been pushed for the dataset by 16 December. Numbers are in `data/splits/summary.json`.
+
+- **Unas source.** The author's original archive is used. It has the ten page pictures and the box files, so the detector can use Unas pages as planned.
+- **MMM style GLH is left out.** It is a copy of the Unas crops: the same 171 classes and the same images, padded to a square. Keeping it would put the same signs in train and test.
+- **MEH `Non-egypt` boxes are left out** (362 boxes). They are not hieroglyphs.
+- **Size.** 36,245 signs (4,210 Unas, 11,985 MMM, 20,050 MEH), 817 classes, 66 pages (10 Unas, 56 MEH). 414 signs are `UNKNOWN`.
+- **Split rule.** Never by single sign. A style with three or more documents is split by whole document. A style from one document (ABD, MED, STH, STN) is cut by reading order: 70% train, 10% validation, 20% test.
+- **P3.** Train on MMM styles ABD, BIO, DEN, MED, SPL, STH, UNC (drawn, printed and font signs). Test on BAH and STN (photographed carved stone). Unas and MEH are not used in P3.
+- **Remarks in MEH labels.** Uncertain signs become `UNKNOWN`. Damaged, variant and hieratic signs keep their code; the remark is in the `note` column.
+- **New columns in `crops.csv`:** `page_id`, `raw_label`, `note`. GUIDELINES.md section 5 is updated.
+- **Changed from the plan of 11 December:** MMM contributes 11,985 signs, not 16,015. P2 gets a group for classes with no training example (66 classes, 57 test signs).
+- **Still to do:** tag the merge commit `data-v1`. Every member then runs the two build commands in `data/README.md`.

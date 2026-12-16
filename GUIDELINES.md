@@ -136,18 +136,26 @@ Track A builds the unified dataset from Pyramid of Unas, MMM and MEH. Download s
 | `label` | Cleaned Gardiner code, or `UNKNOWN` |
 | `source` | `unas`, `mmm` or `meh` |
 | `style` | `unas`, the MMM style code (`ABD`, `BAH`, ...), or `meh` |
-| `group` | The picture, source document or page the crop came from |
+| `group` | The unit that was kept in one split: a Unas picture, an MMM document or part of one, a MEH document |
 | `split` | `train`, `val` or `test` for protocols P1 and P2 |
 | `split_p3` | `train`, `val`, `test` or `unused` for the style-shift protocol P3 |
+| `page_id` | The page the sign is on (Unas and MEH); empty for MMM |
+| `raw_label` | The label exactly as the source dataset gives it |
+| `note` | Empty, or a remark from the source: `damaged`, `var`, `hierat`, `uncertain` |
 
-**`data/splits/pages.csv`** lists every full page with `page_id`, `path`, `source`, `group`, `split`. Boxes are exported in COCO format, one class named `sign`, as `data/splits/pages_train.json`, `pages_val.json` and `pages_test.json`.
+**`data/splits/pages.csv`** lists every full page with `page_id`, `image_id`, `path`, `source`, `group`, `split`, `width`, `height`, `boxes`. Boxes are exported in COCO format, one class named `sign`, as `data/splits/pages_train.json`, `pages_val.json` and `pages_test.json`. Each box also carries its `crop_id` and Gardiner `label`.
 
 **`data/splits/labels.json`** maps each Gardiner code to a class number. All tracks use this mapping and no other.
 
+**`data/splits/summary.json`** holds the counts of the current build. **`data/splits/unmapped_labels.txt`** lists every raw label that became `UNKNOWN`.
+
 ### Rules
 
-- **Split by group.** One Unas picture, one MMM source document or one MEH page is never in two splits. Crops and pages use the same groups, so no classifier has seen a sign from a test page.
+- **Split by group, never by single sign.** A style with three or more documents is split by whole document (Unas pictures, MEH documents, MMM styles BAH, BIO, DEN, SPL, UNC). A style that comes from one document (MMM styles ABD, MED, STH, STN) is cut by reading order: the first 70% of its signs are train, the next 10% validation, the last 20% test. Crops and pages use the same groups, so no classifier has seen a sign from a test page.
+- **MMM style GLH is left out.** It is a copy of the Pyramid of Unas crops. Keeping it would put the same signs in train and test.
+- **MEH boxes labelled `Non-egypt` are left out** of both crops and pages. They are not hieroglyphs.
 - **Label clean-up.** Trim spaces. Write the category letters as Gardiner does (`A` to `Z` without `J`, and `Aa`). Remove leading zeros from the number (`G017` becomes `G17`). A variant letter is upper case (`N35A`). Anything that does not fit is set to `UNKNOWN` and listed in `data/splits/unmapped_labels.txt`. Nothing is dropped silently.
+- **Remarks in MEH labels** (`S29*damaged*`). A sign marked uncertain (`?`) becomes `UNKNOWN`. A sign marked damaged, variant or hieratic keeps its code, and the remark goes in `note`.
 - **`UNKNOWN` rows** are never used for training or for the main scores.
 - **Test rows whose label has no training example** are reported in their own group, not in the main scores.
 - **Do not resize or change crops on disk** beyond what Track A's build script does. Each track resizes and augments in its own loader and records the input size in its config.
@@ -159,7 +167,9 @@ Track A builds the unified dataset from Pyramid of Unas, MMM and MEH. Download s
 |---|---|---|
 | P1, standard | `split == train` | `split == test`, reported overall and per source |
 | P2, rare signs | Same models as P1 | P1 test results grouped by training examples per sign: 0, 1, 2 to 5, 6 to 20, more than 20 |
-| P3, style shift | `split_p3 == train` | `split_p3 == test` (held-out styles, shared classes only) |
+| P3, style shift | `split_p3 == train`: MMM styles ABD, BIO, DEN, MED, SPL, STH, UNC (drawn, printed and font signs) | `split_p3 == test`: MMM styles BAH and STN (photographed carved stone) |
+
+P3 uses MMM only; Unas and MEH rows are `unused`. Its validation rows are the P1 validation rows of the seven training styles.
 
 ### Glossary
 
