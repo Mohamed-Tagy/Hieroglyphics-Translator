@@ -32,3 +32,8 @@ def processed_dir() -> Path:
 def splits_dir() -> Path:
     """crops.csv, pages.csv, labels.json and the COCO files. Stored in Git."""
     return REPO_ROOT / "data" / "splits"
+
+
+def results_dir() -> Path:
+    """Prediction files, score tables and figures. Stored in Git."""
+    return REPO_ROOT / "results"
