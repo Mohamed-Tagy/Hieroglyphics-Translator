@@ -16,7 +16,8 @@ data/
 ├── interim/      temporary files made while building
 ├── processed/    the unified dataset
 │   ├── crops/    one image per sign
-│   └── pages/    full pictures for the detector
+│   ├── pages/    full pictures for the detector
+│   └── features/ numbers computed from the crops by a frozen network (Track D)
 ├── splits/       crops.csv, pages.csv, pages_*.json, labels.json, summary.json   (in Git)
 └── glossary.csv  sign descriptions for the demo, built by Track E  (in Git)
 ```
@@ -50,6 +51,8 @@ Checked against the downloaded files on 2026-12-16.
 - [x] MEH pages are a mix: photographs of stone monuments, line drawings and printed book pages.
 - [x] Labels that could not be mapped are listed in `splits/unmapped_labels.txt`.
 - [x] Findings written in [docs/decisions.md](../docs/decisions.md).
+- [x] No crop image is in more than one split (pixel content compared on 2026-12-17). 14 pairs of identical crops exist, each pair inside one document: 13 in MEH, 1 in MMM style UNC.
+- [ ] One of those pairs has two different labels in the source: `mmm_UNC4_103` (`D52`) and `mmm_UNC4_200` (`D53`) are the same image. Kept as the source gives it.
 - [ ] Meaning of each MMM style code. Not documented in the dataset; the paper is not open access. The descriptions used so far come from looking at the images.
 
 ## Building

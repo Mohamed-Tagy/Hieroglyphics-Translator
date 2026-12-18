@@ -49,6 +49,8 @@ Then follow [data/README.md](data/README.md) to download the datasets.
 
 To score the prediction files in `results/predictions/`, run `python scripts/score_predictions.py`. The tables go to `results/metrics/`.
 
+Track D: to compute the frozen DINOv2 features of every crop, run `python scripts/extract_features.py --config configs/transformer/dinov2-small.yaml`. They go to `data/processed/features/` (not in Git). The first run downloads the network (about 88 MB) from Hugging Face.
+
 ## Repository layout
 
 ```
