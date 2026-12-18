@@ -39,6 +39,11 @@ def splits_dir() -> Path:
     return REPO_ROOT / "data" / "splits"
 
 
+def models_dir() -> Path:
+    """Trained weights and saved prototypes. Not stored in Git."""
+    return REPO_ROOT / "models"
+
+
 def results_dir() -> Path:
     """Prediction files, score tables and figures. Stored in Git."""
     return REPO_ROOT / "results"
