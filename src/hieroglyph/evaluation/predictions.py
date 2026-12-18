@@ -55,11 +55,14 @@ def _some(values: Iterable[str], limit: int = 5) -> str:
     return shown if len(values) <= limit else f"{shown}, ... ({len(values)} in total)"
 
 
-def check_predictions(table: pd.DataFrame, expected_ids: set[str], labels: Iterable[str]) -> None:
+def check_predictions(
+    table: pd.DataFrame, expected_ids: set[str], labels: Iterable[str], split: str = "test"
+) -> None:
     """Raise ``ValueError`` unless the table has exactly one valid row per expected crop.
 
-    ``expected_ids`` are the test crops of the protocol. ``labels`` are the
-    codes of ``labels.json``.
+    ``expected_ids`` are the crops of the protocol in the split named by
+    ``split`` (used in the error messages). ``labels`` are the codes of
+    ``labels.json``.
     """
     ids = table["crop_id"]
     repeated = ids[ids.duplicated()]
@@ -68,11 +71,11 @@ def check_predictions(table: pd.DataFrame, expected_ids: set[str], labels: Itera
 
     extra = set(ids) - expected_ids
     if extra:
-        raise ValueError(f"crop not in the test split: {_some(extra)}")
+        raise ValueError(f"crop not in the {split} split: {_some(extra)}")
 
     missing = expected_ids - set(ids)
     if missing:
-        raise ValueError(f"test crop missing from the file: {_some(missing)}")
+        raise ValueError(f"{split} crop missing from the file: {_some(missing)}")
 
     known = set(labels)
     unknown = set(table["pred_label"]) - known
