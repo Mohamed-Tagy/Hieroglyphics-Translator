@@ -54,10 +54,14 @@ def load_labels(path: Path | None = None) -> list[str]:
     return list(json.loads(path.read_text(encoding="utf-8")))
 
 
-def expected_crop_ids(crops: pd.DataFrame, protocol: str) -> set[str]:
-    """Return the crops a prediction file of this protocol must cover."""
+def expected_crop_ids(crops: pd.DataFrame, protocol: str, split: str = "test") -> set[str]:
+    """Return the crops a prediction file of this protocol must cover.
+
+    ``split`` is ``test`` for the files of the report, or ``val`` for files that
+    are only used to choose settings.
+    """
     column = SPLIT_COLUMN[protocol]
-    return set(crops.loc[crops[column] == "test", "crop_id"])
+    return set(crops.loc[crops[column] == split, "crop_id"])
 
 
 def training_counts(crops: pd.DataFrame, protocol: str) -> dict[str, int]:
@@ -85,10 +89,15 @@ def score_subset(name: str, rows: pd.DataFrame) -> dict:
     return score_counts(name, per_class_counts(list(rows["label"]), list(rows["pred_label"])))
 
 
-def score_run(crops: pd.DataFrame, predictions: pd.DataFrame, protocol: str) -> pd.DataFrame:
-    """Score one checked prediction table. Returns one row per subset."""
+def score_run(
+    crops: pd.DataFrame, predictions: pd.DataFrame, protocol: str, split: str = "test"
+) -> pd.DataFrame:
+    """Score one checked prediction table. Returns one row per subset.
+
+    With ``split="val"`` the validation signs are scored by the same rules.
+    """
     column = SPLIT_COLUMN[protocol]
-    test = crops[(crops[column] == "test") & (crops["label"] != UNKNOWN)]
+    test = crops[(crops[column] == split) & (crops["label"] != UNKNOWN)]
     test = test.merge(predictions[["crop_id", "pred_label"]], on="crop_id", how="left")
 
     counts = training_counts(crops, protocol)
@@ -114,11 +123,14 @@ def score_run(crops: pd.DataFrame, predictions: pd.DataFrame, protocol: str) -> 
     return pd.DataFrame(rows, columns=SCORE_COLUMNS)
 
 
-def score_folder(folder: Path, crops: pd.DataFrame, labels: Iterable[str]) -> pd.DataFrame:
+def score_folder(
+    folder: Path, crops: pd.DataFrame, labels: Iterable[str], split: str = "test"
+) -> pd.DataFrame:
     """Check and score every ``.csv`` file in a folder of prediction files.
 
     Returns one row per run and subset. The first file that breaks the
     contract stops everything, with the file name in the error message.
+    ``split`` says which crops the files hold: ``test`` or ``val``.
     """
     labels = list(labels)
     tables = []
@@ -126,10 +138,11 @@ def score_folder(folder: Path, crops: pd.DataFrame, labels: Iterable[str]) -> pd
         try:
             run = parse_run_name(path.name)
             predictions = read_predictions(path)
-            check_predictions(predictions, expected_crop_ids(crops, run["protocol"]), labels)
+            expected = expected_crop_ids(crops, run["protocol"], split)
+            check_predictions(predictions, expected, labels, split)
         except ValueError as error:
             raise ValueError(f"{path.name}: {error}") from error
-        scores = score_run(crops, predictions, run["protocol"])
+        scores = score_run(crops, predictions, run["protocol"], split)
         scores.insert(0, "run", path.stem)
         for position, key in enumerate(["track", "model", "protocol", "seed"], start=1):
             scores.insert(position, key, run[key])

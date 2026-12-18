@@ -214,6 +214,10 @@ One row for every test crop of that protocol. No rows skipped.
 - `pred_label` and every code in `top5` must be in `labels.json`. `top5` starts with `pred_label`.
 - A file that breaks one of these rules is not scored at all. The scoring script stops and names the file and the problem.
 
+### Validation predictions (optional)
+
+To choose a setting, a track may write a file with the same name and columns for the **validation** crops (`split == val`, or `split_p3 == val` for P3) into `results/predictions/validation/`. `python scripts/score_predictions.py --split val` scores those files by the same rules and writes the tables to `results/metrics/validation/`. These numbers are for choosing settings. They are not results of the report, and they never replace the test files.
+
 ### Detector and pipeline predictions
 
 - Detector: `results/predictions/det_<model>_<variant>.json` in COCO results format (`image_id`, `category_id` = 1, `bbox` as x, y, width, height, `score`).

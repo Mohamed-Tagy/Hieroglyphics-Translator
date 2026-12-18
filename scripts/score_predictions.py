@@ -2,12 +2,18 @@
 
 Usage:
     python scripts/score_predictions.py
+    python scripts/score_predictions.py --split val
     python scripts/score_predictions.py --predictions some/folder --out other/folder
 
 Reads ``results/predictions/*.csv`` and writes two files to ``results/metrics/``:
 
 * ``classification_runs.csv``: one row per run and group of test signs.
 * ``classification_summary.csv``: the same, averaged over the seeds of a model.
+
+With ``--split val`` it scores validation predictions instead, by the same rules:
+it reads ``results/predictions/validation/*.csv`` and writes the two files to
+``results/metrics/validation/``. Those numbers are for choosing settings. They
+are not results of the report.
 
 A file that breaks the contract of GUIDELINES.md section 6 stops the script
 with a message that names the file. Nothing is written in that case.
@@ -24,12 +30,18 @@ from hieroglyph.utils import paths
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--predictions", type=Path, default=paths.results_dir() / "predictions")
-    parser.add_argument("--out", type=Path, default=paths.results_dir() / "metrics")
+    parser.add_argument("--split", choices=["test", "val"], default="test")
+    parser.add_argument("--predictions", type=Path)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
 
+    # Validation files live one folder down, so they can never be mixed with test files.
+    sub = "validation" if args.split == "val" else ""
+    args.predictions = args.predictions or paths.results_dir() / "predictions" / sub
+    args.out = args.out or paths.results_dir() / "metrics" / sub
+
     try:
-        runs = score_folder(args.predictions, load_crops(), load_labels())
+        runs = score_folder(args.predictions, load_crops(), load_labels(), args.split)
     except ValueError as error:
         raise SystemExit(f"Not scored. {error}")
     if runs.empty:
@@ -44,7 +56,8 @@ def main() -> None:
     columns = ["track", "model", "protocol", "n_seeds", "n_signs"]
     columns += ["top1_mean", "macro_f1_mean", "balanced_accuracy_mean"]
     print(main_rows[columns].to_string(index=False, float_format="%.4f"))
-    print(f"\n{runs['run'].nunique()} run(s) scored. Tables written to {args.out}")
+    print(f"\n{runs['run'].nunique()} run(s) scored on the {args.split} split.")
+    print(f"Tables written to {args.out}")
 
 
 if __name__ == "__main__":
