@@ -29,6 +29,11 @@ def processed_dir() -> Path:
     return data_dir() / "processed"
 
 
+def features_dir() -> Path:
+    """Features computed from the crops by a frozen network. Not stored in Git."""
+    return processed_dir() / "features"
+
+
 def splits_dir() -> Path:
     """crops.csv, pages.csv, labels.json and the COCO files. Stored in Git."""
     return REPO_ROOT / "data" / "splits"

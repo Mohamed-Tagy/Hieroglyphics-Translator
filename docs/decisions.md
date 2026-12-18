@@ -68,7 +68,7 @@ Built by the Track D member, because nothing had been pushed for the dataset by 
 - **Remarks in MEH labels.** Uncertain signs become `UNKNOWN`. Damaged, variant and hieratic signs keep their code; the remark is in the `note` column.
 - **New columns in `crops.csv`:** `page_id`, `raw_label`, `note`. GUIDELINES.md section 5 is updated.
 - **Changed from the plan of 11 December:** MMM contributes 11,985 signs, not 16,015. P2 gets a group for classes with no training example (66 classes, 57 test signs).
-- **Still to do:** tag the merge commit `data-v1`. Every member then runs the two build commands in `data/README.md`.
+- **Tag.** The merge commit of the dataset pull request is tagged `data-v1` (done on 16 December). Every member runs the two build commands in `data/README.md`.
 
 ### 2026-12-16: Scoring code for classifiers
 
@@ -81,3 +81,17 @@ Written by the Track D member. Rules are in [GUIDELINES.md](../GUIDELINES.md), s
 - **A wrong file gives no numbers.** A missing crop, an extra crop, a label outside `labels.json` or a bad file name stops the script.
 - **Prediction file rules made exact:** P1 files hold every `split == test` row, `UNKNOWN` rows included. Model names have no underscore. `top5` starts with `pred_label`.
 - **Not covered yet:** detection scores (mAP) and the end-to-end pipeline F1. The contract has no top-5 accuracy; the `top5` column is checked but not scored.
+
+### 2026-12-17: Frozen DINOv2 features (Track D)
+
+Written by the Track D member. Nothing is trained in this step.
+
+- **One command.** `python scripts/extract_features.py --config configs/transformer/dinov2-small.yaml` runs every crop through the network once and saves the result in `data/processed/features/dinov2-small/` (not in Git, about 110 MB). It takes two to four minutes on a laptop GPU.
+- **Network.** `facebook/dinov2-small` from Hugging Face at a fixed revision (Apache 2.0). 22.1 million weights, all frozen.
+- **Preparing a crop.** Pad it to a square with its own border colour, resize to 224 x 224, scale the colours as the network expects. The preparation that ships with the model cuts out the centre of the picture, which removes the ends of long signs, so it is not used.
+- **What is saved.** Two tables with one row per crop and 384 numbers per row: the summary token (`cls`) and the mean of the patch tokens (`patch_mean`). Which one the classifiers use is chosen on the validation split later.
+- **All 36,245 crops are processed**, `UNKNOWN` and P3 `unused` rows included, so every protocol reads the same files.
+- **TF32 is switched off.** With this GPU shortcut on, the same crop gave slightly different features in a batch of 32 than in a batch of 256 (up to 0.06 on values around 2). With it off the batch size no longer matters, and two full runs gave identical files.
+- **First look, validation split only, not a result.** Give each validation sign the label of its most similar training sign. DINOv2 features: 69.8% correct. Raw pixels (32 x 32, grey): 71.7%. So for plain nearest-neighbour matching the network shows no clear advantage over pixels yet. Prototypes and the linear layer are the real test.
+- **Other ways to prepare a crop were worse** in the same check: stretch 65.9%, the model's own centre cut 60.8%, 112 x 112 input 62.0%. A 448 x 448 input gave 70.6% but took about six times as long.
+- **Requirements are not pinned in this step.** The versions that worked are written into `meta.json` next to the features (Python 3.14.7, torch 2.14.1, transformers 5.27.1). Pinning them for everyone could break Colab, which runs another Python version; this needs a team decision.

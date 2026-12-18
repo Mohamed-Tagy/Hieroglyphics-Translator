@@ -1,0 +1,14 @@
+# Features of every crop from a frozen DINOv2 ViT-S/14 (Track D).
+# Run: python scripts/extract_features.py --config configs/transformer/dinov2-small.yaml
+# Nothing is trained, so there is no seed.
+
+name: dinov2-small          # folder name under data/processed/features/
+data_tag: data-v1
+
+model: facebook/dinov2-small                         # Hugging Face, Apache 2.0
+revision: ed25f3a31f01632728cabb09d1542f84ab7b0056   # exact version of the weights
+patch_size: 14              # the network cuts the picture into 14 x 14 pixel patches
+
+image_size: 224             # 224 / 14 = 16, so 16 x 16 = 256 patches per crop
+resize_mode: pad            # pad: keep the sign's shape. stretch: fill the square.
+batch_size: 256
