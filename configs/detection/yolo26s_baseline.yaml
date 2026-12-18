@@ -1,0 +1,11 @@
+data_tag: data-v1
+model: yolo26s.pt
+imgsz: 512
+batch: 1
+epochs: 50
+patience: 15
+seed: 0
+workers: 0
+mosaic: 0.0
+conf: 0.25
+run_name: yolo26s_baseline_seed0
