@@ -95,3 +95,17 @@ Written by the Track D member. Nothing is trained in this step.
 - **First look, validation split only, not a result.** Give each validation sign the label of its most similar training sign. DINOv2 features: 69.8% correct. Raw pixels (32 x 32, grey): 71.7%. So for plain nearest-neighbour matching the network shows no clear advantage over pixels yet. Prototypes and the linear layer are the real test.
 - **Other ways to prepare a crop were worse** in the same check: stretch 65.9%, the model's own centre cut 60.8%, 112 x 112 input 62.0%. A 448 x 448 input gave 70.6% but took about six times as long.
 - **Requirements are not pinned in this step.** The versions that worked are written into `meta.json` next to the features (Python 3.14.7, torch 2.14.1, transformers 5.27.1). Pinning them for everyone could break Colab, which runs another Python version; this needs a team decision.
+
+### 2026-12-19: Nearest-prototype classifier (Track D) and validation scoring
+
+Written by the Track D member. Nothing is trained in this step.
+
+- **Two models, one command each.** `python scripts/run_prototypes.py --config configs/transformer/dinov2-small-proto_p1.yaml` (one prototype per class) and the same with `dinov2-small-proto-style_p1.yaml` (one prototype per class and writing style, from the `style` column of the training rows). The test sign's own style is never used.
+- **How a sign is classified.** Scale every feature to length 1, average the training features of a class (or of a class in one style), and give a new sign the class of the most similar prototype (cosine similarity). The `score` column is `(1 + cosine) / 2`.
+- **Settings were chosen on validation**, before any test file was written: the `cls` table (better than `patch_mean` and than both joined), and no subtraction of the training mean (no clear gain).
+- **First P1 results (test, `main`, 7,224 signs).** One prototype per class: top-1 0.363, macro-F1 0.359, balanced accuracy 0.415. One per class and style: 0.532, 0.465, 0.497. Files: `results/metrics/classification_runs.csv`.
+- **Why one prototype per class is weak here.** 472 of the 751 training classes are written in two or more styles, and the average of several styles is close to none of them. On validation, 88% of its wrong answers went to a class with fewer training examples than the true class. The nearest single training sign gets 0.698 on validation where the class prototype gets 0.418.
+- **MEH is the hard source** for both models (test top-1 0.292 and 0.348).
+- **The score does not separate right from wrong well** (median 0.90 when right, 0.89 when wrong, one prototype per class), so it is a poor confidence threshold for the pipeline as it is.
+- **Validation predictions get their own folder.** `results/predictions/validation/` holds files in the same format for the validation crops, and `python scripts/score_predictions.py --split val` scores them by the same rules into `results/metrics/validation/`. Any track may use it. The default behaviour of the scoring script is unchanged.
+- **Prototypes are saved** to `models/transformer/<run>.npz` (not in Git), for the `load` / `predict` interface that comes later.
