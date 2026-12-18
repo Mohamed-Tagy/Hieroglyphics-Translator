@@ -1,0 +1,14 @@
+{
+  "weights_path": "C:\\Users\\youse\\Downloads\\CV Hiro\\Hieroglyphics-Translator\\models\\yolo\\yolo26s_baseline_seed0\\weights\\best.pt",
+  "model": "yolo26s.pt",
+  "split": "val",
+  "mode": "map",
+  "conf": 0.001,
+  "iou": 0.7,
+  "max_det": 1000,
+  "imgsz": 512,
+  "seed": 0,
+  "num_predictions": 8091,
+  "num_pages_hit_max_det": 5,
+  "data_version": "data-v1"
+}
