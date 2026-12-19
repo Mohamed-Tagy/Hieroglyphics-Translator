@@ -17,4 +17,5 @@ inference:
   conf: 0.25
   map_conf: 0.001
   max_det: 1000
+  map_max_det: 3000
   iou: 0.7

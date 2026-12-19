@@ -78,12 +78,13 @@ def main(argv: list[str] | None = None) -> None:
         )
         raise SystemExit(1)
 
+    max_det = inf_cfg["map_max_det"] if args.mode == "map" else inf_cfg["max_det"]
     preds = predict_unsliced_coco(
         weights_path=weights,
         split=args.split,
         conf=conf,
         imgsz=inf_cfg["imgsz"],
-        max_det=inf_cfg["max_det"],
+        max_det=max_det,
         iou=inf_cfg["iou"],
         mode=args.mode,
         model_name=model_name,

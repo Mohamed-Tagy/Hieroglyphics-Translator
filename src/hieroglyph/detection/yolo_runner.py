@@ -58,6 +58,7 @@ def get_inference_config(cfg: dict[str, Any]) -> dict[str, Any]:
         "conf": float(src.get("conf", 0.25)),
         "map_conf": float(src.get("map_conf", 0.001)),
         "max_det": int(src.get("max_det", 1000)),
+        "map_max_det": int(src.get("map_max_det", src.get("max_det", 3000))),
         "iou": float(src.get("iou", 0.7)),
     }
 
