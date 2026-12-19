@@ -1,0 +1,29 @@
+# Track B: CNN ResNet-50, protocol P3 (style shift), data tag data-v1.
+# Rows come from split_p3 only. Test styles are the held-out carved-stone
+# styles BAH and STN. num_classes is the number of Gardiner codes that appear
+# in both P3 train and P3 test. The training script rebuilds that map from
+# crops.csv and checks that it is 192. Train and validation rows of other
+# codes stay in the split counts and are ignored by the loss.
+seed: 0
+model_name: "resnet50"
+protocol: "p3"
+data_tag: data-v1
+
+data:
+  csv_path: "data/splits/crops.csv"
+  labels_map_path: "data/splits/labels.json"
+  num_classes: 192
+  img_size: 224
+  split_column: "split_p3"
+
+training:
+  batch_size: 64
+  epochs: 8
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  max_weight: 50.0
+
+saving:
+  checkpoint_dir: "models/cnn/resnet50_p3"
+  prediction_dir: "results/predictions"
+  output_name: "b_resnet50_p3_seed0.csv"

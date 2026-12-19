@@ -12,7 +12,12 @@ from torchvision import transforms
 from tqdm import tqdm
 
 # Import modules from src package
-from hieroglyph.classification.cnn.dataset import HieroglyphCropDataset
+from hieroglyph.classification.cnn.dataset import (
+    HieroglyphCropDataset,
+    active_class_map,
+    check_p3_contract,
+    protocol_from_config,
+)
 from hieroglyph.classification.cnn.model import get_resnet50_model
 from hieroglyph.classification.cnn.loss import get_weighted_cross_entropy_loss
 
@@ -37,6 +42,7 @@ def main():
 
     # Set seed
     set_seed(config["seed"])
+    protocol = protocol_from_config(config)
 
     # Define transforms
     train_transform = transforms.Compose([
@@ -53,34 +59,65 @@ def main():
         transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
     ])
 
-    # Load Datasets (Train on split='train', Tune on split='val')
-    train_dataset = HieroglyphCropDataset(
-        csv_path=config["data"]["csv_path"],
-        labels_map_path=config["data"]["labels_map_path"],
-        split="train",
-        transform=train_transform
+    # P1: labels.json indices, rows from the split column.
+    # P3: shared train/test codes renumbered from 0, rows from split_p3.
+    class_map = active_class_map(
+        config["data"]["csv_path"],
+        config["data"]["labels_map_path"],
+        protocol,
     )
+    if len(class_map) != config["data"]["num_classes"]:
+        raise ValueError(
+            f"{protocol} class map has {len(class_map)} codes, "
+            f"but the config says num_classes={config['data']['num_classes']}."
+        )
 
-    val_dataset = HieroglyphCropDataset(
-        csv_path=config["data"]["csv_path"],
-        labels_map_path=config["data"]["labels_map_path"],
-        split="val",
-        transform=val_transform
-    )
+    dataset_kwargs = {
+        "csv_path": config["data"]["csv_path"],
+        "labels_map_path": config["data"]["labels_map_path"],
+        "protocol": protocol,
+        "class_map": class_map,
+    }
+    train_dataset = HieroglyphCropDataset(split="train", transform=train_transform, **dataset_kwargs)
+    val_dataset = HieroglyphCropDataset(split="val", transform=val_transform, **dataset_kwargs)
+    # Count the test rows here. This does not predict or score them.
+    test_dataset = HieroglyphCropDataset(split="test", transform=None, **dataset_kwargs)
 
-    # Load DataLoaders
+    print(f"{protocol.upper()} train count: {len(train_dataset)}")
+    print(f"{protocol.upper()} validation count: {len(val_dataset)}")
+    print(f"{protocol.upper()} test count: {len(test_dataset)}")
+    print(f"Active {protocol.upper()} class count: {len(class_map)}")
+    if protocol == "p3":
+        check_p3_contract(config["data"]["csv_path"])
+        outside_train = int((~train_dataset.df["label"].isin(class_map)).sum())
+        outside_val = int((~val_dataset.df["label"].isin(class_map)).sum())
+        print(f"P3 train rows outside the active class space: {outside_train}")
+        print(f"P3 validation rows outside the active class space: {outside_val}")
+        print(
+            "P3 loss ignores those rows (target -1). "
+            "The head only has the Gardiner codes shared by P3 train and P3 test."
+        )
+
+    # Load DataLoaders. The smoke test stays in this process: extra workers
+    # on Windows keep running after the two-batch break.
     batch_size = config["training"]["batch_size"]
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=2, pin_memory=True)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=2, pin_memory=True)
+    num_workers = 0 if args.smoke_test else 2
+    train_loader = DataLoader(
+        train_dataset, batch_size=batch_size, shuffle=True, num_workers=num_workers, pin_memory=True
+    )
+    val_loader = DataLoader(
+        val_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=True
+    )
 
     # Initialize Model, Loss and Optimizer
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = get_resnet50_model(num_classes=config["data"]["num_classes"], pretrained=True).to(device)
+    model = get_resnet50_model(num_classes=len(class_map), pretrained=True).to(device)
 
     criterion = get_weighted_cross_entropy_loss(
         csv_path=config["data"]["csv_path"],
         labels_map_path=config["data"]["labels_map_path"],
-        max_weight=config["training"]["max_weight"]
+        max_weight=config["training"]["max_weight"],
+        protocol=protocol,
     ).to(device)
 
     optimizer = optim.AdamW(
@@ -125,6 +162,17 @@ def main():
         for batch in tqdm(train_loader, desc="Training"):
             images = batch["image"].to(device)
             targets = batch["label_idx"].to(device)
+            # P1 train targets are all valid class indices. P3 uses -1 for a
+            # crop whose code is outside the shared class space; that loss
+            # ignores those rows, and so does this accuracy.
+            valid = targets >= 0
+            n_valid = int(valid.sum().item())
+            batch_count += 1
+            if n_valid == 0:
+                if args.smoke_test and batch_count >= 2:
+                    print("Smoke test: stopping training after 2 batches.")
+                    break
+                continue
 
             optimizer.zero_grad()
             outputs = model(images)
@@ -132,16 +180,17 @@ def main():
             loss.backward()
             optimizer.step()
 
-            running_loss += loss.item() * images.size(0)
+            running_loss += loss.item() * n_valid
             _, preds = torch.max(outputs, 1)
-            correct += (preds == targets).sum().item()
-            total += targets.size(0)
+            correct += (preds[valid] == targets[valid]).sum().item()
+            total += n_valid
 
-            batch_count += 1
             if args.smoke_test and batch_count >= 2:
                 print("Smoke test: stopping training after 2 batches.")
                 break
 
+        if total == 0:
+            raise RuntimeError("No training rows in the active class space were seen.")
         epoch_loss = running_loss / total
         epoch_acc = correct / total
         print(f"Train Loss: {epoch_loss:.4f} | Train Acc: {epoch_acc:.4f}")
@@ -157,23 +206,37 @@ def main():
             for batch in tqdm(val_loader, desc="Validation"):
                 images = batch["image"].to(device)
                 targets = batch["label_idx"].to(device)
+                valid = targets >= 0
+                n_valid = int(valid.sum().item())
+                val_batch_count += 1
+                if n_valid == 0:
+                    if args.smoke_test and val_batch_count >= 2:
+                        print("Smoke test: stopping validation after 2 batches.")
+                        break
+                    continue
 
                 outputs = model(images)
                 loss = criterion(outputs, targets)
 
-                val_loss += loss.item() * images.size(0)
+                val_loss += loss.item() * n_valid
                 _, preds = torch.max(outputs, 1)
-                val_correct += (preds == targets).sum().item()
-                val_total += targets.size(0)
+                val_correct += (preds[valid] == targets[valid]).sum().item()
+                val_total += n_valid
 
-                val_batch_count += 1
                 if args.smoke_test and val_batch_count >= 2:
                     print("Smoke test: stopping validation after 2 batches.")
                     break
 
+        if val_total == 0:
+            raise RuntimeError("No validation rows in the active class space were seen.")
         val_epoch_loss = val_loss / val_total
         val_epoch_acc = val_correct / val_total
         print(f"Val Loss: {val_epoch_loss:.4f} | Val Acc: {val_epoch_acc:.4f}")
+
+        # A two-batch smoke test is not a trained model. Leave models/ alone.
+        if args.smoke_test:
+            print("Smoke test: checkpoints were not saved.")
+            continue
 
         # Save latest checkpoint
         checkpoint_state = {
@@ -182,8 +245,11 @@ def main():
             "optimizer_state_dict": optimizer.state_dict(),
             "best_val_acc": best_val_acc,
             "val_acc": val_epoch_acc,
-            "val_loss": val_epoch_loss
+            "val_loss": val_epoch_loss,
         }
+        if protocol == "p3":
+            checkpoint_state["protocol"] = protocol
+            checkpoint_state["class_to_idx"] = class_map
         torch.save(checkpoint_state, latest_ckpt_path)
 
         # Save best checkpoint
