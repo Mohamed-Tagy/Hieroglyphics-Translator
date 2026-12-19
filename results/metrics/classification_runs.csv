@@ -1,0 +1,10 @@
+run,track,model,protocol,seed,subset,n_signs,n_classes,top1,macro_f1,balanced_accuracy
+b_resnet50_p1_seed0,b,resnet50,p1,0,main,7224,512,0.514396,0.444490,0.508677
+b_resnet50_p1_seed0,b,resnet50,p1,0,source_meh,3916,295,0.368744,0.195419,0.192130
+b_resnet50_p1_seed0,b,resnet50,p1,0,source_mmm,2526,468,0.671417,0.596698,0.680060
+b_resnet50_p1_seed0,b,resnet50,p1,0,source_unas,782,101,0.736573,0.595768,0.641774
+b_resnet50_p1_seed0,b,resnet50,p1,0,train_0,57,44,0.000000,0.000000,0.000000
+b_resnet50_p1_seed0,b,resnet50,p1,0,train_1,32,24,0.031250,0.041667,0.041667
+b_resnet50_p1_seed0,b,resnet50,p1,0,train_2-5,202,116,0.396040,0.427125,0.496673
+b_resnet50_p1_seed0,b,resnet50,p1,0,train_6-20,684,221,0.466374,0.478741,0.584914
+b_resnet50_p1_seed0,b,resnet50,p1,0,train_>20,6306,151,0.525848,0.471724,0.480545
