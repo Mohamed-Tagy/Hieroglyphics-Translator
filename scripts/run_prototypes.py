@@ -22,16 +22,20 @@ import argparse
 from datetime import date
 from pathlib import Path
 
-from hieroglyph.classification.transformer.features import load_features
+from hieroglyph.classification.transformer.common import (
+    load_feature_table,
+    run_file_name,
+    write_predictions,
+)
 from hieroglyph.classification.transformer.prototypes import (
     fit_and_predict,
     load_config,
-    run_file_name,
     save_prototypes,
 )
-from hieroglyph.evaluation.predictions import check_predictions
-from hieroglyph.evaluation.scoring import expected_crop_ids, load_crops, load_labels
-from hieroglyph.utils.paths import features_dir, models_dir, results_dir
+from hieroglyph.evaluation.scoring import load_crops, load_labels
+from hieroglyph.utils.paths import models_dir
+
+FEATURE_SETTINGS = ["model", "revision", "patch_size", "image_size", "resize_mode"]
 
 
 def main() -> None:
@@ -40,48 +44,29 @@ def main() -> None:
     parser.add_argument("--validation-only", action="store_true")
     args = parser.parse_args()
 
-    config = load_config(args.config)
-    file_name = run_file_name(config)
-    protocol = config["protocol"]
-
-    crop_ids, features, feature_meta = load_features(features_dir() / config["features"])
-    if config["table"] not in features:
-        raise SystemExit(f"table must be one of {sorted(features)}, not {config['table']}")
-    if feature_meta.get("data_tag") != config["data_tag"]:
-        raise SystemExit(
-            f"the features were made for {feature_meta.get('data_tag')}, "
-            f"the config asks for {config['data_tag']}"
-        )
+    try:
+        config = load_config(args.config)
+        file_name = run_file_name(config)
+        crop_ids, table, feature_meta = load_feature_table(config)
+    except ValueError as error:
+        raise SystemExit(str(error))
 
     crops = load_crops()
     splits = ["val"] if args.validation_only else ["val", "test"]
     prototypes, prototype_labels, predictions = fit_and_predict(
-        crops, crop_ids, features[config["table"]], protocol, config["prototype_per"], splits
+        crops, crop_ids, table, config["protocol"], config["prototype_per"], splits
     )
     print(
         f"{len(prototypes)} prototypes for {len(set(prototype_labels))} classes "
-        f"({protocol}, table {config['table']})"
+        f"({config['protocol']}, table {config['table']})"
     )
-
-    labels = load_labels()
-    folders = {
-        "val": results_dir() / "predictions" / "validation",
-        "test": results_dir() / "predictions",
-    }
-    for split, table in predictions.items():
-        # The same check the scoring script runs. A wrong file is never written.
-        check_predictions(table, expected_crop_ids(crops, protocol, split), labels, split)
-        folders[split].mkdir(parents=True, exist_ok=True)
-        table.to_csv(folders[split] / file_name, index=False, float_format="%.6f")
-        print(f"{len(table)} {split} predictions written to {folders[split] / file_name}")
+    for path in write_predictions(predictions, crops, config["protocol"], file_name, load_labels()):
+        print(f"predictions written to {path}")
 
     meta = {
         **config,
         "date": date.today().isoformat(),
-        "feature_settings": {
-            key: feature_meta.get(key)
-            for key in ["model", "revision", "patch_size", "image_size", "resize_mode"]
-        },
+        "feature_settings": {key: feature_meta.get(key) for key in FEATURE_SETTINGS},
     }
     out = models_dir() / "transformer" / file_name.replace(".csv", ".npz")
     save_prototypes(out, prototypes, prototype_labels, meta)
