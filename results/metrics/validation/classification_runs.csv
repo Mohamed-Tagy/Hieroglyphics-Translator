@@ -223,6 +223,14 @@ d_dinov2-small-proto-style_p1_seed0,d,dinov2-small-proto-style,p1,0,train_1,14,1
 d_dinov2-small-proto-style_p1_seed0,d,dinov2-small-proto-style,p1,0,train_2-5,161,104,0.596273,0.720665,0.725000
 d_dinov2-small-proto-style_p1_seed0,d,dinov2-small-proto-style,p1,0,train_6-20,476,219,0.619748,0.622601,0.751479
 d_dinov2-small-proto-style_p1_seed0,d,dinov2-small-proto-style,p1,0,train_>20,3531,151,0.638629,0.550428,0.579659
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,main,1648,461,0.845267,0.835417,0.870468
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,style_ABD,293,86,0.880546,0.751713,0.773277
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,style_BIO,273,83,0.655678,0.422062,0.447647
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,style_DEN,217,83,0.898618,0.804608,0.811757
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,style_MED,139,47,0.899281,0.886330,0.890798
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,style_SPL,215,48,0.679070,0.584296,0.555552
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,style_STH,63,30,0.904762,0.818519,0.826667
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,style_UNC,448,448,0.966518,0.959077,0.966518
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,main,4182,487,0.417743,0.411120,0.509947
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,source_meh,1937,224,0.369128,0.240256,0.241768
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,source_mmm,1798,462,0.437709,0.433871,0.535955
@@ -232,3 +240,11 @@ d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,train_1,14,13,0.071429,0
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,train_2-5,161,104,0.614907,0.523061,0.733974
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,train_6-20,476,219,0.466387,0.427850,0.566032
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,train_>20,3531,151,0.403568,0.340737,0.311587
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,main,1648,461,0.674757,0.686144,0.756889
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,style_ABD,293,86,0.860068,0.687086,0.710186
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,style_BIO,273,83,0.443223,0.338528,0.366339
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,style_DEN,217,83,0.797235,0.672379,0.673418
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,style_MED,139,47,0.669065,0.670963,0.694172
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,style_SPL,215,48,0.548837,0.476743,0.447566
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,style_STH,63,30,0.507937,0.471296,0.502222
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,style_UNC,448,448,0.720982,0.653093,0.720982
