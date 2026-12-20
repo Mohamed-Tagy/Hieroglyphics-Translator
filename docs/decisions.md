@@ -140,3 +140,17 @@ Written by the Track C member. Scores are from `python scripts/score_predictions
 - **P3 results (test, `main`, 1,214 signs, 3 seeds).** One prototype per class: top-1 0.207 ± 0.032, macro-F1 0.108 ± 0.012. Per style: 0.220 ± 0.039, 0.115 ± 0.027. BAH is the harder test style (top-1 0.069) and STN the easier (0.265). On validation, which shares the training styles, macro-F1 is about 0.81, so the drop from drawn and printed signs to photographed carved stone is large.
 - **Classifier interface.** `SiameseClassifier().load(models/metric/<run>.pt).predict(images)` in `src/hieroglyph/classification/metric/siamese.py`. On 200 test crops it agrees with the prediction file on 199 (the CPU computes in full precision, the GPU run in half precision, which can flip near-ties).
 - **Not done:** k-NN or a linear layer on the Siamese embedding, class-balanced pair sampling, a different backbone. `results/predictions/` and `results/metrics/` are in `.gitignore` since the Track E merge, although GUIDELINES.md section 6 keeps them in Git; these files were added with `git add -f`. The team should remove those two lines.
+
+### 2026-12-20: P3 for the prototype models, and the classifier interface (Track D)
+
+Written by the Track D member. Nothing is trained in this step.
+
+- **P3 files for the two prototype models**, with the settings of P1: `configs/transformer/dinov2-small-proto_p3.yaml` and `dinov2-small-proto-style_p3.yaml`. Every Track D model now has P1 and P3 files.
+- **P3 results (test, `main`, 1,214 carved-stone signs).** One prototype per class: top-1 0.301, macro-F1 0.118, balanced accuracy 0.129. One per class and style: 0.213, 0.086, 0.102.
+- **The order of the two prototype models turns around on P3.** On P1 the style prototypes are far better (top-1 0.532 against 0.363). On P3 the single prototype is better (0.301 against 0.213), and it has the highest P3 macro-F1 of all Track D models. An average over several drawn styles is less tied to any one of them, which helps when the test style is new.
+- **Classifier interface** (section 6 of the guidelines): `DinoClassifier().load(checkpoint).predict(images)` in `src/hieroglyph/classification/transformer/classifier.py`. It accepts the trained linear layer (`.pt`) or prototypes (`.npz`). The checkpoint carries the settings of its features, so an image is prepared exactly as the training crops were.
+- **Suggested default for the pipeline and the demo:** `models/transformer/d_dinov2-small-linear_p1_seed0.pt`. It is the most accurate Track D model on P1 and its score is a usable confidence.
+- **Checked against the prediction files.** On 1,000 random P1 test crops the class gives the same label as the committed prediction file for all 1,000, for the linear layer and for both prototype models (largest score difference 0.0000005).
+- **Speed** on the laptop: about 300 crops per second on the GPU in batches, 7.5 ms for a single crop, 23 ms per crop on the CPU.
+- **k-NN is not offered through the interface.** It has no checkpoint; it needs the features of every training sign.
+- **Checkpoints are not in Git.** They are written by the run scripts, or shared through the team's drive.
