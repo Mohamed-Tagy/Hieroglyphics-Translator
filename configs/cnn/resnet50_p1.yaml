@@ -1,21 +1,32 @@
-# Track B: CNN ResNet-50 configuration file
+# Track B: fine-tuned ResNet-50, protocol P1 (standard split), data tag data-v1.
+# Rows come from the split column. The network has one output per code of
+# labels.json (817). Run it once per seed: --seed 0, --seed 1, --seed 2.
 seed: 0
 model_name: "resnet50"
+protocol: "p1"
+data_tag: data-v1
 
 data:
   csv_path: "data/splits/crops.csv"
   labels_map_path: "data/splits/labels.json"
   num_classes: 817
   img_size: 224
+  resize: "stretch"        # stretch: force into a square. pad: pad to a square first.
+
+augment:
+  hflip: true              # flip left to right half of the time
+  rotation: 15             # turn by a random angle up to this many degrees
 
 training:
   batch_size: 64
   epochs: 8
   learning_rate: 0.0003
   weight_decay: 0.01
+  class_weights: "inverse" # inverse, sqrt or none
   max_weight: 50.0
+  num_workers: 4
+  amp: false
 
 saving:
-  checkpoint_dir: "models/cnn/resnet50_p1"
+  checkpoint_root: "models/cnn"
   prediction_dir: "results/predictions"
-  output_name: "b_resnet50_p1_seed0.csv"
