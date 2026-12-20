@@ -1,0 +1,20 @@
+% Generated from results/metrics/classification_summary.csv. Do not edit by hand.
+\begin{tabular}{@{}cl c rrr rrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{P1, standard split} & \multicolumn{3}{c}{P3, style shift} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Track & Model & Runs & Top-1 & Macro-F1 & Bal.\ acc. & Top-1 & Macro-F1 & Bal.\ acc. \\
+\midrule
+A & Most frequent class & 1 & 0.085 & 0.000 & 0.002 & 0.102 & 0.001 & 0.005 \\
+A & Random guess & 3 & 0.001 $\pm$ 0.000 & 0.001 $\pm$ 0.000 & 0.001 $\pm$ 0.000 & 0.003 $\pm$ 0.003 & 0.003 $\pm$ 0.002 & 0.004 $\pm$ 0.003 \\
+A & HOG + SVM & 3 & 0.747 $\pm$ 0.000 & 0.603 $\pm$ 0.000 & 0.635 $\pm$ 0.000 & 0.290 $\pm$ 0.000 & 0.081 $\pm$ 0.000 & 0.091 $\pm$ 0.000 \\
+\addlinespace
+C & Siamese MobileNetV2, per class & 3 & 0.659 $\pm$ 0.003 & 0.405 $\pm$ 0.006 & 0.471 $\pm$ 0.001 & 0.207 $\pm$ 0.032 & 0.108 $\pm$ 0.012 & 0.113 $\pm$ 0.016 \\
+C & Siamese MobileNetV2, per class and style & 3 & 0.686 $\pm$ 0.006 & 0.415 $\pm$ 0.006 & 0.489 $\pm$ 0.004 & 0.220 $\pm$ 0.039 & 0.115 $\pm$ 0.027 & 0.121 $\pm$ 0.033 \\
+\addlinespace
+D & DINOv2, prototype per class & 1 & 0.363 & 0.359 & 0.415 & 0.301 & 0.118 & 0.129 \\
+D & DINOv2, prototype per class and style & 1 & 0.532 & 0.465 & 0.497 & 0.213 & 0.086 & 0.102 \\
+D & DINOv2, nearest neighbour & 1 & 0.632 & 0.516 & 0.504 & 0.247 & 0.086 & 0.100 \\
+D & DINOv2, trained linear layer & 3 & 0.743 $\pm$ 0.001 & 0.572 $\pm$ 0.002 & 0.552 $\pm$ 0.002 & 0.303 $\pm$ 0.006 & 0.112 $\pm$ 0.000 & 0.124 $\pm$ 0.001 \\
+\bottomrule
+\end{tabular}
