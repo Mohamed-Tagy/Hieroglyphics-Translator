@@ -1,0 +1,18 @@
+# One trained linear layer on frozen DINOv2 features (Track D), protocol P1.
+# Run: python scripts/run_linear.py --config configs/transformer/dinov2-small-linear_p1.yaml
+# Needs the features of configs/transformer/dinov2-small.yaml (scripts/extract_features.py).
+
+name: dinov2-small-linear   # model name in the prediction file name
+track: d
+protocol: p1
+seeds: [0, 1, 2]            # one training run and one prediction file per seed
+data_tag: data-v1
+
+features: dinov2-small      # folder under data/processed/features/
+table: cls                  # cls or patch_mean
+
+# Training settings, chosen on the P1 validation split.
+epochs: 60                  # how many times the layer sees every training sign
+learning_rate: 0.01         # step size of the AdamW optimiser
+weight_decay: 0.0           # no pull of the weights towards zero
+batch_size: 256             # training signs per step

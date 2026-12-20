@@ -110,6 +110,21 @@ Written by the Track D member. Nothing is trained in this step.
 - **Validation predictions get their own folder.** `results/predictions/validation/` holds files in the same format for the validation crops, and `python scripts/score_predictions.py --split val` scores them by the same rules into `results/metrics/validation/`. Any track may use it. The default behaviour of the scoring script is unchanged.
 - **Prototypes are saved** to `models/transformer/<run>.npz` (not in Git), for the `load` / `predict` interface that comes later.
 
+### 2026-12-19: k-nearest neighbours and a trained linear layer (Track D)
+
+Written by the Track D member. The linear layer is the first thing in Track D that is trained. The DINOv2 network itself stays frozen.
+
+- **Commands.** `python scripts/run_knn.py --config configs/transformer/dinov2-small-knn_p1.yaml` and `python scripts/run_linear.py --config configs/transformer/dinov2-small-linear_p1.yaml`, each also with a `_p3` config.
+- **k-NN.** A sign gets the class that wins the vote of its `k` most similar training signs (cosine similarity). `k = 1` was chosen: on P1 validation it has the best macro-F1 (0.672). Larger `k` lowers macro-F1 steadily (0.59 at `k = 5`, 0.18 at `k = 50` with one vote each), because rare classes are outvoted. With `k = 1` the `score` column is always 1.
+- **Linear layer.** One layer from the 384 feature numbers to one output per class, trained with cross-entropy and AdamW for 60 epochs, learning rate 0.01, batches of 256, no weight decay, on a CPU. Three seeds. The `score` column is the probability of the predicted class.
+- **How the settings were chosen.** On P1 validation, by macro-F1: three learning rates, with and without standardising the features, three weight decays, two kinds of class weights. Class weights did not help. The same settings are used for P3.
+- **A shared seed helper**, `hieroglyph.utils.seed.set_seed`, as section 8 of the guidelines asks. Any track may use it.
+- **P1 results (test, `main`, 7,224 signs).** k-NN: top-1 0.632, macro-F1 0.516, balanced accuracy 0.504. Linear layer, mean of three seeds: 0.743, 0.572, 0.553 (standard deviation of top-1: 0.001).
+- **P3 results (test, 1,214 carved-stone signs, trained on drawn and printed styles).** k-NN: 0.247, 0.086, 0.100. Linear layer: 0.303, 0.112, 0.124. On P3 validation, which holds the training styles, the same models get top-1 0.859 and 0.888. So a frozen DINOv2 does not carry over from drawn signs to carved stone.
+- **The linear layer is weaker than k-NN on the rarest classes.** Classes with one training example: 0 of 32 test signs right, against 2 of 32 for k-NN.
+- **The probability of the linear layer is a usable confidence** on P1: answers above 0.9 are 53% of the test signs and 96% of them are right.
+- **Shared code of Track D** moved to `classification/transformer/common.py` (reading a config, picking rows of a split, writing prediction files). The prototype results are unchanged by this.
+
 ### 2026-12-20: Siamese MobileNetV2 with nearest prototype (Track C)
 
 Written by the Track C member. Scores are from `python scripts/score_predictions.py`; files in `results/metrics/`.

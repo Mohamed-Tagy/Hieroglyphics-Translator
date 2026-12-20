@@ -1,0 +1,35 @@
+run_name: contour_baseline
+variant: baseline
+data_tag: data-v1
+track: a
+method: classical_contours
+
+detector:
+  fg_mode: adaptive_inv
+  clahe_clip: 2.0
+  blur_ksize: 3
+  adaptive_block_frac: 0.020
+  adaptive_c: 8.0
+  grad_ksize: 3
+  canny_low: 0.0
+  canny_high: 150.0
+  canny_dilate_ksize: 3
+  remove_lines: true
+  line_len_frac: 0.12
+  strip_oversized_cc: true
+  max_frame_side_frac: 0.22
+  open_ksize: 0
+  close_ksize: 3
+  close_frac: 0.0
+  min_side_px: 6
+  min_area_frac: 0.00004
+  max_area_frac: 0.03
+  min_aspect: 0.15
+  max_aspect: 7.5
+  min_fill: 0.05
+  max_fill: 0.92
+  target_area_frac: 0.0006
+  nms_iou: 0.35
+  contain_thresh: 0.85
+  min_score: 0.001
+  max_det: 1000

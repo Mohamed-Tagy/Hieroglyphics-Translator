@@ -1,0 +1,14 @@
+# k-nearest-neighbour classifier on frozen DINOv2 features (Track D), protocol P1.
+# Run: python scripts/run_knn.py --config configs/transformer/dinov2-small-knn_p1.yaml
+# Needs the features of configs/transformer/dinov2-small.yaml (scripts/extract_features.py).
+
+name: dinov2-small-knn      # model name in the prediction file name
+track: d
+protocol: p1
+seed: 0                     # nothing is trained and nothing is random; one run only
+data_tag: data-v1
+
+features: dinov2-small      # folder under data/processed/features/
+table: cls                  # cls or patch_mean
+k: 1                        # how many nearest training signs vote. Chosen on P1 validation.
+weighting: uniform          # uniform: one vote each. similarity: closer signs count more.
