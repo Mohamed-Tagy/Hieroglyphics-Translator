@@ -212,6 +212,9 @@ d_dinov2-small-proto-style_p1_seed0,d,dinov2-small-proto-style,p1,0,train_1,32,2
 d_dinov2-small-proto-style_p1_seed0,d,dinov2-small-proto-style,p1,0,train_2-5,202,116,0.415842,0.526373,0.541446
 d_dinov2-small-proto-style_p1_seed0,d,dinov2-small-proto-style,p1,0,train_6-20,684,221,0.461988,0.481429,0.557215
 d_dinov2-small-proto-style_p1_seed0,d,dinov2-small-proto-style,p1,0,train_>20,6306,151,0.545354,0.447920,0.433489
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,main,1214,192,0.213344,0.085957,0.102358
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,style_BAH,360,103,0.063889,0.052020,0.050922
+d_dinov2-small-proto-style_p3_seed0,d,dinov2-small-proto-style,p3,0,style_STN,854,150,0.276347,0.117036,0.141949
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,main,7224,512,0.363095,0.359438,0.415146
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,source_meh,3916,295,0.291879,0.174874,0.169664
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,source_mmm,2526,468,0.418844,0.413125,0.494031
@@ -221,3 +224,6 @@ d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,train_1,32,24,0.093750,0
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,train_2-5,202,116,0.445545,0.477190,0.592275
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,train_6-20,684,221,0.347953,0.359655,0.446546
 d_dinov2-small-proto_p1_seed0,d,dinov2-small-proto,p1,0,train_>20,6306,151,0.363463,0.315637,0.286960
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,main,1214,192,0.301483,0.117844,0.129324
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,style_BAH,360,103,0.175000,0.080448,0.088558
+d_dinov2-small-proto_p3_seed0,d,dinov2-small-proto,p3,0,style_STN,854,150,0.354801,0.167303,0.182407
