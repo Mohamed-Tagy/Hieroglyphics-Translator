@@ -1,10 +1,12 @@
 import json
-import os
+from pathlib import Path
 
 import pandas as pd
 import torch
 from PIL import Image
 from torch.utils.data import Dataset
+
+from hieroglyph.utils import paths
 
 # Protocol P3 (style shift) is frozen with data-v1. These are the row counts
 # of split_p3 in data/splits/crops.csv, UNKNOWN rows included. P3 train and
@@ -29,8 +31,7 @@ def protocol_from_config(config: dict) -> str:
         column = config.get("data", {}).get("split_column", "split_p3")
         if column != "split_p3":
             raise ValueError(
-                "Protocol P3 reads the split_p3 column only. "
-                f"The config asked for {column!r}."
+                "Protocol P3 reads the split_p3 column only. " f"The config asked for {column!r}."
             )
     return protocol
 
@@ -58,12 +59,14 @@ def active_class_map(csv_path: str, labels_map_path: str, protocol: str = "p1") 
 
     P1 returns ``labels.json`` unchanged (817 codes, official indices).
 
-    P3 returns the codes that occur at least once in ``split_p3 == train``
-    and at least once in ``split_p3 == test``, excluding ``UNKNOWN``. The
-    codes stay in ``labels.json`` order and are renumbered from 0, because
-    the P3 head has one output per shared code rather than one per code in
-    the full catalogue. On data-v1 that intersection has 192 codes, and
-    every P3 test label is in it.
+    P3 returns the codes that occur at least once in ``split_p3 == train``,
+    excluding ``UNKNOWN``. The codes stay in ``labels.json`` order and are
+    renumbered from 0. On data-v1 that is 516 codes.
+
+    The test rows are not read here. An earlier version kept only the codes
+    that also occur in the P3 test rows (192). That told the network which
+    answers the test can contain, which no other track knows, so it was
+    removed (guidelines, section 2, rule 2).
     """
     official = load_official_label_map(labels_map_path)
     if protocol == "p1":
@@ -78,19 +81,10 @@ def active_class_map(csv_path: str, labels_map_path: str, protocol: str = "p1") 
             "label",
         ].astype(str)
     )
-    test_labels = set(
-        crops.loc[
-            (crops["split_p3"] == "test") & (crops["label"] != UNKNOWN),
-            "label",
-        ].astype(str)
-    )
-    shared = train_labels & test_labels
-    missing = sorted(label for label in shared if label not in official)
+    missing = sorted(label for label in train_labels if label not in official)
     if missing:
-        raise ValueError(
-            "P3 shared labels are missing from labels.json: " + ", ".join(missing)
-        )
-    ordered = sorted(shared, key=lambda label: official[label])
+        raise ValueError("P3 training labels are missing from labels.json: " + ", ".join(missing))
+    ordered = sorted(train_labels, key=lambda label: official[label])
     return {label: index for index, label in enumerate(ordered)}
 
 
@@ -102,13 +96,10 @@ def check_p3_contract(csv_path: str) -> dict[str, int]:
     count is every ``split_p3 == test`` row, which is the prediction file.
     """
     crops = pd.read_csv(csv_path)
-    counts = {
-        name: int((crops["split_p3"] == name).sum()) for name in ("train", "val", "test")
-    }
+    counts = {name: int((crops["split_p3"] == name).sum()) for name in ("train", "val", "test")}
     if counts != P3_SPLIT_COUNTS:
         raise ValueError(
-            "P3 split counts do not match data-v1. "
-            f"Expected {P3_SPLIT_COUNTS}, found {counts}."
+            "P3 split counts do not match data-v1. " f"Expected {P3_SPLIT_COUNTS}, found {counts}."
         )
 
     def styles(name: str) -> set[str]:
@@ -118,7 +109,9 @@ def check_p3_contract(csv_path: str) -> dict[str, int]:
     val_styles = styles("val")
     test_styles = styles("test")
     if train_styles != P3_TRAIN_STYLES:
-        raise ValueError(f"P3 train styles must be {sorted(P3_TRAIN_STYLES)}, found {sorted(train_styles)}.")
+        raise ValueError(
+            f"P3 train styles must be {sorted(P3_TRAIN_STYLES)}, found {sorted(train_styles)}."
+        )
     if not val_styles or not val_styles <= P3_TRAIN_STYLES:
         raise ValueError(
             "P3 validation styles must be a subset of the training styles. "
@@ -126,8 +119,7 @@ def check_p3_contract(csv_path: str) -> dict[str, int]:
         )
     if test_styles != P3_TEST_STYLES:
         raise ValueError(
-            "P3 held-out test styles must be BAH and STN. "
-            f"Found {sorted(test_styles)}."
+            "P3 held-out test styles must be BAH and STN. " f"Found {sorted(test_styles)}."
         )
     if (crops.loc[crops["split_p3"] != "unused", "source"] != "mmm").any():
         raise ValueError("P3 rows must come from MMM only. Unas and MEH stay unused.")
@@ -140,20 +132,37 @@ class HieroglyphCropDataset(Dataset):
     ``split`` is ``train``, ``val`` or ``test``. P1 reads the ``split`` column.
     P3 reads ``split_p3`` and never ``split``. Train and validation drop
     ``UNKNOWN``. Test keeps every row of that protocol, including ``UNKNOWN``,
-    because the prediction file must cover them. A test label outside the
-    active class map (P3) or outside ``labels.json`` (P1) gets index ``-1``.
+    because the prediction file must cover them. ``keep_unknown=True`` keeps
+    them for validation too, for a validation prediction file. A label outside
+    the active class map gets index ``-1``, which the loss ignores.
+
+    Pictures are read from ``data/processed/crops`` unless ``crops_root`` names
+    another folder.
     """
 
-    def __init__(self, csv_path, labels_map_path, split, transform=None, protocol="p1", class_map=None):
+    def __init__(
+        self,
+        csv_path,
+        labels_map_path,
+        split,
+        transform=None,
+        protocol="p1",
+        class_map=None,
+        keep_unknown=None,
+        crops_root=None,
+    ):
         self.transform = transform
         self.split = split
         self.protocol = protocol
         self.split_column = split_column_for(protocol)
+        self.crops_root = Path(crops_root) if crops_root else paths.processed_dir() / "crops"
 
-        df = pd.read_csv(csv_path)
+        df = pd.read_csv(csv_path, dtype=str, keep_default_na=False)
         self.df = df[df[self.split_column] == split].reset_index(drop=True)
 
-        if split in ["train", "val"]:
+        if keep_unknown is None:
+            keep_unknown = split == "test"
+        if not keep_unknown:
             self.df = self.df[self.df["label"] != UNKNOWN].reset_index(drop=True)
 
         if class_map is None:
@@ -167,12 +176,7 @@ class HieroglyphCropDataset(Dataset):
         row = self.df.iloc[idx]
         crop_id = row["crop_id"]
 
-        # Relative path resolving to processed folder
-        rel_path = row["path"]
-        img_path = os.path.join("data/processed/crops", rel_path)
-
-        # Load image
-        image = Image.open(img_path).convert("RGB")
+        image = Image.open(self.crops_root / row["path"]).convert("RGB")
 
         if self.transform:
             image = self.transform(image)
@@ -181,9 +185,8 @@ class HieroglyphCropDataset(Dataset):
         if label_str in self.class_map:
             label_idx = self.class_map[label_str]
         else:
-            # UNKNOWN, or a P3 label outside the shared train/test class space.
-            # The P3 loss ignores index -1. P1 train and val have already
-            # dropped UNKNOWN, so this branch is the P1 test rows the scorer skips.
+            # UNKNOWN, or a label with no training row in this protocol.
+            # The loss ignores index -1 and the scoring script skips these rows.
             label_idx = -1
 
         return {
