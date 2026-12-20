@@ -313,7 +313,8 @@ def test_feature_extraction_across_pil_modes_and_extreme_aspect_ratios(
 
     # 16-bit grayscale image
     arr16 = np.linspace(0, 65535, 24 * 24, dtype=np.uint16).reshape(24, 24)
-    img_i16 = Image.fromarray(arr16, mode="I;16")
+    img_i16 = Image.fromarray(arr16)  # uint16 gives mode I;16; Pillow 13 rejects mode= here
+    assert img_i16.mode == "I;16"
 
     fixtures = [
         _make_glyph_pil(0, size=(48, 48), mode="RGB"),

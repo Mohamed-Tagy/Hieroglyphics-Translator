@@ -29,6 +29,20 @@ def _load_script():
     return mod
 
 
+def _frozen_checkpoints_present() -> bool:
+    """True if every checkpoint named in the frozen YAML is on this machine."""
+    cfg = yaml.safe_load((REPO / "configs/detection/frozen_detection.yaml").read_text())
+    return all((REPO / entry["path"]).is_file() for entry in cfg["checkpoints"].values())
+
+
+# The script checks that the checkpoints exist before it checks anything else in the
+# YAML. Without them these tests can only ever see "checkpoint missing".
+needs_checkpoints = pytest.mark.skipif(
+    not _frozen_checkpoints_present(),
+    reason="needs the trained YOLO checkpoints in models/yolo/ (not in Git)",
+)
+
+
 @pytest.fixture
 def mod():
     return _load_script()
@@ -258,6 +272,7 @@ def test_build_summary_woL_empty_diagnostic_is_na(mod):
 
 # ---- No silent filtering: evaluator rejection propagates (mocked) ----
 
+@needs_checkpoints
 def test_invalid_prediction_not_filtered(mod, tmp_path, monkeypatch):
     """If the evaluator rejects preds, the seed is marked failed, never repaired."""
 
@@ -316,6 +331,7 @@ def test_guard_checkpoint_missing_direct(mod, tmp_path, capsys, monkeypatch):
     _expect_fail(mod, y, "checkpoint missing", capsys, monkeypatch)
 
 
+@needs_checkpoints
 def test_guard_checkpoint_hash_mismatch_direct(mod, tmp_path, capsys, monkeypatch):
     def mutate(d):
         d["checkpoints"]["seed1"]["sha256"] = "0" * 64
@@ -323,6 +339,7 @@ def test_guard_checkpoint_hash_mismatch_direct(mod, tmp_path, capsys, monkeypatc
     _expect_fail(mod, y, "sha mismatch", capsys, monkeypatch)
 
 
+@needs_checkpoints
 def test_guard_invalid_setting_direct(mod, tmp_path, capsys, monkeypatch):
     def mutate(d):
         d["selected_configuration"]["selected_inference_imgsz"] = 512
@@ -330,6 +347,7 @@ def test_guard_invalid_setting_direct(mod, tmp_path, capsys, monkeypatch):
     _expect_fail(mod, y, "selected_inference_imgsz", capsys, monkeypatch)
 
 
+@needs_checkpoints
 def test_guard_sahi_direct(mod, tmp_path, capsys, monkeypatch):
     def mutate(d):
         d["selected_configuration"]["sahi"] = {"slice_size": 2048}
@@ -337,6 +355,7 @@ def test_guard_sahi_direct(mod, tmp_path, capsys, monkeypatch):
     _expect_fail(mod, y, "sahi", capsys, monkeypatch)
 
 
+@needs_checkpoints
 def test_guard_missing_field_direct(mod, tmp_path, capsys, monkeypatch):
     def mutate(d):
         del d["selected_configuration"]["operating_conf_threshold"]
