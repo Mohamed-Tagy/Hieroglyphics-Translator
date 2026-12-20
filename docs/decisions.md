@@ -154,3 +154,18 @@ Written by the Track D member. Nothing is trained in this step.
 - **Speed** on the laptop: about 300 crops per second on the GPU in batches, 7.5 ms for a single crop, 23 ms per crop on the CPU.
 - **k-NN is not offered through the interface.** It has no checkpoint; it needs the features of every training sign.
 - **Checkpoints are not in Git.** They are written by the run scripts, or shared through the team's drive.
+
+### 2026-12-20: End-to-end pipeline score (shared scoring code, Track D)
+
+Written by the Track D member. The four choices below were made by the Track D member on 20 December and still need the team's agreement, because they add to the prediction contract.
+
+- **What was added.** `src/hieroglyph/evaluation/pipeline.py` scores pipeline files (`pipe_<detector>_<classifier>.json`), and `scripts/score_predictions.py` writes the result to `results/metrics/pipeline_runs.csv` (validation: `results/metrics/validation/`). Section 6 of the guidelines has the rules.
+- **Pairing: overlap first, then the code.** Boxes are paired one to one at IoU 0.5 or more with Track E's `match_predictions_to_gt`, without looking at codes. A pair counts as correct only if the code is right. The repository has one pairing rule, and the table can split the error into detector misses and classifier mistakes.
+- **True boxes that cannot be labelled are ignored.** `UNKNOWN` boxes and boxes of a class with no P1 training example (122 of the 4,820 true boxes on the 15 test pages) are neither misses nor, when a predicted box lands on one, false alarms. This matches the `main` group of the classifier scores.
+- **The file is scored as written.** The pipeline applies its score threshold before writing, and chooses it on the validation pages.
+- **Detection mAP stays with Track E's evaluator** (`src/hieroglyph/detection/coco_eval.py`). The shared scoring script does not repeat it.
+- **File names.** `<detector>` and `<classifier>` have no underscore, so the two names can be told apart.
+- **A first pipeline file**, to have a real number and to prove the scorer on real boxes: Track A's contour boxes (`det_contour_baseline-*.json`) labelled by Track D's linear layer of seed 0, made by `scripts/run_pipeline.py` with `configs/transformer/pipe_contour-baseline_dinov2-small-linear.yaml`. The score threshold 0.70 was chosen on the validation pages from 0.30 to 0.80 in steps of 0.05 (validation F1 0.336).
+- **Result (15 test pages, 4,698 scored true boxes).** 2,934 predicted boxes, 995 correct: precision 0.339, recall 0.212, **end-to-end F1 0.261**. The detector alone has F1 0.349, and 74.6% of the paired boxes get the right code. Per source: Unas (2 pages) F1 0.491, MEH (13 pages) F1 0.216.
+- **Most of the loss is in finding the signs, not in naming them.** The contour finder pairs only 28% of the true boxes. This is a baseline detector; the YOLO pipeline file is Track E's to write, with the same script or their own.
+- **Checks.** A file made of the true boxes with the true codes scores exactly 1.0. An independent recount of the real file (numpy and scipy, no project code) gives the same counts, and so does pairing greedily by score. Boxes cut from MEH pages are pixel-identical to the dataset crops (4,005 of 4,005); Unas crops are the source's own files and differ slightly from a cut of the page (369 of 815 identical), which changes 38 of 4,820 labels.
