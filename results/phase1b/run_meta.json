@@ -1,0 +1,32 @@
+{
+  "phase": "1b",
+  "timestamp_utc": "2026-12-20T03:03:17.432649+00:00",
+  "weights_path": "C:\\Users\\youse\\Downloads\\CV Hiro\\Hieroglyphics-Translator\\models\\yolo\\yolo26s_a2_i640_nbs4_seed1\\weights\\best.pt",
+  "weights_sha256": "2f4c1a2ce78467922b8ed30f4668d2e1a7e390c1f8d20bd685028275cb588538",
+  "frozen_yaml_sha256": "4be1e9cc174f600a492ac80c7852f3ab217092d28e1fef70e4e0768eda22d011",
+  "seed": 1,
+  "split": "val",
+  "inference_settings": {
+    "imgsz": 768,
+    "conf": 0.25,
+    "iou_nms": 0.5,
+    "max_det": 3000,
+    "mode": "plain"
+  },
+  "matching_settings": {
+    "iou_threshold": 0.5,
+    "assignment": "max-cardinality then max IoU"
+  },
+  "software": {
+    "python": "3.13.5",
+    "ultralytics": "8.4.245",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "counts": {
+    "n_predictions": 2133,
+    "n_gt": 2457,
+    "tp": 1637,
+    "fp": 496,
+    "fn": 820
+  }
+}
