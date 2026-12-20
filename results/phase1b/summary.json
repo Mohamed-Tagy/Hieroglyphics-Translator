@@ -1,0 +1,151 @@
+{
+  "split": "val",
+  "checkpoint": "C:\\Users\\youse\\Downloads\\CV Hiro\\Hieroglyphics-Translator\\models\\yolo\\yolo26s_a2_i640_nbs4_seed1\\weights\\best.pt",
+  "inference": {
+    "imgsz": 768,
+    "conf": 0.25,
+    "iou_nms": 0.5,
+    "max_det": 3000,
+    "mode": "plain (unsliced)",
+    "sahi": false
+  },
+  "matching": {
+    "iou_threshold": 0.5,
+    "assignment": "max-cardinality, then max total IoU (Hungarian/scipy linear_sum_assignment)"
+  },
+  "totals": {
+    "n_predictions": 2133,
+    "n_gt": 2457,
+    "tp": 1637,
+    "fp": 496,
+    "fn": 820,
+    "duplicates": 11,
+    "localization_failures": 312
+  },
+  "accounting": {
+    "tp + fp == n_predictions": true,
+    "tp + fn == n_gt": true
+  },
+  "per_page": [
+    {
+      "image_id": 3,
+      "n_pred": 461,
+      "n_gt": 455,
+      "tp": 372,
+      "fp": 89,
+      "fn": 83,
+      "duplicates": 2,
+      "localization_failures": 79,
+      "gt_only": false,
+      "empty_predictions": false
+    },
+    {
+      "image_id": 15,
+      "n_pred": 319,
+      "n_gt": 191,
+      "tp": 181,
+      "fp": 138,
+      "fn": 10,
+      "duplicates": 1,
+      "localization_failures": 21,
+      "gt_only": false,
+      "empty_predictions": false
+    },
+    {
+      "image_id": 20,
+      "n_pred": 0,
+      "n_gt": 123,
+      "tp": 0,
+      "fp": 0,
+      "fn": 123,
+      "duplicates": 0,
+      "localization_failures": 0,
+      "gt_only": true,
+      "empty_predictions": false
+    },
+    {
+      "image_id": 22,
+      "n_pred": 9,
+      "n_gt": 20,
+      "tp": 5,
+      "fp": 4,
+      "fn": 15,
+      "duplicates": 0,
+      "localization_failures": 3,
+      "gt_only": false,
+      "empty_predictions": false
+    },
+    {
+      "image_id": 23,
+      "n_pred": 250,
+      "n_gt": 260,
+      "tp": 218,
+      "fp": 32,
+      "fn": 42,
+      "duplicates": 1,
+      "localization_failures": 30,
+      "gt_only": false,
+      "empty_predictions": false
+    },
+    {
+      "image_id": 27,
+      "n_pred": 22,
+      "n_gt": 47,
+      "tp": 20,
+      "fp": 2,
+      "fn": 27,
+      "duplicates": 0,
+      "localization_failures": 2,
+      "gt_only": false,
+      "empty_predictions": false
+    },
+    {
+      "image_id": 42,
+      "n_pred": 327,
+      "n_gt": 282,
+      "tp": 266,
+      "fp": 61,
+      "fn": 16,
+      "duplicates": 3,
+      "localization_failures": 23,
+      "gt_only": false,
+      "empty_predictions": false
+    },
+    {
+      "image_id": 50,
+      "n_pred": 663,
+      "n_gt": 878,
+      "tp": 501,
+      "fp": 162,
+      "fn": 377,
+      "duplicates": 4,
+      "localization_failures": 146,
+      "gt_only": false,
+      "empty_predictions": false
+    },
+    {
+      "image_id": 55,
+      "n_pred": 82,
+      "n_gt": 164,
+      "tp": 74,
+      "fp": 8,
+      "fn": 90,
+      "duplicates": 0,
+      "localization_failures": 8,
+      "gt_only": false,
+      "empty_predictions": false
+    },
+    {
+      "image_id": 57,
+      "n_pred": 0,
+      "n_gt": 37,
+      "tp": 0,
+      "fp": 0,
+      "fn": 37,
+      "duplicates": 0,
+      "localization_failures": 0,
+      "gt_only": true,
+      "empty_predictions": false
+    }
+  ]
+}
