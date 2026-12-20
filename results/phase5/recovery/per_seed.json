@@ -1,0 +1,84 @@
+{
+  "note": "Offline recovery from preserved Phase 5B per-seed metric JSONs. No new evaluation.",
+  "primary_seed": 1,
+  "seeds": [
+    {
+      "seed": 0,
+      "source_file": "results/phase5/frozen_test/metrics/test_seed0_metrics.json",
+      "source_metrics_sha256": "f586476751bc7423070e0cc5ddc3420161b6e575d03c861ec16798590cd22b7e",
+      "is_primary_seed": false,
+      "metrics": {
+        "AP": 0.261753,
+        "AP50": 0.550456,
+        "AP75": 0.227867,
+        "AR_100": 0.142303,
+        "AR_1000": 0.382241,
+        "AR_3000": 0.400705,
+        "macro_per_page_ap50": 0.560135,
+        "precision_0.25": 0.781455,
+        "recall_0.25": 0.445851,
+        "f1_0.25": 0.567768,
+        "meh_ap50": 0.494187,
+        "unas_ap50": 0.84353,
+        "small_tercile_ap50": 0.338475,
+        "medium_tercile_ap50": 0.680282,
+        "large_tercile_ap50": 0.699618,
+        "total_predictions": 18083,
+        "pages_at_max_dets_cap": 1,
+        "ap50_without_largest_pages": null
+      }
+    },
+    {
+      "seed": 1,
+      "source_file": "results/phase5/frozen_test/metrics/test_seed1_metrics.json",
+      "source_metrics_sha256": "8d887c7992237a99ef1abf4917bb9b1c81f0911e2aeda1548eb33fdff5fc08bd",
+      "is_primary_seed": true,
+      "metrics": {
+        "AP": 0.269856,
+        "AP50": 0.556696,
+        "AP75": 0.22434,
+        "AR_100": 0.146245,
+        "AR_1000": 0.397158,
+        "AR_3000": 0.409502,
+        "macro_per_page_ap50": 0.585912,
+        "precision_0.25": 0.770893,
+        "recall_0.25": 0.443983,
+        "f1_0.25": 0.563454,
+        "meh_ap50": 0.495608,
+        "unas_ap50": 0.880332,
+        "small_tercile_ap50": 0.332379,
+        "medium_tercile_ap50": 0.674739,
+        "large_tercile_ap50": 0.725764,
+        "total_predictions": 16336,
+        "pages_at_max_dets_cap": 1,
+        "ap50_without_largest_pages": null
+      }
+    },
+    {
+      "seed": 2,
+      "source_file": "results/phase5/frozen_test/metrics/test_seed2_metrics.json",
+      "source_metrics_sha256": "c0600a87f59d6e1f5f7c5d7dd0cf72d24a73b932121d16e93acf272f4e1e4e38",
+      "is_primary_seed": false,
+      "metrics": {
+        "AP": 0.275492,
+        "AP50": 0.575088,
+        "AP75": 0.233199,
+        "AR_100": 0.149668,
+        "AR_1000": 0.391826,
+        "AR_3000": 0.406515,
+        "macro_per_page_ap50": 0.607785,
+        "precision_0.25": 0.785383,
+        "recall_0.25": 0.457054,
+        "f1_0.25": 0.577836,
+        "meh_ap50": 0.514038,
+        "unas_ap50": 0.88368,
+        "small_tercile_ap50": 0.326794,
+        "medium_tercile_ap50": 0.691233,
+        "large_tercile_ap50": 0.761023,
+        "total_predictions": 16462,
+        "pages_at_max_dets_cap": 1,
+        "ap50_without_largest_pages": null
+      }
+    }
+  ]
+}

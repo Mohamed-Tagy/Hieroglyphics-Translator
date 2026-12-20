@@ -45,6 +45,7 @@ def get_train_config(cfg: dict[str, Any]) -> dict[str, Any]:
         "workers": int(src.get("workers", 0)),
         "mosaic": float(src.get("mosaic", 0.0)),
         "max_det": int(src.get("max_det", 1000)),
+        "nbs": int(src.get("nbs", 64)),
         "deterministic": bool(src.get("deterministic", True)),
     }
 
@@ -154,6 +155,7 @@ def train_yolo(
         workers=train_cfg["workers"],
         mosaic=train_cfg["mosaic"],
         max_det=train_cfg["max_det"],
+        nbs=train_cfg["nbs"],
         deterministic=train_cfg["deterministic"],
         project=str(models_root),
         name=resolved_run_name,
