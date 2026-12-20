@@ -1,0 +1,24 @@
+data_tag: data-v1
+track: a
+model: hog-svm
+protocol: p1
+seeds: [0, 1, 2]
+cache_features: true
+n_jobs: -1
+
+features:
+  img_size: 64
+  resize_mode: letterbox
+  orientations: 12
+  pixels_per_cell: 8
+  cells_per_block: 2
+  block_norm: L2-Hys
+  transform_sqrt: true
+  use_projections: true
+
+svm:
+  C: 1.0
+  class_weight: balanced_sqrt
+  tol: 0.001
+  max_iter: 2000
+  calibrate_temperature: true
