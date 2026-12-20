@@ -1,0 +1,17 @@
+# Parameter study (Track C): embedding size 128, margin 0.7. Validation only.
+# Run: python scripts/train_siamese.py --config configs/metric/study/siamese-mnv2-e128-m0.7_p1_seed0.yaml --validation-only
+
+name: siamese-mnv2-e128-m0.7          # model name in the prediction file name
+track: c
+protocol: p1
+seed: 0
+data_tag: data-v1
+
+image_size: 128           # crops are padded to a square, then resized to 128 x 128
+embedding_size: 128        # length of the embedding (the fully connected layer's output)
+margin: 0.7               # a different-sign pair costs nothing once its cosine similarity is below this
+epochs: 6                 # parameter study: shorter than the final runs (20), validation only
+pairs_per_epoch: 24000    # about one pair per training sign of P1
+positive_fraction: 0.5    # half of the pairs are the same sign
+batch_size: 64            # pairs per step, so 128 images
+learning_rate: 0.0001     # Adam, whole network

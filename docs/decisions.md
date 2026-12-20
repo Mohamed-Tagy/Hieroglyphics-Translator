@@ -8,7 +8,7 @@ Newest entries at the bottom. One entry per decision: date, what was decided, wh
 |---|---|---|---|
 | A, classical + unified dataset | to fill in | | Colab or Kaggle |
 | B, CNN + report | to fill in | | Local GPU |
-| C, metric learning + poster, slides, video | to fill in | | Local GPU |
+| C, metric learning + poster, slides, video | Khairy | khairyKY | Local GPU (RTX 3050, 4 GB) |
 | D, transformer + scoring code | to fill in | | Colab or Kaggle |
 | E, detector, pipeline + demo and glossary | to fill in | | Local GPU |
 
@@ -124,3 +124,19 @@ Written by the Track D member. The linear layer is the first thing in Track D th
 - **The linear layer is weaker than k-NN on the rarest classes.** Classes with one training example: 0 of 32 test signs right, against 2 of 32 for k-NN.
 - **The probability of the linear layer is a usable confidence** on P1: answers above 0.9 are 53% of the test signs and 96% of them are right.
 - **Shared code of Track D** moved to `classification/transformer/common.py` (reading a config, picking rows of a split, writing prediction files). The prototype results are unchanged by this.
+
+### 2026-12-20: Siamese MobileNetV2 with nearest prototype (Track C)
+
+Written by the Track C member. Scores are from `python scripts/score_predictions.py`; files in `results/metrics/`.
+
+- **One command per run.** `python scripts/train_siamese.py --config configs/metric/siamese-mnv2_<p1|p3>_seed<0|1|2>.yaml`. About 15 to 20 minutes per run on a 4 GB laptop GPU. Weights go to `models/metric/` (not in Git).
+- **Method.** MobileNetV2 with ImageNet weights, its classifier removed, one fully connected layer to a 256-number embedding, scaled to length 1. Trained on pairs of crops (half same sign, half different) with a contrastive loss on cosine similarity: a same-sign pair is pulled towards similarity 1, a different-sign pair is pushed below the margin 0.5. Then the training embeddings of each class are averaged into a prototype and a sign gets the class of the nearest one, with Track D's prototype code, so C and D differ only in where the embedding comes from.
+- **Two models from each run.** `siamese-mnv2`: one prototype per class. `siamese-mnv2-style`: one per class and writing style, as Track D's `-style` model. No extra training.
+- **Crops** are padded to a square with their border colour (Track D's padding) and resized to 128 x 128, once, into `data/interim/metric_crops_128.npy`. Training crops get a small random change on the GPU: rotation up to 8 degrees, zoom 0.9 to 1.1, shift up to 5%, brightness and contrast 0.7 to 1.3, grey for one crop in five.
+- **Settings chosen on validation only** (P1, seed 0, 6 epochs, configs in `configs/metric/study/`). Validation macro-F1: embedding 64 / 128 / 256 at margin 0.5: 0.484 / 0.476 / 0.489; margin 0.3 / 0.5 / 0.7 at embedding 128: 0.485 / 0.476 / 0.477. All within about one point, so neither setting matters much here. The best, embedding 256 and margin 0.5, was used. Fixed without tuning: Adam, learning rate 0.0001, 64 pairs per step, 24,000 pairs per epoch, 20 epochs. The epoch with the best validation macro-F1 is kept (16 to 20 in the six runs).
+- **P1 results (test, `main`, 7,224 signs, mean ± std over 3 seeds).** One prototype per class: top-1 0.659 ± 0.003, macro-F1 0.405 ± 0.006, balanced accuracy 0.471 ± 0.001. One per class and style: 0.686 ± 0.006, 0.415 ± 0.006, 0.489 ± 0.004.
+- **Against Track D.** Much higher top-1 (0.686 against 0.532 for D's best), and much better on MEH (top-1 0.619 against 0.348). But lower macro-F1 (0.415 against 0.465): D is better on classes with 2 to 5 training signs (macro-F1 0.526 against 0.349 for C-style). Likely reason, unverified: pairs are drawn uniformly over crops, so frequent classes dominate training. Class-balanced pair sampling is the obvious next step.
+- **Training removes most of the style problem of single prototypes.** For D, one prototype per class loses 0.106 macro-F1 against one per style; for C it loses only 0.010. The contrastive loss pulls the styles of a class together.
+- **P3 results (test, `main`, 1,214 signs, 3 seeds).** One prototype per class: top-1 0.207 ± 0.032, macro-F1 0.108 ± 0.012. Per style: 0.220 ± 0.039, 0.115 ± 0.027. BAH is the harder test style (top-1 0.069) and STN the easier (0.265). On validation, which shares the training styles, macro-F1 is about 0.81, so the drop from drawn and printed signs to photographed carved stone is large.
+- **Classifier interface.** `SiameseClassifier().load(models/metric/<run>.pt).predict(images)` in `src/hieroglyph/classification/metric/siamese.py`. On 200 test crops it agrees with the prediction file on 199 (the CPU computes in full precision, the GPU run in half precision, which can flip near-ties).
+- **Not done:** k-NN or a linear layer on the Siamese embedding, class-balanced pair sampling, a different backbone. `results/predictions/` and `results/metrics/` are in `.gitignore` since the Track E merge, although GUIDELINES.md section 6 keeps them in Git; these files were added with `git add -f`. The team should remove those two lines.
