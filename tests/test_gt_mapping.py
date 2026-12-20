@@ -8,6 +8,7 @@ import pytest
 
 from hieroglyph.data.labels import UNKNOWN
 from hieroglyph.pipeline.gt_mapping import build_validation_mapping, gt_records_to_frame
+from hieroglyph.utils import paths
 
 
 def _write_inputs(tmp_path, annotations, crops_rows, labels, images):
@@ -31,6 +32,10 @@ def _ann(aid, image_id, crop_id, label, bbox=(10, 10, 20, 30)):
     return {"id": aid, "image_id": image_id, "category_id": 1, "bbox": list(bbox), "area": bbox[2] * bbox[3], "iscrowd": 0, "crop_id": crop_id, "label": label}
 
 
+@pytest.mark.skipif(
+    not (paths.processed_dir() / "crops").is_dir(),
+    reason="needs the built dataset in data/processed/crops (not in Git)",
+)
 def test_real_val_mapping_is_complete_and_reliable():
     """The real validation data maps 2457/2457 annotations with no anomalies."""
     records, report = build_validation_mapping()
