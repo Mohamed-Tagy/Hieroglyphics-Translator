@@ -8,3 +8,6 @@ b_resnet50_p1_seed0,b,resnet50,p1,0,train_1,32,24,0.031250,0.041667,0.041667
 b_resnet50_p1_seed0,b,resnet50,p1,0,train_2-5,202,116,0.396040,0.427125,0.496673
 b_resnet50_p1_seed0,b,resnet50,p1,0,train_6-20,684,221,0.466374,0.478741,0.584914
 b_resnet50_p1_seed0,b,resnet50,p1,0,train_>20,6306,151,0.525848,0.471724,0.480545
+b_resnet50_p3_seed0,b,resnet50,p3,0,main,1214,192,0.396211,0.250009,0.284653
+b_resnet50_p3_seed0,b,resnet50,p3,0,style_BAH,360,103,0.213889,0.144614,0.172210
+b_resnet50_p3_seed0,b,resnet50,p3,0,style_STN,854,150,0.473068,0.340002,0.368765
