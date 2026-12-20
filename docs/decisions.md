@@ -119,7 +119,7 @@ Written by the Track D member. The linear layer is the first thing in Track D th
 - **Linear layer.** One layer from the 384 feature numbers to one output per class, trained with cross-entropy and AdamW for 60 epochs, learning rate 0.01, batches of 256, no weight decay, on a CPU. Three seeds. The `score` column is the probability of the predicted class.
 - **How the settings were chosen.** On P1 validation, by macro-F1: three learning rates, with and without standardising the features, three weight decays, two kinds of class weights. Class weights did not help. The same settings are used for P3.
 - **A shared seed helper**, `hieroglyph.utils.seed.set_seed`, as section 8 of the guidelines asks. Any track may use it.
-- **P1 results (test, `main`, 7,224 signs).** k-NN: top-1 0.632, macro-F1 0.516, balanced accuracy 0.504. Linear layer, mean of three seeds: 0.743, 0.572, 0.553 (standard deviation of top-1: 0.001).
+- **P1 results (test, `main`, 7,224 signs).** k-NN: top-1 0.632, macro-F1 0.516, balanced accuracy 0.504. Linear layer, mean of three seeds: 0.743, 0.572, 0.552 (standard deviation of top-1: 0.001).
 - **P3 results (test, 1,214 carved-stone signs, trained on drawn and printed styles).** k-NN: 0.247, 0.086, 0.100. Linear layer: 0.303, 0.112, 0.124. On P3 validation, which holds the training styles, the same models get top-1 0.859 and 0.888. So a frozen DINOv2 does not carry over from drawn signs to carved stone.
 - **The linear layer is weaker than k-NN on the rarest classes.** Classes with one training example: 0 of 32 test signs right, against 2 of 32 for k-NN.
 - **The probability of the linear layer is a usable confidence** on P1: answers above 0.9 are 53% of the test signs and 96% of them are right.
