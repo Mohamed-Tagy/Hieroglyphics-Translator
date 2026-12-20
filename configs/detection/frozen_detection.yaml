@@ -1,0 +1,45 @@
+freeze: "Phase 4 \u2014 Detection Freeze (validation only, no test access)"
+checkpoints:
+  seed0:
+    path: models/yolo/yolo26s_a2_i640_nbs4_seed0/weights/best.pt
+    sha256: 42f4a8434dfc1ebda406a3d6ca660f03c4d7892e914e523b83002587fcccc33f
+  seed1:
+    path: models/yolo/yolo26s_a2_i640_nbs4_seed1/weights/best.pt
+    sha256: 2f4c1a2ce78467922b8ed30f4668d2e1a7e390c1f8d20bd685028275cb588538
+  seed2:
+    path: models/yolo/yolo26s_a2_i640_nbs4_seed2/weights/best.pt
+    sha256: 7cb920e70381ac13d74092166ec69f1cf74399242e3d51eb375ea04853125a5e
+pretrained_initialization:
+  path: models/yolo26s.pt
+  sha256: 646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b
+selected_configuration:
+  primary_seed: 1
+  training_imgsz: 640
+  selected_inference_imgsz: 768
+  iou: 0.5
+  max_det: 3000
+  map_export_conf: 0.001
+  operating_conf_threshold: 0.25
+  inference_method: plain
+  sahi: null
+inference_method:
+  type: plain
+  note: 'Rule S: SAHI did not exceed plain by >=0.02 AP50 with macro not lower (Seed0:
+    -0.0282; Seed1: -0.0016 tie), so plain inference is selected.'
+reproducibility:
+  evaluator:
+    maxDets:
+    - 100
+    - 1000
+    - 3000
+    conf_map_export: 0.001
+    iou: 0.5
+    pages: pages_val.json (10 pages, validation only)
+  versions:
+    ultralytics: 8.4.245
+    torch: 2.14.0+cu132
+    python: 3.13.5
+    sahi: 0.14.2
+  git:
+    commit: 5753de7
+    dirty: true

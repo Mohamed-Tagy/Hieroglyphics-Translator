@@ -66,3 +66,5 @@ results/phase2f/*
 !results/phase2f/PHASE2F_REPORT.md
 results/phase3a/*
 !results/phase3a/PHASE3A_REPORT.md
+results/phase4/*
+!results/phase4/PHASE4_FREEZE_REPORT.md
