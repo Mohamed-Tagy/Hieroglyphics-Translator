@@ -1,0 +1,3 @@
+split,model,config,num_pages,num_gt_boxes,num_preds,preds_per_page,map50_d100,map50_95_d100,ar_d100,map50_d1000,map50_95_d1000,ar_d1000
+val,det_contour_baseline,adaptive_bf020_c8_k3,10,2457,4855,485.5,0.151665,0.074933,0.123565,0.315722,0.155137,0.31164
+test,det_contour_baseline,adaptive_bf020_c8_k3,15,4820,8425,561.7,0.089465,0.034781,0.07305,0.214914,0.0796,0.21529

@@ -45,6 +45,7 @@ def get_train_config(cfg: dict[str, Any]) -> dict[str, Any]:
         "workers": int(src.get("workers", 0)),
         "mosaic": float(src.get("mosaic", 0.0)),
         "max_det": int(src.get("max_det", 1000)),
+        "nbs": int(src.get("nbs", 64)),
         "deterministic": bool(src.get("deterministic", True)),
     }
 
@@ -58,6 +59,7 @@ def get_inference_config(cfg: dict[str, Any]) -> dict[str, Any]:
         "conf": float(src.get("conf", 0.25)),
         "map_conf": float(src.get("map_conf", 0.001)),
         "max_det": int(src.get("max_det", 1000)),
+        "map_max_det": int(src.get("map_max_det", src.get("max_det", 3000))),
         "iou": float(src.get("iou", 0.7)),
     }
 
@@ -153,6 +155,7 @@ def train_yolo(
         workers=train_cfg["workers"],
         mosaic=train_cfg["mosaic"],
         max_det=train_cfg["max_det"],
+        nbs=train_cfg["nbs"],
         deterministic=train_cfg["deterministic"],
         project=str(models_root),
         name=resolved_run_name,

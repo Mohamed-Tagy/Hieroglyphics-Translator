@@ -235,3 +235,89 @@ def test_train_yolo_passes_deterministic_and_max_det_without_real_training(
     assert best_pt.is_file()
     assert captured_train_kwargs["deterministic"] is True
     assert captured_train_kwargs["max_det"] == 1000
+
+
+def test_train_yolo_forwards_nbs_to_model_train(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """nbs is a configurable train key forwarded verbatim to model.train."""
+    cfg_path = tmp_path / "train_nbs.yaml"
+    cfg_path.write_text(
+        yaml.safe_dump(
+            {
+                "run_name": "mock_run_nbs",
+                "model": "yolo26s.pt",
+                "train": {
+                    "imgsz": 512,
+                    "batch": 1,
+                    "nbs": 4,
+                    "epochs": 2,
+                    "seed": 0,
+                    "max_det": 1000,
+                    "deterministic": True,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    project_dir = tmp_path / "models_yolo"
+    captured_train_kwargs: dict[str, object] = {}
+
+    class _MockYOLO:
+        def __init__(self, weights: str) -> None:
+            self.weights = weights
+
+        def train(self, **kwargs: object) -> None:
+            captured_train_kwargs.update(kwargs)
+            w_path = Path(str(kwargs["project"])) / str(kwargs["name"]) / "weights" / "best.pt"
+            w_path.parent.mkdir(parents=True, exist_ok=True)
+            w_path.write_bytes(b"mock")
+
+    monkeypatch.setattr(
+        "hieroglyph.detection.yolo_runner.build_yolo_dataset",
+        lambda **kwargs: (tmp_path / "dataset.yaml", {}),
+    )
+    monkeypatch.setattr("hieroglyph.detection.yolo_runner.YOLO", _MockYOLO)
+
+    train_yolo(cfg_path, project_dir=project_dir, run_name="mock_run_nbs")
+    assert captured_train_kwargs["nbs"] == 4
+
+
+def test_train_yolo_nbs_defaults_to_64_when_absent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without an nbs key, the train helper defaults to 64 (existing behavior preserved)."""
+    cfg_path = tmp_path / "train_nonbs.yaml"
+    cfg_path.write_text(
+        yaml.safe_dump(
+            {
+                "run_name": "mock_run_nonbs",
+                "model": "yolo26s.pt",
+                "train": {"imgsz": 512, "batch": 1, "epochs": 2, "seed": 0, "max_det": 1000},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    project_dir = tmp_path / "models_yolo2"
+    captured_train_kwargs: dict[str, object] = {}
+
+    class _MockYOLO:
+        def __init__(self, weights: str) -> None:
+            self.weights = weights
+
+        def train(self, **kwargs: object) -> None:
+            captured_train_kwargs.update(kwargs)
+            w_path = Path(str(kwargs["project"])) / str(kwargs["name"]) / "weights" / "best.pt"
+            w_path.parent.mkdir(parents=True, exist_ok=True)
+            w_path.write_bytes(b"mock")
+
+    monkeypatch.setattr(
+        "hieroglyph.detection.yolo_runner.build_yolo_dataset",
+        lambda **kwargs: (tmp_path / "dataset.yaml", {}),
+    )
+    monkeypatch.setattr("hieroglyph.detection.yolo_runner.YOLO", _MockYOLO)
+
+    train_yolo(cfg_path, project_dir=project_dir, run_name="mock_run_nonbs")
+    assert captured_train_kwargs["nbs"] == 64

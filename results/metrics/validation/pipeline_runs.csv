@@ -1,0 +1,4 @@
+run,detector,classifier,subset,n_pages,n_true,n_true_ignored,n_pred,n_pred_ignored,n_matched,tp,fp,fn,precision,recall,f1,det_precision,det_recall,det_f1,label_accuracy
+pipe_contour-baseline_dinov2-small-linear,contour-baseline,dinov2-small-linear,main,10,2384,73,2106,19,969,755,1351,1629,0.358500,0.316695,0.336303,0.460114,0.406460,0.431626,0.779154
+pipe_contour-baseline_dinov2-small-linear,contour-baseline,dinov2-small-linear,source_meh,9,1937,65,1897,15,804,612,1285,1325,0.322615,0.315953,0.319249,0.423827,0.415075,0.419405,0.761194
+pipe_contour-baseline_dinov2-small-linear,contour-baseline,dinov2-small-linear,source_unas,1,447,8,209,4,165,143,66,304,0.684211,0.319911,0.435976,0.789474,0.369128,0.503049,0.866667

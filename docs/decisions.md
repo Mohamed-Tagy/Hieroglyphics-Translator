@@ -8,7 +8,7 @@ Newest entries at the bottom. One entry per decision: date, what was decided, wh
 |---|---|---|---|
 | A, classical + unified dataset | to fill in | | Colab or Kaggle |
 | B, CNN + report | to fill in | | Local GPU |
-| C, metric learning + poster, slides, video | to fill in | | Local GPU |
+| C, metric learning + poster, slides, video | Khairy | khairyKY | Local GPU (RTX 3050, 4 GB) |
 | D, transformer + scoring code | to fill in | | Colab or Kaggle |
 | E, detector, pipeline + demo and glossary | to fill in | | Local GPU |
 
@@ -68,7 +68,7 @@ Built by the Track D member, because nothing had been pushed for the dataset by 
 - **Remarks in MEH labels.** Uncertain signs become `UNKNOWN`. Damaged, variant and hieratic signs keep their code; the remark is in the `note` column.
 - **New columns in `crops.csv`:** `page_id`, `raw_label`, `note`. GUIDELINES.md section 5 is updated.
 - **Changed from the plan of 11 December:** MMM contributes 11,985 signs, not 16,015. P2 gets a group for classes with no training example (66 classes, 57 test signs).
-- **Still to do:** tag the merge commit `data-v1`. Every member then runs the two build commands in `data/README.md`.
+- **Tag.** The merge commit of the dataset pull request is tagged `data-v1` (done on 16 December). Every member runs the two build commands in `data/README.md`.
 
 ### 2026-12-16: Scoring code for classifiers
 
@@ -81,3 +81,100 @@ Written by the Track D member. Rules are in [GUIDELINES.md](../GUIDELINES.md), s
 - **A wrong file gives no numbers.** A missing crop, an extra crop, a label outside `labels.json` or a bad file name stops the script.
 - **Prediction file rules made exact:** P1 files hold every `split == test` row, `UNKNOWN` rows included. Model names have no underscore. `top5` starts with `pred_label`.
 - **Not covered yet:** detection scores (mAP) and the end-to-end pipeline F1. The contract has no top-5 accuracy; the `top5` column is checked but not scored.
+
+### 2026-12-17: Frozen DINOv2 features (Track D)
+
+Written by the Track D member. Nothing is trained in this step.
+
+- **One command.** `python scripts/extract_features.py --config configs/transformer/dinov2-small.yaml` runs every crop through the network once and saves the result in `data/processed/features/dinov2-small/` (not in Git, about 110 MB). It takes two to four minutes on a laptop GPU.
+- **Network.** `facebook/dinov2-small` from Hugging Face at a fixed revision (Apache 2.0). 22.1 million weights, all frozen.
+- **Preparing a crop.** Pad it to a square with its own border colour, resize to 224 x 224, scale the colours as the network expects. The preparation that ships with the model cuts out the centre of the picture, which removes the ends of long signs, so it is not used.
+- **What is saved.** Two tables with one row per crop and 384 numbers per row: the summary token (`cls`) and the mean of the patch tokens (`patch_mean`). Which one the classifiers use is chosen on the validation split later.
+- **All 36,245 crops are processed**, `UNKNOWN` and P3 `unused` rows included, so every protocol reads the same files.
+- **TF32 is switched off.** With this GPU shortcut on, the same crop gave slightly different features in a batch of 32 than in a batch of 256 (up to 0.06 on values around 2). With it off the batch size no longer matters, and two full runs gave identical files.
+- **First look, validation split only, not a result.** Give each validation sign the label of its most similar training sign. DINOv2 features: 69.8% correct. Raw pixels (32 x 32, grey): 71.7%. So for plain nearest-neighbour matching the network shows no clear advantage over pixels yet. Prototypes and the linear layer are the real test.
+- **Other ways to prepare a crop were worse** in the same check: stretch 65.9%, the model's own centre cut 60.8%, 112 x 112 input 62.0%. A 448 x 448 input gave 70.6% but took about six times as long.
+- **Requirements are not pinned in this step.** The versions that worked are written into `meta.json` next to the features (Python 3.14.7, torch 2.14.1, transformers 5.27.1). Pinning them for everyone could break Colab, which runs another Python version; this needs a team decision.
+
+### 2026-12-19: Nearest-prototype classifier (Track D) and validation scoring
+
+Written by the Track D member. Nothing is trained in this step.
+
+- **Two models, one command each.** `python scripts/run_prototypes.py --config configs/transformer/dinov2-small-proto_p1.yaml` (one prototype per class) and the same with `dinov2-small-proto-style_p1.yaml` (one prototype per class and writing style, from the `style` column of the training rows). The test sign's own style is never used.
+- **How a sign is classified.** Scale every feature to length 1, average the training features of a class (or of a class in one style), and give a new sign the class of the most similar prototype (cosine similarity). The `score` column is `(1 + cosine) / 2`.
+- **Settings were chosen on validation**, before any test file was written: the `cls` table (better than `patch_mean` and than both joined), and no subtraction of the training mean (no clear gain).
+- **First P1 results (test, `main`, 7,224 signs).** One prototype per class: top-1 0.363, macro-F1 0.359, balanced accuracy 0.415. One per class and style: 0.532, 0.465, 0.497. Files: `results/metrics/classification_runs.csv`.
+- **Why one prototype per class is weak here.** 472 of the 751 training classes are written in two or more styles, and the average of several styles is close to none of them. On validation, 88% of its wrong answers went to a class with fewer training examples than the true class. The nearest single training sign gets 0.698 on validation where the class prototype gets 0.418.
+- **MEH is the hard source** for both models (test top-1 0.292 and 0.348).
+- **The score does not separate right from wrong well** (median 0.90 when right, 0.89 when wrong, one prototype per class), so it is a poor confidence threshold for the pipeline as it is.
+- **Validation predictions get their own folder.** `results/predictions/validation/` holds files in the same format for the validation crops, and `python scripts/score_predictions.py --split val` scores them by the same rules into `results/metrics/validation/`. Any track may use it. The default behaviour of the scoring script is unchanged.
+- **Prototypes are saved** to `models/transformer/<run>.npz` (not in Git), for the `load` / `predict` interface that comes later.
+
+### 2026-12-19: k-nearest neighbours and a trained linear layer (Track D)
+
+Written by the Track D member. The linear layer is the first thing in Track D that is trained. The DINOv2 network itself stays frozen.
+
+- **Commands.** `python scripts/run_knn.py --config configs/transformer/dinov2-small-knn_p1.yaml` and `python scripts/run_linear.py --config configs/transformer/dinov2-small-linear_p1.yaml`, each also with a `_p3` config.
+- **k-NN.** A sign gets the class that wins the vote of its `k` most similar training signs (cosine similarity). `k = 1` was chosen: on P1 validation it has the best macro-F1 (0.672). Larger `k` lowers macro-F1 steadily (0.59 at `k = 5`, 0.18 at `k = 50` with one vote each), because rare classes are outvoted. With `k = 1` the `score` column is always 1.
+- **Linear layer.** One layer from the 384 feature numbers to one output per class, trained with cross-entropy and AdamW for 60 epochs, learning rate 0.01, batches of 256, no weight decay, on a CPU. Three seeds. The `score` column is the probability of the predicted class.
+- **How the settings were chosen.** On P1 validation, by macro-F1: three learning rates, with and without standardising the features, three weight decays, two kinds of class weights. Class weights did not help. The same settings are used for P3.
+- **A shared seed helper**, `hieroglyph.utils.seed.set_seed`, as section 8 of the guidelines asks. Any track may use it.
+- **P1 results (test, `main`, 7,224 signs).** k-NN: top-1 0.632, macro-F1 0.516, balanced accuracy 0.504. Linear layer, mean of three seeds: 0.743, 0.572, 0.552 (standard deviation of top-1: 0.001).
+- **P3 results (test, 1,214 carved-stone signs, trained on drawn and printed styles).** k-NN: 0.247, 0.086, 0.100. Linear layer: 0.303, 0.112, 0.124. On P3 validation, which holds the training styles, the same models get top-1 0.859 and 0.888. So a frozen DINOv2 does not carry over from drawn signs to carved stone.
+- **The linear layer is weaker than k-NN on the rarest classes.** Classes with one training example: 0 of 32 test signs right, against 2 of 32 for k-NN.
+- **The probability of the linear layer is a usable confidence** on P1: answers above 0.9 are 53% of the test signs and 96% of them are right.
+- **Shared code of Track D** moved to `classification/transformer/common.py` (reading a config, picking rows of a split, writing prediction files). The prototype results are unchanged by this.
+
+### 2026-12-20: Siamese MobileNetV2 with nearest prototype (Track C)
+
+Written by the Track C member. Scores are from `python scripts/score_predictions.py`; files in `results/metrics/`.
+
+- **One command per run.** `python scripts/train_siamese.py --config configs/metric/siamese-mnv2_<p1|p3>_seed<0|1|2>.yaml`. About 15 to 20 minutes per run on a 4 GB laptop GPU. Weights go to `models/metric/` (not in Git).
+- **Method.** MobileNetV2 with ImageNet weights, its classifier removed, one fully connected layer to a 256-number embedding, scaled to length 1. Trained on pairs of crops (half same sign, half different) with a contrastive loss on cosine similarity: a same-sign pair is pulled towards similarity 1, a different-sign pair is pushed below the margin 0.5. Then the training embeddings of each class are averaged into a prototype and a sign gets the class of the nearest one, with Track D's prototype code, so C and D differ only in where the embedding comes from.
+- **Two models from each run.** `siamese-mnv2`: one prototype per class. `siamese-mnv2-style`: one per class and writing style, as Track D's `-style` model. No extra training.
+- **Crops** are padded to a square with their border colour (Track D's padding) and resized to 128 x 128, once, into `data/interim/metric_crops_128.npy`. Training crops get a small random change on the GPU: rotation up to 8 degrees, zoom 0.9 to 1.1, shift up to 5%, brightness and contrast 0.7 to 1.3, grey for one crop in five.
+- **Settings chosen on validation only** (P1, seed 0, 6 epochs, configs in `configs/metric/study/`). Validation macro-F1: embedding 64 / 128 / 256 at margin 0.5: 0.484 / 0.476 / 0.489; margin 0.3 / 0.5 / 0.7 at embedding 128: 0.485 / 0.476 / 0.477. All within about one point, so neither setting matters much here. The best, embedding 256 and margin 0.5, was used. Fixed without tuning: Adam, learning rate 0.0001, 64 pairs per step, 24,000 pairs per epoch, 20 epochs. The epoch with the best validation macro-F1 is kept (16 to 20 in the six runs).
+- **P1 results (test, `main`, 7,224 signs, mean ± std over 3 seeds).** One prototype per class: top-1 0.659 ± 0.003, macro-F1 0.405 ± 0.006, balanced accuracy 0.471 ± 0.001. One per class and style: 0.686 ± 0.006, 0.415 ± 0.006, 0.489 ± 0.004.
+- **Against Track D.** Much higher top-1 (0.686 against 0.532 for D's best), and much better on MEH (top-1 0.619 against 0.348). But lower macro-F1 (0.415 against 0.465): D is better on classes with 2 to 5 training signs (macro-F1 0.526 against 0.349 for C-style). Likely reason, unverified: pairs are drawn uniformly over crops, so frequent classes dominate training. Class-balanced pair sampling is the obvious next step.
+- **Training removes most of the style problem of single prototypes.** For D, one prototype per class loses 0.106 macro-F1 against one per style; for C it loses only 0.010. The contrastive loss pulls the styles of a class together.
+- **P3 results (test, `main`, 1,214 signs, 3 seeds).** One prototype per class: top-1 0.207 ± 0.032, macro-F1 0.108 ± 0.012. Per style: 0.220 ± 0.039, 0.115 ± 0.027. BAH is the harder test style (top-1 0.069) and STN the easier (0.265). On validation, which shares the training styles, macro-F1 is about 0.81, so the drop from drawn and printed signs to photographed carved stone is large.
+- **Classifier interface.** `SiameseClassifier().load(models/metric/<run>.pt).predict(images)` in `src/hieroglyph/classification/metric/siamese.py`. On 200 test crops it agrees with the prediction file on 199 (the CPU computes in full precision, the GPU run in half precision, which can flip near-ties).
+- **Not done:** k-NN or a linear layer on the Siamese embedding, class-balanced pair sampling, a different backbone. `results/predictions/` and `results/metrics/` are in `.gitignore` since the Track E merge, although GUIDELINES.md section 6 keeps them in Git; these files were added with `git add -f`. The team should remove those two lines.
+
+### 2026-12-20: P3 for the prototype models, and the classifier interface (Track D)
+
+Written by the Track D member. Nothing is trained in this step.
+
+- **P3 files for the two prototype models**, with the settings of P1: `configs/transformer/dinov2-small-proto_p3.yaml` and `dinov2-small-proto-style_p3.yaml`. Every Track D model now has P1 and P3 files.
+- **P3 results (test, `main`, 1,214 carved-stone signs).** One prototype per class: top-1 0.301, macro-F1 0.118, balanced accuracy 0.129. One per class and style: 0.213, 0.086, 0.102.
+- **The order of the two prototype models turns around on P3.** On P1 the style prototypes are far better (top-1 0.532 against 0.363). On P3 the single prototype is better (0.301 against 0.213), and it has the highest P3 macro-F1 of all Track D models. An average over several drawn styles is less tied to any one of them, which helps when the test style is new.
+- **Classifier interface** (section 6 of the guidelines): `DinoClassifier().load(checkpoint).predict(images)` in `src/hieroglyph/classification/transformer/classifier.py`. It accepts the trained linear layer (`.pt`) or prototypes (`.npz`). The checkpoint carries the settings of its features, so an image is prepared exactly as the training crops were.
+- **Suggested default for the pipeline and the demo:** `models/transformer/d_dinov2-small-linear_p1_seed0.pt`. It is the most accurate Track D model on P1 and its score is a usable confidence.
+- **Checked against the prediction files.** On 1,000 random P1 test crops the class gives the same label as the committed prediction file for all 1,000, for the linear layer and for both prototype models (largest score difference 0.0000005).
+- **Speed** on the laptop: about 300 crops per second on the GPU in batches, 7.5 ms for a single crop, 23 ms per crop on the CPU.
+- **k-NN is not offered through the interface.** It has no checkpoint; it needs the features of every training sign.
+- **Checkpoints are not in Git.** They are written by the run scripts, or shared through the team's drive.
+
+### 2026-12-20: End-to-end pipeline score (shared scoring code, Track D)
+
+Written by the Track D member. The four choices below were made by the Track D member on 20 December and still need the team's agreement, because they add to the prediction contract.
+
+- **What was added.** `src/hieroglyph/evaluation/pipeline.py` scores pipeline files (`pipe_<detector>_<classifier>.json`), and `scripts/score_predictions.py` writes the result to `results/metrics/pipeline_runs.csv` (validation: `results/metrics/validation/`). Section 6 of the guidelines has the rules.
+- **Pairing: overlap first, then the code.** Boxes are paired one to one at IoU 0.5 or more with Track E's `match_predictions_to_gt`, without looking at codes. A pair counts as correct only if the code is right. The repository has one pairing rule, and the table can split the error into detector misses and classifier mistakes.
+- **True boxes that cannot be labelled are ignored.** `UNKNOWN` boxes and boxes of a class with no P1 training example (122 of the 4,820 true boxes on the 15 test pages) are neither misses nor, when a predicted box lands on one, false alarms. This matches the `main` group of the classifier scores.
+- **The file is scored as written.** The pipeline applies its score threshold before writing, and chooses it on the validation pages.
+- **Detection mAP stays with Track E's evaluator** (`src/hieroglyph/detection/coco_eval.py`). The shared scoring script does not repeat it.
+- **File names.** `<detector>` and `<classifier>` have no underscore, so the two names can be told apart.
+- **A first pipeline file**, to have a real number and to prove the scorer on real boxes: Track A's contour boxes (`det_contour_baseline-*.json`) labelled by Track D's linear layer of seed 0, made by `scripts/run_pipeline.py` with `configs/transformer/pipe_contour-baseline_dinov2-small-linear.yaml`. The score threshold 0.70 was chosen on the validation pages from 0.30 to 0.80 in steps of 0.05 (validation F1 0.336).
+- **Result (15 test pages, 4,698 scored true boxes).** 2,934 predicted boxes, 995 correct: precision 0.339, recall 0.212, **end-to-end F1 0.261**. The detector alone has F1 0.349, and 74.6% of the paired boxes get the right code. Per source: Unas (2 pages) F1 0.491, MEH (13 pages) F1 0.216.
+- **Most of the loss is in finding the signs, not in naming them.** The contour finder pairs only 28% of the true boxes. This is a baseline detector; the YOLO pipeline file is Track E's to write, with the same script or their own.
+- **Checks.** A file made of the true boxes with the true codes scores exactly 1.0. An independent recount of the real file (numpy and scipy, no project code) gives the same counts, and so does pairing greedily by score. Boxes cut from MEH pages are pixel-identical to the dataset crops (4,005 of 4,005); Unas crops are the source's own files and differ slightly from a cut of the page (369 of 815 identical), which changes 38 of 4,820 labels.
+
+### 2026-12-21: Results table, example figure, and tests that depend on the machine
+
+Written by the Track D member, to get `main` ready for the demo, the poster and the report.
+
+- **Results table.** `src/hieroglyph/evaluation/results_table.py` formats `results/metrics/classification_summary.csv` into one table of every model of every track (group `main`, P1 and P3, mean and spread over seeds). It computes no score. `scripts/make_results_assets.py` writes it as Markdown and LaTeX to `results/figures/`, together with a figure of right and wrong answers of the DINOv2 linear layer (seed 0, examples drawn at random with a fixed seed). Run the script again whenever new prediction files are scored.
+- **Three test changes in other tracks' test files**, none in their code. (1) `tests/test_classical.py` built a 16-bit test image with `Image.fromarray(..., mode="I;16")`, which Pillow 13 refuses; without the argument the image has the same mode on every Pillow version. (2) Five tests in `tests/test_eval_test_frozen.py` can only pass on a machine that holds the trained YOLO checkpoints, because the script checks for them first; they are now skipped where the checkpoints are missing. (3) One test in `tests/test_gt_mapping.py` reads the built dataset and is skipped where it is missing. On a machine with data and checkpoints all of them still run.
+- **README.** New sections: how to make the table and figures, the chain from a picture to labelled signs with code on `main` (contour sign finder, then the DINOv2 linear layer), and the list of existing code and pretrained models. The code block in the README was run as written.
+- **Checks.** A fresh clone without data or weights: every test passes or is skipped, and the scoring script rebuilds the committed score tables unchanged.

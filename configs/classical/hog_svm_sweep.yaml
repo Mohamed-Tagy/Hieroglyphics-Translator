@@ -1,0 +1,90 @@
+data_tag: data-v1
+track: a
+task: hog_svm_val_sweep
+cache_features: true
+n_jobs: -1
+
+stage1_svm:
+  C: 3.0
+  class_weight: balanced_sqrt
+  tol: 0.001
+  max_iter: 2000
+  seed: 0
+
+stage1_representations:
+  - name: stretch_o9_ppc16_noproj
+    img_size: 64
+    resize_mode: stretch
+    orientations: 9
+    pixels_per_cell: 16
+    cells_per_block: 2
+    use_projections: false
+
+  - name: letterbox_o9_ppc16_noproj
+    img_size: 64
+    resize_mode: letterbox
+    orientations: 9
+    pixels_per_cell: 16
+    cells_per_block: 2
+    use_projections: false
+
+  - name: letterbox_o9_ppc12_noproj
+    img_size: 64
+    resize_mode: letterbox
+    orientations: 9
+    pixels_per_cell: 12
+    cells_per_block: 2
+    use_projections: false
+
+  - name: stretch_o9_ppc8_noproj
+    img_size: 64
+    resize_mode: stretch
+    orientations: 9
+    pixels_per_cell: 8
+    cells_per_block: 2
+    use_projections: false
+
+  - name: letterbox_o9_ppc8_noproj
+    img_size: 64
+    resize_mode: letterbox
+    orientations: 9
+    pixels_per_cell: 8
+    cells_per_block: 2
+    use_projections: false
+
+  - name: letterbox_o12_ppc8_noproj
+    img_size: 64
+    resize_mode: letterbox
+    orientations: 12
+    pixels_per_cell: 8
+    cells_per_block: 2
+    use_projections: false
+
+  - name: letterbox_o9_ppc12_proj
+    img_size: 64
+    resize_mode: letterbox
+    orientations: 9
+    pixels_per_cell: 12
+    cells_per_block: 2
+    use_projections: true
+
+  - name: letterbox_o9_ppc8_proj
+    img_size: 64
+    resize_mode: letterbox
+    orientations: 9
+    pixels_per_cell: 8
+    cells_per_block: 2
+    use_projections: true
+
+  - name: letterbox_o12_ppc8_proj
+    img_size: 64
+    resize_mode: letterbox
+    orientations: 12
+    pixels_per_cell: 8
+    cells_per_block: 2
+    use_projections: true
+
+stage2_grid:
+  C: [0.1, 0.25, 0.5, 1.0, 3.0, 8.0]
+  class_weight: [none, balanced_sqrt, balanced]
+  seed: 0

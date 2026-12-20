@@ -1,0 +1,124 @@
+{
+  "note": "OFFLINE RECOVERY from preserved Phase 5B per-seed metric JSONs. This is NOT a new test evaluation; no inference/evaluation was run. Descriptive statistics only (n=3), not statistical significance.",
+  "frozen_yaml_sha256": "4be1e9cc174f600a492ac80c7852f3ab217092d28e1fef70e4e0768eda22d011",
+  "primary_seed": 1,
+  "seeds_processed_order": [
+    0,
+    1,
+    2
+  ],
+  "phase5b_outcome": "All 3 seeds completed status=ok; process crashed during summary assembly (KeyError: stored key 'without_largest_pages_AP50' vs read key 'without_largest_pages') AFTER all evaluations; summary.json/per_seed.json/run.log were not written by Phase 5B. This recovery reconstructs them offline from preserved metric JSONs.",
+  "largest_pages_diagnostic": "N/A \u2014 Phase 5B test manifest (15 images, IDs 2-65) did not contain page IDs 3 or 50; the exclude_image_ids=[3,50] exclusion removed nothing, so without_largest_pages was empty in every source JSON. Not inferred or reconstructed.",
+  "aggregates_ddof1": {
+    "AP": {
+      "mean": 0.269034,
+      "sd": 0.006906,
+      "n": 3
+    },
+    "AP50": {
+      "mean": 0.560747,
+      "sd": 0.012806,
+      "n": 3
+    },
+    "AP75": {
+      "mean": 0.228469,
+      "sd": 0.00446,
+      "n": 3
+    },
+    "AR_100": {
+      "mean": 0.146072,
+      "sd": 0.003686,
+      "n": 3
+    },
+    "AR_1000": {
+      "mean": 0.390408,
+      "sd": 0.007559,
+      "n": 3
+    },
+    "AR_3000": {
+      "mean": 0.405574,
+      "sd": 0.004473,
+      "n": 3
+    },
+    "macro_per_page_ap50": {
+      "mean": 0.584611,
+      "sd": 0.023852,
+      "n": 3
+    },
+    "precision_0.25": {
+      "mean": 0.779244,
+      "sd": 0.007494,
+      "n": 3
+    },
+    "recall_0.25": {
+      "mean": 0.448963,
+      "sd": 0.007069,
+      "n": 3
+    },
+    "f1_0.25": {
+      "mean": 0.569686,
+      "sd": 0.00738,
+      "n": 3
+    },
+    "meh_ap50": {
+      "mean": 0.501278,
+      "sd": 0.011074,
+      "n": 3
+    },
+    "unas_ap50": {
+      "mean": 0.869181,
+      "sd": 0.022277,
+      "n": 3
+    },
+    "small_tercile_ap50": {
+      "mean": 0.332549,
+      "sd": 0.005842,
+      "n": 3
+    },
+    "medium_tercile_ap50": {
+      "mean": 0.682085,
+      "sd": 0.008393,
+      "n": 3
+    },
+    "large_tercile_ap50": {
+      "mean": 0.728802,
+      "sd": 0.030815,
+      "n": 3
+    },
+    "total_predictions": {
+      "mean": 16960.333333,
+      "sd": 974.29684,
+      "n": 3
+    },
+    "pages_at_max_dets_cap": {
+      "mean": 1,
+      "sd": 0.0,
+      "n": 3
+    },
+    "ap50_without_largest_pages": {
+      "mean": null,
+      "sd": null,
+      "n": 0
+    }
+  },
+  "per_seed_primary": {
+    "AP": 0.269856,
+    "AP50": 0.556696,
+    "AP75": 0.22434,
+    "AR_100": 0.146245,
+    "AR_1000": 0.397158,
+    "AR_3000": 0.409502,
+    "macro_per_page_ap50": 0.585912,
+    "precision_0.25": 0.770893,
+    "recall_0.25": 0.443983,
+    "f1_0.25": 0.563454,
+    "meh_ap50": 0.495608,
+    "unas_ap50": 0.880332,
+    "small_tercile_ap50": 0.332379,
+    "medium_tercile_ap50": 0.674739,
+    "large_tercile_ap50": 0.725764,
+    "total_predictions": 16336,
+    "pages_at_max_dets_cap": 1,
+    "ap50_without_largest_pages": null
+  }
+}

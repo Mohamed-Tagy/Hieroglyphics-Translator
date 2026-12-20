@@ -1,0 +1,13 @@
+# Nearest-prototype classifier with one prototype per class and writing style (Track D), protocol P3.
+# Run: python scripts/run_prototypes.py --config configs/transformer/dinov2-small-proto-style_p3.yaml
+# Needs the features of configs/transformer/dinov2-small.yaml (scripts/extract_features.py).
+
+name: dinov2-small-proto-style   # model name in the prediction file name
+track: d
+protocol: p3
+seed: 0                     # nothing is trained and nothing is random; one run only
+data_tag: data-v1
+
+features: dinov2-small      # folder under data/processed/features/
+table: cls                  # cls or patch_mean. cls was better on validation.
+prototype_per: [label, style]    # one prototype per class and style (column `style` of crops.csv)

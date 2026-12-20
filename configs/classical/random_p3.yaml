@@ -1,0 +1,6 @@
+data_tag: data-v1
+track: a
+model: random
+protocol: p3
+candidate_pool: seen_train
+seeds: [0, 1, 2]

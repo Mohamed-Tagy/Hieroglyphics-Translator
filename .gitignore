@@ -42,3 +42,30 @@ Thumbs.db
 
 # Local AI tool settings
 .claude/settings.local.json
+
+# Phase 2b/2c/2d/2e experiment outputs: ignore generated files, keep reports
+results/phase2b/*
+!results/phase2b/PHASE2B_REPORT.md
+!results/phase2b/PHASE2B_CONSOLIDATED_REPORT.md
+results/phase2c/*
+!results/phase2c/PHASE2C_REPORT.md
+results/phase2d/*
+!results/phase2d/PHASE2D_REPORT.md
+!results/phase2d/PHASE3_AMENDMENTS.md
+results/phase2e/*
+!results/phase2e/PHASE2E_REPORT.md
+
+results/predictions/
+results/metrics/
+results/qualitative/
+
+# Local logs and temporary debug outputs
+*.log
+tmp/
+results/phase2f/*
+!results/phase2f/PHASE2F_REPORT.md
+results/phase3a/*
+!results/phase3a/PHASE3A_REPORT.md
+results/phase4/*
+!results/phase4/PHASE4_FREEZE_REPORT.md
+results/phase5/frozen_test/

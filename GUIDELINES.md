@@ -214,10 +214,17 @@ One row for every test crop of that protocol. No rows skipped.
 - `pred_label` and every code in `top5` must be in `labels.json`. `top5` starts with `pred_label`.
 - A file that breaks one of these rules is not scored at all. The scoring script stops and names the file and the problem.
 
+### Validation predictions (optional)
+
+To choose a setting, a track may write a file with the same name and columns for the **validation** crops (`split == val`, or `split_p3 == val` for P3) into `results/predictions/validation/`. `python scripts/score_predictions.py --split val` scores those files by the same rules and writes the tables to `results/metrics/validation/`. These numbers are for choosing settings. They are not results of the report, and they never replace the test files.
+
 ### Detector and pipeline predictions
 
 - Detector: `results/predictions/det_<model>_<variant>.json` in COCO results format (`image_id`, `category_id` = 1, `bbox` as x, y, width, height, `score`).
 - Pipeline: `results/predictions/pipe_<detector>_<classifier>.json`, the same format with an added `label` field holding the Gardiner code.
+  - `<detector>` and `<classifier>` use lower-case letters, digits, dots and hyphens, and no underscore, for example `pipe_contour-baseline_dinov2-small-linear.json`.
+  - The file holds only the boxes the pipeline would show: the score threshold is applied before writing, and it is chosen on the validation pages. A file for the validation pages has the same name and goes in `results/predictions/validation/`.
+  - A file next to it named `<name>.meta.json` is a note and is not scored.
 
 ### Classifier interface
 
@@ -248,6 +255,20 @@ Run `python scripts/score_predictions.py`. It reads every file in `results/predi
 - Macro-F1 and balanced accuracy average over the classes that have test signs in the group. A class that is only ever predicted has no term of its own, so every model is averaged over the same classes.
 - In the four P2 groups with training examples, each class keeps the recall and F1 it has in `main`. A wrong prediction on a common sign still lowers the F1 of the rare class it was mistaken for.
 - The standard deviation is the sample standard deviation over seeds. A model with one run has none.
+
+### How the pipeline score is computed
+
+`python scripts/score_predictions.py` also scores every `pipe_*.json` file and writes `pipeline_runs.csv` next to the classifier tables. The code is in `src/hieroglyph/evaluation/pipeline.py`.
+
+1. True boxes whose label is `UNKNOWN`, or whose class has no training example in P1, are **ignored**, as in the `main` group of the classifier scores. The other true boxes are scored.
+2. Predicted boxes are paired with the scored true boxes of the same page, one to one, by overlap only (IoU 0.5 or more). The Gardiner code plays no part in the pairing. The pairing is Track E's `match_predictions_to_gt`: as many pairs as possible, then the largest total overlap.
+3. A pair with the right code is a true positive. A well-placed box with the wrong code is a false positive and leaves its true box as a false negative.
+4. A predicted box left without a partner that sits on an ignored true box (same pairing rule) is dropped: it is not a false positive.
+5. Precision is true positives over predicted boxes, recall is true positives over scored true boxes, and F1 combines the two. The numbers are sums over all boxes of all pages, not averages over classes or pages.
+
+The table has a row for all pages (`main`) and one per source (`source_unas`, `source_meh`). It also gives the detector on its own (`det_precision`, `det_recall`, `det_f1`: a pair counts whatever its code) and `label_accuracy` (the share of pairs with the right code), so recall = `det_recall` x `label_accuracy`.
+
+Detection mAP is computed by Track E's evaluator in `src/hieroglyph/detection/coco_eval.py`, not by the shared scoring script.
 
 ### Runs
 

@@ -1,0 +1,18 @@
+# Siamese MobileNetV2 + nearest prototype (Track C), protocol P3, seed 1.
+# Run: python scripts/train_siamese.py --config configs/metric/siamese-mnv2_p3_seed1.yaml
+
+name: siamese-mnv2          # model name in the prediction file name
+track: c
+protocol: p3
+seed: 1
+data_tag: data-v1
+
+image_size: 128           # crops are padded to a square, then resized to 128 x 128
+embedding_size: 256       # length of the embedding. Chosen on validation (configs/metric/study/)
+margin: 0.5               # a different-sign pair costs nothing once its cosine similarity is below this
+epochs: 20                # the epoch with the best validation macro-F1 is kept
+pairs_per_epoch: 24000    # about one pair per training sign of P1
+positive_fraction: 0.5    # half of the pairs are the same sign
+batch_size: 64            # pairs per step, so 128 images
+learning_rate: 0.0001     # Adam, whole network
+style_prototypes: true    # also write <name>-style: one prototype per class and writing style

@@ -306,3 +306,34 @@ def test_a_single_run_has_no_spread(tmp_path):
     main = summary[summary["subset"] == "main"].iloc[0]
     assert main["n_seeds"] == 1
     assert math.isnan(main["top1_std"])
+
+
+# --------------------------------------------------------- validation split
+
+
+def test_expected_ids_can_be_asked_for_the_validation_split():
+    assert sorted(expected_crop_ids(make_crops(), "p1", split="val")) == ["p3_te1", "va_a0"]
+
+
+def test_validation_predictions_are_scored_with_the_same_rules():
+    predictions = make_predictions({"va_a0": "A1", "p3_te1": "A1"})
+    table = score_run(make_crops(), predictions, "p1", split="val")
+    main = row(table, "main")
+    assert main["n_signs"] == 2
+    assert main["top1"] == pytest.approx(1 / 2)
+    assert row(table, "source_mmm")["top1"] == 0.0
+    # Still grouped by the number of TRAINING examples: A1 has 26, B1 has 4.
+    assert row(table, "train_>20")["n_signs"] == 1
+    assert row(table, "train_2-5")["n_signs"] == 1
+
+
+def test_a_folder_of_validation_files_is_scored_against_the_validation_split(tmp_path):
+    write_run(tmp_path, "d_proto_p1_seed0.csv", {"va_a0": "A1", "p3_te1": "B1"})
+    runs = score_folder(tmp_path, make_crops(), LABELS, split="val")
+    assert runs[runs["subset"] == "main"].iloc[0]["top1"] == 1.0
+
+
+def test_a_test_file_in_a_validation_folder_is_refused_and_the_message_names_the_split(tmp_path):
+    write_run(tmp_path, "d_proto_p1_seed0.csv", P1_PREDICTIONS)
+    with pytest.raises(ValueError, match="crop not in the val split"):
+        score_folder(tmp_path, make_crops(), LABELS, split="val")

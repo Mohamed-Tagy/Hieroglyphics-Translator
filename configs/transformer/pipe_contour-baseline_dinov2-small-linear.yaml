@@ -1,0 +1,22 @@
+# Pipeline: Track A's contour sign finder + Track D's linear layer on frozen DINOv2.
+# Run: python scripts/run_pipeline.py --config configs/transformer/pipe_contour-baseline_dinov2-small-linear.yaml
+# Needs the page pictures in data/processed/pages/ and the checkpoint below
+# (scripts/extract_features.py, then scripts/run_linear.py with dinov2-small-linear_p1.yaml).
+
+track: d
+data_tag: data-v1
+
+detector: contour-baseline      # name in the pipeline file name
+classifier: dinov2-small-linear # name in the pipeline file name
+
+# The detector files of Track A (configs/detection/contour_baseline.yaml), one per split.
+detections:
+  val: results/predictions/det_contour_baseline-val.json
+  test: results/predictions/det_contour_baseline-test.json
+
+# The trained linear layer of seed 0, P1 (not in Git).
+checkpoint: models/transformer/d_dinov2-small-linear_p1_seed0.pt
+
+# Keep a detector box only if its score is at least this. Chosen on the validation
+# pages from 0.30 to 0.80 in steps of 0.05: the value with the highest end-to-end F1.
+min_score: 0.70
