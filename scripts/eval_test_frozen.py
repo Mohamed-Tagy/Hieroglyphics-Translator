@@ -176,7 +176,7 @@ def build_summary(per_seed: list[dict], primary_seed: int) -> dict:
         "AR_1000": lambda r: r["coco_metrics"]["AR_1000"],
         "AR_3000": lambda r: r["coco_metrics"]["AR_3000"],
         "macro_per_page_ap50": lambda r: r["macro_per_page_ap50"],
-        "woL3_50_AP50": lambda r: r["without_largest_pages"].get("AP50"),
+        "woL3_50_AP50": lambda r: r.get("without_largest_pages_AP50"),
         "total_predictions": lambda r: r["total_predictions"],
         "pages_at_max_dets_cap": lambda r: r["pages_at_max_dets_cap"],
         "op_precision_0.25": lambda r: r["op_0.25"]["precision"],

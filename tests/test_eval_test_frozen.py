@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import statistics
 import sys
 from pathlib import Path
 
@@ -193,6 +194,66 @@ def test_build_summary_mean_sd_ddof1(mod):
     per_seed2 = per_seed + [{"status": "failed", "error": "x"}]
     s2 = mod.build_summary(per_seed2, 1)
     assert s2["_n_seeds_ok"] == 3 and s2["AP50"]["n"] == 3
+
+
+def _seed_dict(woL_ap50):
+    """Minimal seed-result dict in the ACTUAL stored shape.
+
+    The evaluator stores the scalar directly as 'without_largest_pages_AP50'
+    (line 294: report['without_largest_pages'].get('AP50')), never a nested
+    'without_largest_pages' dict.
+    """
+    return {
+        "status": "ok",
+        "coco_metrics": {"AP": 0.5, "AP50": 0.6, "AP75": 0.4, "AR_100": 0.2, "AR_1000": 0.5, "AR_3000": 0.6},
+        "macro_per_page_ap50": 0.55,
+        "without_largest_pages_AP50": woL_ap50,  # <-- actual stored key (scalar or None)
+        "total_predictions": 100,
+        "pages_at_max_dets_cap": 0,
+        "op_0.25": {"precision": 0.7, "recall": 0.6, "f1": 0.65},
+        "by_source": {"meh": {"AP50": 0.5}, "unas": {"AP50": 0.8}},
+        "size_terciles": {"small": {"AP50": 0.4}, "medium": {"AP50": 0.6}, "large": {"AP50": 0.8}},
+    }
+
+
+def test_build_summary_uses_without_largest_pages_ap50_key(mod):
+    """Regression: build_summary must read the STORED scalar key, not the
+    non-existent nested 'without_largest_pages' dict (Phase 5B KeyError bug).
+
+    The old implementation did r['without_largest_pages'].get('AP50') and raised
+    KeyError on any seed result; this test asserts the aggregate is present and
+    correct using the real stored key.
+    """
+    per_seed = [
+        _seed_dict(0.6),  # non-empty diagnostic
+        _seed_dict(0.8),
+        _seed_dict(0.7),
+    ]
+    s = mod.build_summary(per_seed, primary_seed=1)
+    # old code would raise KeyError('without_largest_pages'); after fix this exists
+    assert "woL3_50_AP50" in s
+    assert s["woL3_50_AP50"]["n"] == 3
+    assert s["woL3_50_AP50"]["mean"] == round(statistics.mean([0.6, 0.8, 0.7]), 6)
+    assert s["woL3_50_AP50"]["sd"] == round(statistics.stdev([0.6, 0.8, 0.7]), 6)
+
+
+def test_build_summary_woL_empty_diagnostic_is_na(mod):
+    """Empty/unavailable diagnostic (test manifest lacks pages 3/50 -> {}) must
+    yield N/A: mean/sd None, and the None values are excluded from the count."""
+    per_seed = [
+        _seed_dict(0.6),
+        _seed_dict(None),  # empty diagnostic -> None stored
+        _seed_dict(0.8),
+    ]
+    s = mod.build_summary(per_seed, primary_seed=1)
+    # only the two non-None seeds contribute -> n==2, mean of [0.6,0.8]
+    assert s["woL3_50_AP50"]["n"] == 2
+    assert s["woL3_50_AP50"]["mean"] == round(statistics.mean([0.6, 0.8]), 6)
+    # all-empty diagnostic -> n==0, mean/sd None (N/A, not fabricated)
+    s2 = mod.build_summary([_seed_dict(None), _seed_dict(None)], 1)
+    assert s2["woL3_50_AP50"]["n"] == 0
+    assert s2["woL3_50_AP50"]["mean"] is None
+    assert s2["woL3_50_AP50"]["sd"] is None
 
 
 # ---- No silent filtering: evaluator rejection propagates (mocked) ----
