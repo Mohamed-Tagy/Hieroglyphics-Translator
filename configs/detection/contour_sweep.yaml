@@ -1,0 +1,188 @@
+data_tag: data-v1
+track: a
+task: detection_val_sweep
+
+defaults:
+  clahe_clip: 2.0
+  blur_ksize: 3
+  adaptive_block_frac: 0.025
+  adaptive_c: 10.0
+  grad_ksize: 3
+  canny_low: 0.0
+  canny_high: 150.0
+  canny_dilate_ksize: 3
+  remove_lines: true
+  line_len_frac: 0.12
+  strip_oversized_cc: true
+  max_frame_side_frac: 0.22
+  open_ksize: 0
+  close_ksize: 5
+  close_frac: 0.0
+  min_side_px: 6
+  min_area_frac: 0.00004
+  max_area_frac: 0.03
+  min_aspect: 0.15
+  max_aspect: 7.5
+  min_fill: 0.05
+  max_fill: 0.92
+  target_area_frac: 0.0006
+  nms_iou: 0.35
+  contain_thresh: 0.85
+  min_score: 0.001
+  max_det: 1000
+
+candidates:
+  # 1. Naive Otsu floor (no CLAHE, no line/frame cleanup, minimal morphology)
+  - name: otsu_naive_floor
+    fg_mode: otsu_inv
+    clahe_clip: 0.0
+    remove_lines: false
+    strip_oversized_cc: false
+    close_ksize: 3
+    contain_thresh: 1.0
+
+  # 2. Otsu + CLAHE + structural line & frame removal
+  - name: otsu_cleaned_c3
+    fg_mode: otsu_inv
+    clahe_clip: 2.0
+    remove_lines: true
+    strip_oversized_cc: true
+    close_ksize: 3
+
+  - name: otsu_cleaned_c5
+    fg_mode: otsu_inv
+    clahe_clip: 2.0
+    remove_lines: true
+    strip_oversized_cc: true
+    close_ksize: 5
+
+  - name: otsu_cleaned_cfrac0035
+    fg_mode: otsu_inv
+    clahe_clip: 2.0
+    close_frac: 0.0035
+
+  # 3. Canny edge + morphological dilation/close (Franken & van Gemert 2013 style)
+  - name: canny_auto_d3_c5
+    fg_mode: canny_dilate
+    canny_low: 0.0
+    canny_dilate_ksize: 3
+    close_ksize: 5
+
+  - name: canny_auto_d3_c7
+    fg_mode: canny_dilate
+    canny_low: 0.0
+    canny_dilate_ksize: 3
+    close_ksize: 7
+
+  - name: canny_50_150_d3_c5
+    fg_mode: canny_dilate
+    canny_low: 50.0
+    canny_high: 150.0
+    canny_dilate_ksize: 3
+    close_ksize: 5
+
+  - name: canny_40_120_d3_cfrac004
+    fg_mode: canny_dilate
+    canny_low: 40.0
+    canny_high: 120.0
+    canny_dilate_ksize: 3
+    close_frac: 0.004
+
+  # 4. Polarity-invariant morphological gradient + Otsu
+  - name: morph_grad_g3_c3
+    fg_mode: morph_gradient
+    grad_ksize: 3
+    close_ksize: 3
+
+  - name: morph_grad_g3_c5
+    fg_mode: morph_gradient
+    grad_ksize: 3
+    close_ksize: 5
+
+  - name: morph_grad_g3_cfrac0035
+    fg_mode: morph_gradient
+    grad_ksize: 3
+    close_frac: 0.0035
+
+  - name: morph_grad_noclahe_g3_c5
+    fg_mode: morph_gradient
+    clahe_clip: 0.0
+    grad_ksize: 3
+    close_ksize: 5
+
+  # 5. Resolution-scaled local Gaussian adaptive thresholding
+  - name: adaptive_bf025_c10_k0
+    fg_mode: adaptive_inv
+    adaptive_block_frac: 0.025
+    adaptive_c: 10.0
+    close_ksize: 0
+
+  - name: adaptive_bf025_c10_k2
+    fg_mode: adaptive_inv
+    adaptive_block_frac: 0.025
+    adaptive_c: 10.0
+    close_ksize: 2
+
+  - name: adaptive_bf020_c8_k2
+    fg_mode: adaptive_inv
+    adaptive_block_frac: 0.020
+    adaptive_c: 8.0
+    close_ksize: 2
+
+  - name: adaptive_bf020_c8_k3
+    fg_mode: adaptive_inv
+    adaptive_block_frac: 0.020
+    adaptive_c: 8.0
+    close_ksize: 3
+
+  - name: adaptive_bf025_c10_k3
+    fg_mode: adaptive_inv
+    adaptive_block_frac: 0.025
+    adaptive_c: 10.0
+    close_ksize: 3
+
+  - name: adaptive_bf025_c10_k5
+    fg_mode: adaptive_inv
+    adaptive_block_frac: 0.025
+    adaptive_c: 10.0
+    close_ksize: 5
+
+  - name: adaptive_bf025_c12_k5
+    fg_mode: adaptive_inv
+    adaptive_block_frac: 0.025
+    adaptive_c: 12.0
+    close_ksize: 5
+
+  - name: adaptive_bf030_c10_cfrac003
+    fg_mode: adaptive_inv
+    adaptive_block_frac: 0.030
+    adaptive_c: 10.0
+    close_frac: 0.0030
+
+  - name: adaptive_bf030_c12_cfrac0035
+    fg_mode: adaptive_inv
+    adaptive_block_frac: 0.030
+    adaptive_c: 12.0
+    close_frac: 0.0035
+
+  - name: adaptive_noclahe_bf025_c10_k5
+    fg_mode: adaptive_inv
+    clahe_clip: 0.0
+    adaptive_block_frac: 0.025
+    adaptive_c: 10.0
+    close_ksize: 5
+
+  - name: adaptive_nolines_bf025_c10_k5
+    fg_mode: adaptive_inv
+    remove_lines: false
+    adaptive_block_frac: 0.025
+    adaptive_c: 10.0
+    close_ksize: 5
+
+  - name: adaptive_bf025_c10_k5_nms05
+    fg_mode: adaptive_inv
+    adaptive_block_frac: 0.025
+    adaptive_c: 10.0
+    close_ksize: 5
+    nms_iou: 0.50
+    contain_thresh: 0.90
