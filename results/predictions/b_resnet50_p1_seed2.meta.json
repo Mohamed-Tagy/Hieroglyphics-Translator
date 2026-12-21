@@ -1,0 +1,98 @@
+{
+  "track": "b",
+  "model": "resnet50",
+  "protocol": "p1",
+  "seed": 2,
+  "split": "test",
+  "data_tag": "data-v1",
+  "config": "configs/cnn/resnet50_p1.yaml",
+  "rows": 7346,
+  "classes": 817,
+  "settings": {
+    "img_size": 224,
+    "resize": "pad",
+    "augment": {
+      "hflip": true,
+      "rotation": 15
+    },
+    "training": {
+      "batch_size": 64,
+      "epochs": 8,
+      "learning_rate": 0.0003,
+      "weight_decay": 0.01,
+      "class_weights": "none",
+      "max_weight": 50.0,
+      "num_workers": 4,
+      "amp": false
+    }
+  },
+  "checkpoint_epoch": 7,
+  "checkpoint_val_acc": 0.8445657332700522,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.255574406408151,
+      "train_acc": 0.5997698882314267,
+      "val_loss": 1.391182305974648,
+      "val_acc": 0.7109634551495017,
+      "seconds": 105.5
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.7522585997449811,
+      "train_acc": 0.8323471400394478,
+      "val_loss": 0.8213483133641928,
+      "val_acc": 0.8229710488846701,
+      "seconds": 83.8
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.433246198598293,
+      "train_acc": 0.8918885601577909,
+      "val_loss": 0.786097412772466,
+      "val_acc": 0.8374466065495966,
+      "seconds": 83.8
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.29770349901730414,
+      "train_acc": 0.919543063773833,
+      "val_loss": 0.8059786821803494,
+      "val_acc": 0.8391077361177028,
+      "seconds": 83.9
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.22338657695395941,
+      "train_acc": 0.9358563445101906,
+      "val_loss": 0.860116124209715,
+      "val_acc": 0.826530612244898,
+      "seconds": 83.8
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.185251038817886,
+      "train_acc": 0.9466222879684418,
+      "val_loss": 0.9057468771651621,
+      "val_acc": 0.8308020882771713,
+      "seconds": 83.8
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.14741097909400214,
+      "train_acc": 0.9584976988823143,
+      "val_loss": 0.8628946306244932,
+      "val_acc": 0.8445657332700522,
+      "seconds": 83.9
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.13165134998291908,
+      "train_acc": 0.960223537146614,
+      "val_loss": 0.9650827246816678,
+      "val_acc": 0.829140958709065,
+      "seconds": 83.8
+    }
+  ],
+  "torch": "2.14.1+cu130"
+}

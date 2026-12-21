@@ -178,3 +178,33 @@ Written by the Track D member, to get `main` ready for the demo, the poster and 
 - **Three test changes in other tracks' test files**, none in their code. (1) `tests/test_classical.py` built a 16-bit test image with `Image.fromarray(..., mode="I;16")`, which Pillow 13 refuses; without the argument the image has the same mode on every Pillow version. (2) Five tests in `tests/test_eval_test_frozen.py` can only pass on a machine that holds the trained YOLO checkpoints, because the script checks for them first; they are now skipped where the checkpoints are missing. (3) One test in `tests/test_gt_mapping.py` reads the built dataset and is skipped where it is missing. On a machine with data and checkpoints all of them still run.
 - **README.** New sections: how to make the table and figures, the chain from a picture to labelled signs with code on `main` (contour sign finder, then the DINOv2 linear layer), and the list of existing code and pretrained models. The code block in the README was run as written.
 - **Checks.** A fresh clone without data or weights: every test passes or is skipped, and the scoring script rebuilds the committed score tables unchanged.
+
+### 2026-12-21: Track B, fine-tuned ResNet-50 (completed by the Track D member)
+
+The Track B member wrote the model, the data code, the training and prediction scripts and ran seed 0 (branch `b-cnn`, 18 to 20 December). He is ill. The Track D member finished the work on 21 December on branch `b/resnet50-complete`, which keeps his commits. He should read this entry and the code before the poster session, because he will be asked about it.
+
+- **Method.** ResNet-50 with ImageNet weights from torchvision (`IMAGENET1K_V2`). The last layer is replaced by one output per class, and all 25 million weights are trained on our crops (fine-tuning). Input: the crop is padded to a square with its border colour (Track D's function) and resized to 224 x 224. Training crops are flipped left to right half of the time and turned by up to 15 degrees. Loss: plain cross-entropy. AdamW, learning rate 0.0003, weight decay 0.01, batch size 64, 8 epochs. The weights of the epoch with the best validation accuracy are kept. Seeds 0, 1, 2.
+- **P3 class list: changed, and why.** The first version gave the network one output for each code that occurs in P3 train and in P3 test (192). That uses the test rows to decide what the network can answer, which rule 2 forbids and which no other track does. The class list is now every code of the P3 training rows (516), and no training row is ignored. A test in `tests/test_cnn.py` fails on the old behaviour. The old P3 file (top-1 0.396) is replaced.
+- **Settings chosen on validation.** One seed (0), P1, validation rows only, scored with the shared script (`--split val`, group `main`, 4,182 signs). The rule, fixed before the trials: keep the setting with the highest macro-F1.
+
+  | Trial (config in `configs/cnn/trials/`) | Class weights | Resize | Flip | Top-1 | Macro-F1 | Bal. acc. |
+  |---|---|---|---|---:|---:|---:|
+  | `resnet50-invw` (the first version) | one over the count | stretch | yes | 0.605 | 0.579 | 0.669 |
+  | `resnet50-sqrtw` | one over the root of the count | stretch | yes | 0.816 | 0.737 | 0.773 |
+  | `resnet50-now` | none | stretch | yes | 0.845 | 0.768 | 0.800 |
+  | `resnet50-now-noflip` | none | stretch | no | 0.836 | 0.748 | 0.773 |
+  | `resnet50-now-pad` (kept) | none | pad | yes | 0.865 | 0.785 | 0.809 |
+
+  The class weights are the large effect. With one over the count, the weight of a one-example class was 1,892 times the weight of the largest class, and the cap of 50 in the config never applied (the largest weight after scaling was 2.54), so 3.7% of the training rows carried 49% of the loss. Without weights the network is better on every group, the rare ones included. The differences for padding (+0.017 macro-F1) and for the flip (-0.020 without it) come from one seed and are about as large as the spread between seeds of the final model on validation (macro-F1 0.785, 0.780, 0.750), so they are weak evidence. The P3 model uses the settings chosen on P1; nothing was tuned on P3.
+- **Results on the test split**, mean and standard deviation of three seeds, group `main`:
+
+  | Protocol | Signs | Classes | Top-1 | Macro-F1 | Bal. acc. |
+  |---|---:|---:|---:|---:|---:|
+  | P1 | 7,224 | 512 | 0.815 ± 0.005 | 0.669 ± 0.016 | 0.673 ± 0.010 |
+  | P3 | 1,214 | 192 | 0.368 ± 0.005 | 0.191 ± 0.008 | 0.203 ± 0.003 |
+
+  P1 per source (top-1): Unas 0.944, MMM 0.859, MEH 0.761. P1 by training examples per class (top-1): one 0.083, 2 to 5: 0.517, 6 to 20: 0.621, more than 20: 0.849. P3 per test style (top-1): BAH 0.163, STN 0.454. On both protocols this is the highest top-1 and macro-F1 of the four tracks with classifiers; it is not the best everywhere: on classes with 2 to 5 training examples HOG + SVM is slightly higher on P1 (top-1 0.535 against 0.517), and on classes with one training example the Siamese models are higher (0.115 and 0.167 against 0.083, on 32 signs).
+- **Reproduction of the first version.** Before any change of settings, the first recipe was run again with seed 0. The member's own test file has top-1 0.510 on the known test rows; the rerun on another machine has 0.573, and the two agree on 54% of the rows. That recipe varies strongly from run to run. This was a check of the code, not a choice: no setting was chosen from a test number.
+- **New pieces.** `ResNetClassifier` with `load` and `predict` (`src/hieroglyph/classification/cnn/classifier.py`). `--seed` on both scripts. `predict_cnn.py --split val`. A `.meta.json` beside each prediction file with the settings, the epoch kept and the validation accuracy of every epoch. 27 tests.
+- **Checks.** All 17 Track B files (6 test, 11 validation) pass the format rules. Training twice with the same seed and settings gives a byte-identical prediction file. The `load` / `predict` class gives the same label as the prediction file on 600 of 600 test crops. On P3, 12% to 16% of the answers are classes that do not occur in the test set, as for the other tracks; before the change it was 0%.
+- **Not done.** Glyphnet, the second model listed for Track B, is not implemented. The team has to decide whether to drop it; with the deadline on 22 December this entry proposes to drop it and to say so in the report. No pipeline file uses the CNN yet. The flip turns a sign into its mirror image, and at least one pair of codes (D54 and D55) differs only by direction; the flip was kept because it scored higher on validation, with the weak evidence noted above. Eight epochs were not tuned; validation accuracy was still rising at the last epoch in some runs.

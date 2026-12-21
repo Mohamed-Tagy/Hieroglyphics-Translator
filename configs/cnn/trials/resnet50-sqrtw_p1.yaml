@@ -1,0 +1,29 @@
+# Track B trial, protocol P1: resnet50 with class_weights=sqrt.
+# Every setting of the trial is written out below. Seed 0 only. Trials are compared on the
+# validation rows only (results/predictions/validation/); the choice is in docs/decisions.md.
+seed: 0
+model_name: resnet50
+protocol: p1
+data_tag: data-v1
+data:
+  csv_path: data/splits/crops.csv
+  labels_map_path: data/splits/labels.json
+  num_classes: 817
+  img_size: 224
+  resize: stretch
+augment:
+  hflip: true
+  rotation: 15
+training:
+  batch_size: 64
+  epochs: 8
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  class_weights: sqrt
+  max_weight: 50.0
+  num_workers: 4
+  amp: false
+saving:
+  checkpoint_root: models/cnn
+  prediction_dir: results/predictions
+variant: sqrtw
