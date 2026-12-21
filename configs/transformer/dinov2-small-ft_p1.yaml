@@ -1,0 +1,37 @@
+# Fine-tuned DINOv2 ViT-S/14 (Track D), protocol P1: the network itself is trained.
+# Run: python scripts/finetune_dinov2.py --config configs/transformer/dinov2-small-ft_p1.yaml
+# Needs the crops and the linear layer of configs/transformer/dinov2-small-linear_p1.yaml
+# (scripts/run_linear.py): training starts from that layer. Needs a GPU.
+
+name: dinov2-small-ft       # model name in the prediction file name
+track: d
+protocol: p1
+seeds: [0, 1, 2]            # one training run and one prediction file per seed
+data_tag: data-v1
+
+model: facebook/dinov2-small                         # Hugging Face, Apache 2.0
+revision: ed25f3a31f01632728cabb09d1542f84ab7b0056   # exact version of the starting weights
+image_size: 224             # as for the frozen features
+resize_mode: pad            # pad to a square with the border colour, then resize
+start_from: dinov2-small-linear   # the trained linear layer the model starts with
+
+# Training settings, chosen on the P1 validation split (see docs/decisions.md and
+# configs/transformer/trials/).
+epochs: 16                  # how many times the network sees every training sign
+batch_size: 64              # training signs per step
+backbone_learning_rate: 0.00005   # step size for the pretrained network: small, it is already good
+head_learning_rate: 0.001   # step size for the linear layer on top
+weight_decay: 0.05          # pull of the weights towards zero (AdamW)
+label_smoothing: 0.1        # the target is 0.9 for the right class, not 1: less over-confidence
+warmup_epochs: 1            # the learning rate rises from 0 during the first epoch, then falls
+max_grad_norm: 1.0          # a step is cut back if its gradient is longer than this
+half_precision: true        # 16-bit numbers inside the network on the GPU: faster, less memory
+
+# Small random changes of every training crop. No mirror flip: some codes differ
+# only by the way a sign faces.
+augment:
+  rotation: 10              # turn by up to this many degrees either way
+  shift: 0.06               # move by up to this share of the width and height
+  zoom: 0.12                # scale between 0.88 and 1.12
+  brightness: 0.25          # brightness between 0.75 and 1.25
+  contrast: 0.25            # contrast between 0.75 and 1.25
