@@ -11,7 +11,7 @@ data:
   labels_map_path: "data/splits/labels.json"
   num_classes: 817
   img_size: 224
-  resize: "stretch"        # stretch: force into a square. pad: pad to a square first.
+  resize: "pad"            # pad to a square with the border colour, then resize; chosen on validation
 
 augment:
   hflip: true              # flip left to right half of the time
@@ -22,7 +22,7 @@ training:
   epochs: 8
   learning_rate: 0.0003
   weight_decay: 0.01
-  class_weights: "inverse" # inverse, sqrt or none
+  class_weights: "none"    # none, sqrt or inverse; chosen on validation
   max_weight: 50.0
   num_workers: 4
   amp: false

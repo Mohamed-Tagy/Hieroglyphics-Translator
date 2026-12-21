@@ -1,5 +1,5 @@
 # Track B trial, protocol P1: resnet50 with class_weights=sqrt.
-# Everything else is configs/cnn/resnet50_p1.yaml. Trials are compared on the
+# Every setting of the trial is written out below. Seed 0 only. Trials are compared on the
 # validation rows only (results/predictions/validation/); the choice is in docs/decisions.md.
 seed: 0
 model_name: resnet50

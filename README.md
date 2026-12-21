@@ -61,6 +61,10 @@ Track D: the nearest-neighbour classifier is `python scripts/run_knn.py --config
 
 Track D in the pipeline or the demo: `DinoClassifier().load("models/transformer/d_dinov2-small-linear_p1_seed0.pt").predict(images)` takes a list of PIL images and returns `(label, score)` pairs. The class is in `src/hieroglyph/classification/transformer/classifier.py`. The checkpoint is written by `scripts/run_linear.py` (it is not in Git); a prototype checkpoint (`.npz`, from `scripts/run_prototypes.py`) works the same way. The first `load` downloads DINOv2 (about 88 MB).
 
+Track B: to fine-tune ResNet-50, run `python scripts/train_cnn.py --config configs/cnn/resnet50_p1.yaml --seed 0` and then `python scripts/predict_cnn.py --config configs/cnn/resnet50_p1.yaml --seed 0` (the same for seeds 1 and 2 and for `resnet50_p3.yaml`). Training takes about 12 minutes per seed for P1 and about 5 for P3 on a 12 GB laptop GPU; the first run downloads the ImageNet weights of ResNet-50 (about 98 MB) through torchvision. The best epoch on the validation rows is kept in `models/cnn/<model>_<protocol>_seed<n>/best_checkpoint.pth` (not in Git). `predict_cnn.py --split val` writes the validation file instead. Settings that were tried and not kept are in `configs/cnn/trials/`.
+
+Track B in the pipeline or the demo: `ResNetClassifier().load("models/cnn/resnet50_p1_seed0/best_checkpoint.pth").predict(images)` takes a list of PIL images and returns `(label, score)` pairs. The class is in `src/hieroglyph/classification/cnn/classifier.py`.
+
 ## Results table and figures
 
 `python scripts/make_results_assets.py` writes to `results/figures/`:
@@ -109,7 +113,7 @@ signs = [
 - The checkpoint is not in Git. Build it with `scripts/extract_features.py` and then `scripts/run_linear.py`, as described under Setup.
 - The measured quality of this chain on the 15 test pages is in `results/metrics/pipeline_runs.csv` (end-to-end F1 0.261). It is a baseline, not a finished reader.
 
-Any other classifier with `load` and `predict` (Track A, Track C) can take the place of `DinoClassifier`. A YOLO detector can take the place of the contour finder once its weights are on the machine.
+Any other classifier with `load` and `predict` (Track A, Track B, Track C) can take the place of `DinoClassifier`. A YOLO detector can take the place of the contour finder once its weights are on the machine.
 
 ## Existing code and pretrained models
 
@@ -119,16 +123,17 @@ What we did not write ourselves, as used by the code on `main`:
 |---|---|---|
 | DINOv2 ViT-S/14, weights `facebook/dinov2-small` from Hugging Face at a fixed revision (Apache 2.0) | Track D | Frozen network that turns a crop into 384 numbers. No weight is changed. |
 | MobileNetV2 with ImageNet weights from torchvision (`IMAGENET1K_V1`) | Track C | Starting point of the Siamese network, which is then trained on our signs. |
+| ResNet-50 with ImageNet weights from torchvision (`IMAGENET1K_V2`) | Track B | Starting point of the CNN; all of its weights are then trained on our signs. |
 | YOLO26s, weights `yolo26s.pt` from Ultralytics (AGPL-3.0) | Track E | Starting point of the sign detector, which is then trained on our pages. |
 | scikit-image (`hog`) and scikit-learn (`LinearSVC`, `StandardScaler`) | Track A | HOG features and the SVM. |
 | OpenCV | Track A | Image operations of the contour sign finder. |
-| PyTorch and torchvision | Tracks C, D, E | Running and training the networks. |
+| PyTorch and torchvision | Tracks B, C, D, E | Running and training the networks. |
 | Hugging Face `transformers` | Track D | Loading DINOv2. |
 | Ultralytics, SAHI, pycocotools | Track E | Training and running YOLO, sliced inference, detection mAP. |
 | SciPy (`linear_sum_assignment`) | Tracks D, E | Pairing predicted boxes with true boxes. |
 | NumPy, pandas, Pillow, matplotlib, PyYAML, tqdm | All | Arrays, tables, pictures, plots, config files, progress bars. |
 
-Written by us: the unified dataset and its splits, the scoring code for classifiers and for the pipeline, the contour sign finder, the prototype, nearest-neighbour and linear classifiers on DINOv2 features, the Siamese training, and the scripts and tests around the detector. Track B's CNN is not on `main` yet and is not listed.
+Written by us: the unified dataset and its splits, the scoring code for classifiers and for the pipeline, the contour sign finder, the prototype, nearest-neighbour and linear classifiers on DINOv2 features, the CNN training and prediction scripts, the Siamese training, and the scripts and tests around the detector.
 
 ## Repository layout
 
