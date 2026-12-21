@@ -31,6 +31,7 @@ Five model families are trained and tested on one unified dataset with the same 
 | Get the data | [data/README.md](data/README.md) |
 | See who owns what and what was decided | [docs/decisions.md](docs/decisions.md) |
 | Write your paper review | [docs/reviews/README.md](docs/reviews/README.md) |
+| Read the team report (draft, to be checked by every track) | [docs/report/report.pdf](docs/report/report.pdf), notes in [docs/report/README.md](docs/report/README.md) |
 
 ## Setup
 
