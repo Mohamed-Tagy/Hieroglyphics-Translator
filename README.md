@@ -61,6 +61,8 @@ Track D: the nearest-neighbour classifier is `python scripts/run_knn.py --config
 
 Track D in the pipeline or the demo: `DinoClassifier().load("models/transformer/d_dinov2-small-linear_p1_seed0.pt").predict(images)` takes a list of PIL images and returns `(label, score)` pairs. The class is in `src/hieroglyph/classification/transformer/classifier.py`. The checkpoint is written by `scripts/run_linear.py` (it is not in Git); a prototype checkpoint (`.npz`, from `scripts/run_prototypes.py`) works the same way. The first `load` downloads DINOv2 (about 88 MB).
 
+Track D, fine-tuned: `python scripts/finetune_dinov2.py --config configs/transformer/dinov2-small-ft_p1.yaml` trains the DINOv2 network itself, once per seed in the config (`--seed 0` for one seed; `dinov2-small-ft_p3.yaml` for the style-shift protocol). It needs a GPU and the linear layer of the same protocol and seed from `scripts/run_linear.py`, because training starts from that layer. On a 12 GB laptop GPU a seed takes about 17 minutes for P1 and about 7 for P3. After every epoch the validation signs are scored, and the epoch with the best validation macro-F1 is kept in `models/transformer/d_dinov2-small-ft_<protocol>_seed<n>.pt` (not in Git). Add `--validation-only` to leave the test signs untouched. The setting that was tried and not kept is in `configs/transformer/trials/`. In the pipeline or the demo: `FineTunedDinoClassifier().load("models/transformer/d_dinov2-small-ft_p1_seed0.pt").predict(images)`, from `src/hieroglyph/classification/transformer/finetune.py`.
+
 Track B: to fine-tune ResNet-50, run `python scripts/train_cnn.py --config configs/cnn/resnet50_p1.yaml --seed 0` and then `python scripts/predict_cnn.py --config configs/cnn/resnet50_p1.yaml --seed 0` (the same for seeds 1 and 2 and for `resnet50_p3.yaml`). Training takes about 12 minutes per seed for P1 and about 5 for P3 on a 12 GB laptop GPU; the first run downloads the ImageNet weights of ResNet-50 (about 98 MB) through torchvision. The best epoch on the validation rows is kept in `models/cnn/<model>_<protocol>_seed<n>/best_checkpoint.pth` (not in Git). `predict_cnn.py --split val` writes the validation file instead. Settings that were tried and not kept are in `configs/cnn/trials/`.
 
 Track B in the pipeline or the demo: `ResNetClassifier().load("models/cnn/resnet50_p1_seed0/best_checkpoint.pth").predict(images)` takes a list of PIL images and returns `(label, score)` pairs. The class is in `src/hieroglyph/classification/cnn/classifier.py`.
@@ -71,6 +73,7 @@ Track B in the pipeline or the demo: `ResNetClassifier().load("models/cnn/resnet
 
 - `all_tracks_table.md` and `all_tracks_table.tex`: every model of every track on P1 and P3, read from `results/metrics/classification_summary.csv`. Run it again after new prediction files are scored.
 - `d_examples_linear.png`: test signs that the DINOv2 linear layer labels right and wrong. This figure needs the built dataset.
+- `confusion_categories.png` and `confusion_signs.png`: confusion tables of the fine-tuned DINOv2 (seed 0). The first shows which Gardiner category is taken for which on the P1 and the P3 test signs, the second the 20 most frequent test signs of P1. The counts are in `confusion_categories_p1.csv` and `confusion_categories_p3.csv`, and `confusion_pairs.md` lists the most frequent mistakes sign by sign. The code is in `src/hieroglyph/evaluation/confusion.py`.
 
 Track A's figures come from `python scripts/plot_track_a_figures.py`.
 
@@ -121,7 +124,7 @@ What we did not write ourselves, as used by the code on `main`:
 
 | What | Used by | For |
 |---|---|---|
-| DINOv2 ViT-S/14, weights `facebook/dinov2-small` from Hugging Face at a fixed revision (Apache 2.0) | Track D | Frozen network that turns a crop into 384 numbers. No weight is changed. |
+| DINOv2 ViT-S/14, weights `facebook/dinov2-small` from Hugging Face at a fixed revision (Apache 2.0) | Track D | Frozen network that turns a crop into 384 numbers; no weight is changed. It is also the starting point of the fine-tuned model, whose weights are then trained on our signs. |
 | MobileNetV2 with ImageNet weights from torchvision (`IMAGENET1K_V1`) | Track C | Starting point of the Siamese network, which is then trained on our signs. |
 | ResNet-50 with ImageNet weights from torchvision (`IMAGENET1K_V2`) | Track B | Starting point of the CNN; all of its weights are then trained on our signs. |
 | YOLO26s, weights `yolo26s.pt` from Ultralytics (AGPL-3.0) | Track E | Starting point of the sign detector, which is then trained on our pages. |
@@ -133,7 +136,7 @@ What we did not write ourselves, as used by the code on `main`:
 | SciPy (`linear_sum_assignment`) | Tracks D, E | Pairing predicted boxes with true boxes. |
 | NumPy, pandas, Pillow, matplotlib, PyYAML, tqdm | All | Arrays, tables, pictures, plots, config files, progress bars. |
 
-Written by us: the unified dataset and its splits, the scoring code for classifiers and for the pipeline, the contour sign finder, the prototype, nearest-neighbour and linear classifiers on DINOv2 features, the CNN training and prediction scripts, the Siamese training, and the scripts and tests around the detector.
+Written by us: the unified dataset and its splits, the scoring code for classifiers and for the pipeline, the contour sign finder, the prototype, nearest-neighbour and linear classifiers on DINOv2 features, the DINOv2 fine-tuning, the CNN training and prediction scripts, the Siamese training, and the scripts and tests around the detector.
 
 ## Repository layout
 
