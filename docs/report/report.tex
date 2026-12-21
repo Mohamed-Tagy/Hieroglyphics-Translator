@@ -1,0 +1,1134 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{capt-of}
+\usepackage{stfloats}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{dblue}{HTML}{257DE0}
+\definecolor{dorange}{HTML}{F47230}
+\definecolor{daqua}{HTML}{00B894}
+\definecolor{dmuted}{HTML}{666666}
+
+\def\UrlBreaks{\do\/\do\_\do\.}
+\AtBeginDocument{\def\UrlFont{\ttfamily}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\pmm}{\,$\pm$\,}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\graphicspath{{figures/}{../../results/figures/}}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{dbltopnumber}{3}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\emergencystretch=1.6em
+
+\begin{document}
+
+\title{Naming Egyptian Hieroglyphs Sign by Sign:\\ Five Model Families Compared on Rare Signs\\ and on an Unseen Writing Style}
+
+\author{\IEEEauthorblockN{Seifeldin Elsaadi Elsayed, Haitham Mohamed, Khairy Islam Shaheen, Mohamed Tagy and Youssef Sanafawy}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+Egypt-Japan University of Science and Technology (E-JUST), Alexandria, Egypt}}
+
+\twocolumn[{%
+\renewcommand\twocolumn[1][]{#1}%
+\maketitle
+\begin{center}
+\begin{minipage}[b]{0.52\textwidth}\centering
+\includegraphics[width=\linewidth]{fig_page_unas.png}\\[1pt]
+{\footnotesize (a)}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.44\textwidth}\centering
+\includegraphics[width=\linewidth]{fig_teaser.pdf}\\[1pt]
+{\footnotesize (b)}
+\end{minipage}
+\captionof{figure}{The project in one picture. (a) The task: put a box around every sign
+of an inscription and name it by its Gardiner code. Blue boxes have the right code, orange
+boxes a wrong one or no sign under them, and dashed boxes are true signs left without a box
+(Pyramid of Unas, test page \code{unas_05}, contour sign finder with the DINOv2 classifier).
+(b) The question: how far does each kind of classifier fall when the writing style is new?
+Each model is trained and tested twice with the same rules.}
+\label{fig:teaser}
+\end{center}
+\vspace{2pt}
+}]
+
+\begingroup
+\renewcommand\thefootnote{}
+\footnotetext{Final project of CSE 429, Computer Vision and Pattern Recognition, Fall 2026
+(instructor: Dr.\ Ahmed Gomaa). The work was split into five tracks, one per author:
+A, classical methods (S.~E.~Elsayed); B, CNN (H.~Mohamed); C, metric learning
+(K.~I.~Shaheen); D, transformer and scoring code (M.~Tagy); E, sign detector
+(Y.~Sanafawy). Code and result files:
+\url{https://github.com/Mohamed-Tagy/Hieroglyphics-Translator}}
+\endgroup
+
+\begin{abstract}
+Before a hieroglyphic inscription can be studied, every sign on it has to be
+found and named, and this is still done by hand. Published recognition models
+report high accuracy, but mostly on a single clean dataset with a random split,
+which says little about rare signs or about a new writing style.
+We build one dataset of 36{,}245 signs in 817 classes from three public
+sources, split it by document, and compare five model families on it with one
+scoring script: HOG features with a linear SVM, a fine-tuned ResNet-50, a
+Siamese network, a DINOv2 transformer used frozen and fine-tuned, and two ways
+of finding signs on a page (image contours and a YOLO detector).
+On signs in the styles seen during training, the fine-tuned DINOv2 is best
+(86.3\% named correctly), ahead of the fine-tuned ResNet-50 (81.5\%), while
+the same DINOv2 used frozen with a trained linear layer only equals HOG with
+an SVM (74.3\% and 74.7\%). When the models are trained on drawn signs and
+tested on photographs of carved stone, every one of them falls: the fine-tuned
+DINOv2 to 58.8\% and all others to between 21\% and 37\%. Signs whose class
+has a single training example are almost never recognised by any model.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Egyptian hieroglyphs, sign classification, object detection, long-tailed recognition,
+domain shift, metric learning, self-supervised features
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\subsection{The Problem}
+Egyptian hieroglyphs are pictures used as writing. Egyptologists name each sign
+by its \emph{Gardiner code}~\cite{gardiner}: a letter for the category and a
+number inside it. \code{G17} is the owl (category G, birds), \code{N35} the
+ripple of water, \code{M17} the reed leaf. Turning a photograph of a wall, a
+coffin or a papyrus into a list of such codes is the first step of every
+edition and translation, and it is slow manual work. A program that proposes
+the codes would help with cataloguing collections, with searching texts for a
+sign, and with teaching. Our system takes a picture of an inscription and
+returns a box around each sign with its code and a confidence. It does
+\emph{not} translate: turning codes into words needs grammar and context,
+and recent work shows how easily translation results are inflated by test texts
+that leak into the training data~\cite{toutou}.
+
+\subsection{Why It Is Hard}
+Three things make this different from ordinary photographs. (1)~There are many
+classes and most are rare: our data has 817 codes, and 157 of them have a
+single training example. (2)~The same sign looks very different carved in
+stone, painted, drawn in ink or printed in a modern edition
+(Fig.~\ref{fig:samples}). (3)~Signs have extreme shapes, from a flat ripple
+five times wider than tall to a thin vertical stroke, and they are packed
+closely on a page.
+
+\subsection{Existing Approaches}
+Franken and van Gemert~\cite{franken} published the Pyramid of Unas dataset and
+compared hand-made image descriptors such as HOG for recognising its signs.
+Barucci et al.~\cite{glyphnet} trained a convolutional network, Glyphnet, for
+the same task. Fuentes-Jimenez et al.~\cite{fuentes} learn an embedding with a
+metric-learning loss and report that it beats a fine-tuned CNN and HOG with an
+SVM when whole pages are held out (balanced accuracy 93.5\%, 84.2\% and 88.4\%
+on 140 classes). Golyadkin et al.\ released two larger collections: MEH, full
+pages with boxes in several styles~\cite{meh}, and MMM, single signs sorted by
+writing style~\cite{mmm}. Outside Egyptology, DINOv2~\cite{dinov2} is a vision
+transformer trained without labels on a very large collection of photographs,
+whose features work well on new tasks without further training.
+
+\subsection{What Is New Here}
+The published numbers cannot be compared with each other: each paper uses its
+own data, its own split and its own metric, and a random split puts signs of
+the same page in train and test. We do not propose a new model. We put the four
+ideas above (hand-made features, a fine-tuned CNN, metric learning, a
+pretrained transformer, both frozen and fine-tuned) on \emph{one} dataset built from three sources, split
+by document, and score all of them with \emph{one} script under three
+protocols: a standard split, a breakdown by how rare the sign is, and a test on
+a writing style that was never seen in training. We add a sign detector, so the
+whole chain from picture to codes can be measured.
+
+% =====================================================================================
+\section{Data}
+\label{sec:data}
+
+\subsection{Three Public Sources, One Format}
+Table~\ref{tab:data} lists the sources. A script in the repository downloads
+them and writes one table with a row per sign (\code{data/splits/crops.csv})
+and one per page (\code{pages.csv}); every model reads these files and nothing
+else. A \emph{crop} is a small image with one sign; a \emph{page} is a full
+picture with a box for each sign.
+
+\begin{table*}[!t]
+\caption{The unified dataset}
+\label{tab:data}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l r r L l@{}}
+\toprule
+Source & Signs & Pages & What it is & Licence \\
+\midrule
+Pyramid of Unas~\cite{franken} & 4{,}210 & 10 & Ten pictures of the carved walls of one pyramid, with a box and a code for each sign & research use \\
+MMM~\cite{mmm} & 11{,}985 & 0 & Single signs in nine writing styles: seven drawn, printed or font styles and two styles of photographed carved stone & CC BY-SA 4.0 \\
+MEH~\cite{meh} & 20{,}050 & 56 & Pages from many documents, photographs and printed editions, with boxes and codes & CC BY-SA 4.0 \\
+\midrule
+Together & 36{,}245 & 66 & 817 codes; 414 signs have no usable code and are marked \code{UNKNOWN} & \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{minipage}{0.97\linewidth}\footnotesize Tag \code{data-v1} of the repository.\end{minipage}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.70\linewidth]{fig_samples.png}
+\caption{Twelve random signs from each source and style. The MMM styles BAH and
+STN (photographed carved stone) are the test styles of the style-shift protocol.
+The dataset gives the MMM styles only as three-letter codes.}
+\label{fig:samples}
+\end{figure*}
+
+\subsection{Cleaning}
+Codes are written in one way (\code{G017} becomes \code{G17}). A sign the
+source marks as uncertain becomes \code{UNKNOWN}; it is never used for training
+or scoring. Two things were removed: one MMM style (GLH) is a copy of the Unas
+crops and would put the same sign in train and test, and 362 MEH boxes are
+labelled as not Egyptian.
+
+\subsection{Split by Document, Never by Sign}
+Signs from the same page share the scribe, the stone and the camera, so a
+random split lets a model recognise the page instead of the sign. We keep whole
+documents together: a source or style with three or more documents is split by
+document, and a style that comes from a single document is cut by reading order
+(first 70\% train, next 10\% validation, last 20\% test). This gives 24{,}644
+training, 4{,}255 validation and 7{,}346 test signs, and 41, 10 and 15 pages
+(Fig.~\ref{fig:splits}, top). The test split is used once, for the final
+numbers; every setting in this report was chosen on the validation split.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{fig_splits_col.pdf}
+\vspace{2pt}
+
+\includegraphics[width=\linewidth]{fig_longtail_col.pdf}
+\caption{Top: signs per source and style, and how they are split. Bottom: the
+long tail. Of the 817 classes, 66 have no training example at all and 157 have
+one, while 87\% of the labelled test signs belong to the 151 classes with more than 20.}
+\label{fig:splits}
+\end{figure}
+
+\subsection{Three Protocols}
+\begin{itemize}
+\item \textbf{P1, standard.} Train on the training split, test on the test
+split. The headline group, \code{main}, holds the 7{,}224 test signs of 512
+classes that have a known code and at least one training example.
+\item \textbf{P2, rare signs.} The same models and the same test signs as P1,
+grouped by the number of training examples of the sign's class: 1, 2 to 5, 6 to
+20, more than 20. No model can answer a class it has never seen, so the 57 test
+signs of classes without a training example are reported apart and are zero
+for every model.
+\item \textbf{P3, style shift.} Only MMM is used. Train on its seven drawn,
+printed and font styles (9{,}123 signs of 516 classes), test on the two styles
+of photographed carved stone, BAH and STN (1{,}214 signs of 192 classes). The
+validation signs of P3 are in the training styles.
+\end{itemize}
+
+% =====================================================================================
+\section{Approach}
+\label{sec:approach}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=2mm]},
+  box/.style={draw=dmuted, rounded corners=2pt, align=center, minimum height=1.25cm, inner sep=4pt},
+  hot/.style={box, draw=dblue, line width=0.9pt},
+  small/.style={font=\scriptsize, text=dmuted, align=center}]
+\node[box] (pic) {picture of an\\inscription};
+\node[hot, right=0.45cm of pic] (det) {\textbf{sign finder}\\contours (A)\\or YOLO (E)};
+\node[box, right=0.45cm of det] (cut) {cut out each box,\\pad it to a square};
+\node[hot, right=0.45cm of cut] (clf) {\textbf{classifier}\\HOG + SVM (A), ResNet-50 (B),\\Siamese (C), DINOv2 (D)};
+\node[box, right=0.45cm of clf] (out) {box, Gardiner\\code, score};
+\draw[->] (pic) -- (det);
+\draw[->] (det) -- (cut);
+\draw[->] (cut) -- (clf);
+\draw[->] (clf) -- (out);
+\node[box, below=0.75cm of clf, minimum height=0.8cm] (file) {prediction file\\one row per test sign};
+\node[box, left=0.45cm of file, minimum height=0.8cm] (score) {one scoring script (D)};
+\node[box, left=0.45cm of score, minimum height=0.8cm] (tab) {every table and figure\\of this report};
+\draw[->] (clf) -- (file);
+\draw[->] (file) -- (score);
+\draw[->] (score) -- (tab);
+\end{tikzpicture}
+\caption{The system and how it is measured. The two blue steps are the ones we
+compare. Letters are the five tracks of the team, one member each.}
+\label{fig:system}
+\end{figure*}
+
+The system has two steps (Fig.~\ref{fig:system}): a \emph{sign finder} puts
+boxes on the page, and a \emph{classifier} names the content of each box.
+Three rules are shared by all models. (1)~Every classifier writes a file with
+one row per test sign (its code, a score between 0 and 1 and its five best
+codes), and no track computes its own results: one script reads all files and
+produces every number. A file with a missing sign or an unknown code is refused
+as a whole. (2)~Anything that is trained is run with seeds 0, 1 and 2, and
+tables give the mean and the standard deviation. (3)~Settings are chosen on the
+validation split by a rule fixed before looking, and the P3 models reuse the
+settings found on P1 unless stated.
+
+\subsection{Baselines and Classical Methods (Track A)}
+
+\subsubsection{Two naive baselines}
+\emph{Random} draws one of the training classes with equal chance.
+\emph{Most frequent} always answers the most common training sign. They show
+what a number means: with 751 training classes chance is about 0.1\%, and
+always saying the commonest sign already gives 8.5\%.
+
+\subsubsection{HOG with a linear SVM}
+HOG (histogram of oriented gradients~\cite{hog}) describes a picture by the
+directions of its edges, counted in small cells. This suits signs, which are
+mostly outlines. The steps are:
+\begin{enumerate}
+\item Resize the crop so its longer side is 64 pixels and centre it on a
+$64\times64$ square filled with the median grey of the crop's border
+(\emph{letterbox}). Stretching the crop to a square instead bends the strokes.
+\item Compute HOG with 12 directions, cells of $8\times8$ pixels and blocks of
+$2\times2$ cells: 2{,}352 numbers.
+\item Add 83 numbers for the overall shape: how much ``ink'' each row and each
+column holds (32 + 32), a $4\times4$ grid of ink density (16) and three numbers
+for the width-to-height ratio before resizing. Ink is measured as the
+difference from the border grey, so dark-on-light and light-on-dark signs give
+the same values.
+\item Scale each of the 2{,}435 numbers with the mean and spread of the
+training set, and train a linear support vector machine, one class against the
+rest (scikit-learn's \code{LinearSVC}~\cite{sklearn}), with penalty $C=1$.
+\item On P1 a training sign of a class with $n$ examples is weighted by
+$1/\sqrt{n}$, so rare classes count more without drowning the common ones.
+\item An SVM returns distances, not probabilities. One number, a
+\emph{temperature}~\cite{calibration}, is fitted on the validation split to
+turn them into scores between 0 and 1. It does not change which class wins.
+\end{enumerate}
+The optimisation has a single best solution, so the three seeds give identical
+answers (standard deviation 0.000 in the tables).
+
+\subsubsection{Contour sign finder}
+A sign finder without learning, built from OpenCV operations: raise local
+contrast (CLAHE); mark a pixel as ink if it is darker than its neighbourhood
+(adaptive threshold, window about 2\% of the page size); erase long straight
+lines, which are column dividers; remove shapes larger than 22\% of the page
+side, which are frames; join the strokes of one sign with a $3\times3$
+closing; take each connected shape as a box; drop boxes with an impossible
+size or shape; and where two boxes overlap strongly (IoU above 0.35) keep the
+better one. It has no notion of what a sign is: any dark shape of the right size
+becomes a box.
+
+\subsection{Fine-Tuned CNN (Track B)}
+
+ResNet-50~\cite{resnet} with weights pretrained on ImageNet~\cite{imagenet}
+(torchvision, \code{IMAGENET1K_V2}). The last layer is replaced by one output
+per class and all 25 million weights are trained on our crops
+(\emph{fine-tuning}). A crop is padded to a square with its border colour and
+resized to $224\times224$; training crops are also flipped left to right half
+of the time and turned by up to 15 degrees. The loss is plain cross-entropy,
+the optimiser AdamW~\cite{adamw} (learning rate 0.0003, weight decay 0.01,
+batches of 64, 8 passes over the data). The weights of the pass with the best
+validation accuracy are kept. Training takes about 12 minutes per seed on a
+laptop GPU.
+
+The plan also listed Glyphnet~\cite{glyphnet} as a second CNN. It was not
+implemented, for lack of time.
+
+\subsection{Metric Learning (Track C)}
+
+A Siamese network learns a space in which two pictures of the same sign are
+close and pictures of different signs are far apart, instead of learning the
+classes directly. Our network is MobileNetV2~\cite{mobilenet} with ImageNet
+weights, its classifier replaced by one layer that returns 256 numbers scaled
+to length 1 (the \emph{embedding}). It is trained on pairs of crops, half of
+them the same sign, with a contrastive loss~\cite{contrastive} on cosine
+similarity: a same-sign pair is pulled towards similarity 1 and a
+different-sign pair is pushed below the margin 0.5. Crops are padded and
+resized to $128\times128$ and slightly changed during training (rotation up to
+8 degrees, zoom, shift, brightness, contrast). Adam, learning rate 0.0001, 64
+pairs per step, 20 epochs of 24{,}000 pairs; 15 to 20 minutes per run on a
+4~GB laptop GPU.
+
+To classify, the embeddings of all training signs of a class are averaged into
+a \emph{prototype}, and a new sign gets the class of the most similar
+prototype. A second variant keeps one prototype per class \emph{and writing
+style}. A new class needs no retraining, only a prototype, which is why this
+family is attractive for rare signs.
+
+\subsection{A Pretrained Transformer, Frozen and Fine-Tuned (Track D)}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=2mm]},
+  dbox/.style={draw=dmuted, rounded corners=2pt, align=center, minimum height=1.05cm, inner sep=3pt},
+  dfrozen/.style={dbox, draw=dblue, line width=0.9pt},
+  dclf/.style={dbox, minimum width=3.15cm, minimum height=0.72cm}]
+\node[dbox] (crop) {sign crop\\any shape};
+\node[dbox, right=0.32cm of crop] (prep) {pad to a square,\\resize to $224\times224$};
+\node[dfrozen, right=0.32cm of prep] (net) {DINOv2 ViT-S/14\\22 M weights, \textbf{frozen}};
+\node[dbox, right=0.32cm of net] (feat) {feature:\\384 numbers};
+\node[dclf, right=0.6cm of feat, yshift=0.92cm] (proto) {nearest prototype};
+\node[dclf, right=0.6cm of feat] (knn) {nearest training sign};
+\node[dclf, right=0.6cm of feat, yshift=-0.92cm] (lin) {linear layer (trained)};
+\draw[->] (crop) -- (prep);
+\draw[->] (prep) -- (net);
+\draw[->] (net) -- (feat);
+\draw[->] (feat.east) -- ++(0.3,0) |- (proto.west);
+\draw[->] (feat.east) -- (knn.west);
+\draw[->] (feat.east) -- ++(0.3,0) |- (lin.west);
+\end{tikzpicture}
+\caption{Track D, frozen models. The network is not trained. Only the
+classifier on the right differs between the four models, and only the linear
+layer has weights learned from our data. The fifth model, fine-tuned DINOv2,
+is the bottom path with the network trained as well.}
+\label{fig:d-method}
+\end{figure*}
+
+The other tracks train a network on hieroglyphs. This track asks how far we get
+without doing that. DINOv2 ViT-S/14~\cite{dinov2} is used exactly as
+downloaded (\emph{frozen}): a padded $224\times224$ crop goes in and its
+summary vector of 384 numbers (the CLS token) comes out. All 36{,}245 crops
+pass through the network once, in a few minutes, and four classifiers work on
+the saved vectors by cosine similarity (Fig.~\ref{fig:d-method}):
+\begin{itemize}
+\item \textbf{Prototype per class}, and \textbf{prototype per class and style},
+as in Track C but on the frozen features. Nothing is trained.
+\item \textbf{Nearest neighbour.} A new sign gets the class of the single most
+similar training sign. Nothing is trained.
+\item \textbf{Linear layer.} One layer from the 384 numbers to one score per
+class, trained with cross-entropy and AdamW for 60 passes (learning rate 0.01,
+batches of 256). It trains in seconds on a CPU.
+\end{itemize}
+
+\subsubsection{Fine-tuned DINOv2}
+The frozen models leave a question open: when the transformer trails the CNN,
+is that the network, or only the fact that it was not trained on signs? A
+fifth model answers it. It is the same network with the same linear layer on
+top, but now all 22 million weights are trained on our crops, as for the
+ResNet-50. Training starts from the linear layer that was trained on frozen
+features, so the first steps do not send large errors into the pretrained
+weights; before the first step the model gives the answers of the frozen one.
+The optimiser is AdamW with a small learning rate for the network
+($5\cdot10^{-5}$) and a larger one for the layer ($10^{-3}$), weight decay
+0.05 and batches of 64, for 16 passes. The learning rate rises during the
+first pass and then falls to zero along a cosine curve. The target of the
+loss is 0.9 for the right class and not 1 (label smoothing), and the network
+computes with 16-bit numbers on the GPU. Training crops are turned by up to 10
+degrees, shifted, zoomed and changed in brightness and contrast. They are not
+mirrored, because a few codes differ only by the direction a sign faces. The
+pass with the best validation macro-F1 is kept. Training takes about
+17 minutes per seed on a laptop GPU.
+
+\subsection{Sign Detector (Track E)}
+
+The learned sign finder is YOLO26s from Ultralytics~\cite{ultralytics}, a
+one-stage detector, with a single class, ``sign''. It starts from the
+published pretrained weights and is trained for 50 passes on the 41 training
+pages (16{,}983 boxes) at an image size of 640 pixels, one page per step,
+without mosaic augmentation. At test time a page is processed whole at size
+768, of two boxes that overlap by more than 0.5 (IoU) only the more confident
+is kept, and up to 3{,}000 boxes per page are allowed. Three seeds are trained. All choices were made on the 10
+validation pages and written to a file (\code{configs/detection/frozen_detection.yaml})
+before the test pages were scored, once.
+
+We also tried \emph{sliced inference} (SAHI~\cite{sahi}): cut the page into
+overlapping tiles, detect on each tile and merge. It helps when objects are
+small compared with the picture.
+
+\subsection{Existing Code and Pretrained Models}
+
+Table~\ref{tab:existing} lists the models and libraries that we did not write
+ourselves, and what each is used for.
+
+\begin{table*}[!t]
+\caption{Existing implementations}
+\label{tab:existing}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}L l L@{}}
+\toprule
+What we did not write & Track & Used for \\
+\midrule
+DINOv2 ViT-S/14 weights (\code{facebook/dinov2-small}, Hugging Face, Apache 2.0) & D & Frozen feature network, and starting point of the fine-tuned model \\
+ResNet-50 and MobileNetV2 with ImageNet weights (torchvision) & B, C & Starting points that are then trained on our signs \\
+YOLO26s weights and the Ultralytics library (AGPL-3.0); SAHI; pycocotools & E & Detector, sliced inference, detection scores~\cite{coco} \\
+scikit-image (\code{hog}), scikit-learn (\code{LinearSVC}), OpenCV & A & HOG features, the SVM, image operations of the contour finder \\
+PyTorch~\cite{pytorch}, Hugging Face \code{transformers}, SciPy, NumPy, pandas, Pillow, matplotlib & all & Running and training networks, pairing boxes, tables, pictures \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{minipage}{0.97\linewidth}\footnotesize Everything else is ours: the unified dataset and its splits, the scoring code for classifiers and for the pipeline, the contour sign finder, the feature steps of the HOG model, the prototype, nearest-neighbour and linear classifiers, the fine-tuning of DINOv2, the training and prediction scripts of the CNN and the Siamese network, and the scripts and tests around the detector.\end{minipage}
+\end{table*}
+
+\subsection{Obstacles and How We Dealt With Them}
+\label{sec:obstacles}
+
+\begin{itemize}
+\item \textbf{The same signs in two sources.} MMM style GLH turned out to be a
+padded copy of the Unas crops (the same 171 classes and images). It was
+removed before the split.
+\item \textbf{A test set that leaked through the class list.} The first P3
+version of the CNN gave the network one output for each code that occurs in
+both P3 train and P3 test (192 outputs). That uses the test set to decide what
+the network may answer. The class list is now every training code (516), a
+test in the repository fails on the old behaviour, and the P3 score fell from
+0.396 to 0.368.
+\item \textbf{Class weights that swamped the CNN.} The first CNN weighted each
+class by one over its count. A one-example class then weighed 1{,}892 times
+the largest class, and 3.7\% of the training signs carried 49\% of the loss.
+Validation top-1 was 0.605; without weights it is 0.845
+(Section~\ref{sec:params}).
+\item \textbf{A detector that hardly trained.} With one page per step, the
+Ultralytics default collects gradients over 64 images before each update of
+the weights. With 41 training pages and 50 passes that is only 37 updates.
+Lowering this setting (\code{nbs}) to 4 gives 541 updates and raised the
+validation AP50 from 0.494 to 0.634.
+\item \textbf{A score that counts only 100 boxes.} The standard COCO score
+looks at the 100 most confident boxes of a picture, but our pages hold
+hundreds of signs (one test page has 1{,}212). The detection scores are
+therefore computed with up to 1{,}000 boxes (contours) or 3{,}000 (YOLO) per page.
+\item \textbf{Results that changed with the batch size.} A speed setting of the
+GPU (TF32) made the DINOv2 feature of a crop depend on how many crops were
+processed together. It is switched off; two full runs then give identical
+files.
+\item \textbf{Long signs cut off.} The image preparation that ships with
+DINOv2 cuts out the centre of the picture and loses the ends of long signs.
+All networks pad the crop to a square instead.
+\item \textbf{No probability for one-example classes.} The usual way to turn
+SVM outputs into probabilities needs several examples per class. Temperature
+scaling needs none.
+\end{itemize}
+
+% =====================================================================================
+\section{Experiments and Results}
+\label{sec:results}
+
+\subsection{Setup and Metrics}
+
+All classifiers are trained and tested on the splits of Section~\ref{sec:data}.
+Three numbers are reported for a group of test signs:
+\begin{itemize}
+\item \textbf{Top-1 accuracy}: the share of signs named correctly. Common signs
+dominate it.
+\item \textbf{Macro-F1}: the F1 score of each class, averaged over the classes
+that have test signs. A class with three test signs counts as much as one with
+three hundred, so this number shows the rare classes.
+\item \textbf{Balanced accuracy}: the share named correctly per class, averaged
+over the same classes.
+\end{itemize}
+For detection we use the COCO measures~\cite{coco}: AP50, the average
+precision when a predicted box counts if it overlaps a true box with an
+intersection over union (IoU) of at least 0.5, and AP, its mean over IoU 0.5 to
+0.95. For the whole pipeline a predicted box is correct only if it overlaps a
+true box at IoU 0.5 or more \emph{and} has the right code; we report precision,
+recall and F1 over all boxes of the test pages.
+
+\subsection{Main Comparison}
+
+Table~\ref{tab:main} and Fig.~\ref{fig:headline} give the test scores of
+every classifier on the standard split and on the unseen style.
+
+\begin{table*}[!t]
+\caption{All classifiers on the test split}
+\label{tab:main}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{../../results/figures/all_tracks_table}}
+
+\vspace{3pt}
+\begin{minipage}{0.97\linewidth}\footnotesize Group \code{main} (P1: 7{,}224 signs of 512 classes; P3: 1{,}214 signs of 192 classes). Mean over the runs, with the standard deviation over three seeds where a model is trained. The table is generated from the score file by a script.\end{minipage}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\linewidth]{fig_headline.pdf}
+\caption{Table~\ref{tab:main} as a picture. Each line joins the score of a
+model on the standard split (blue) and on the unseen carved-stone style
+(orange).}
+\label{fig:headline}
+\end{figure*}
+
+\subsubsection{What the table shows}
+\begin{itemize}
+\item \textbf{Every model is far above the baselines.} Random guessing gives
+0.001 and always answering the most frequent sign gives 0.085 top-1 with a
+macro-F1 of zero.
+\item \textbf{The fine-tuned DINOv2 is the best classifier on both
+protocols} (top-1 0.863 on P1 and 0.588 on P3), followed by the fine-tuned
+ResNet-50 (0.815 and 0.368). These are the two models whose whole network is
+trained to predict the class directly.
+\item \textbf{Adapting the transformer is what makes it good.} The frozen and
+the fine-tuned DINOv2 are the same network with the same linear layer on top.
+Training the network lifts top-1 from 0.743 to 0.863 and macro-F1 from 0.572
+to 0.738. The comparison with the ResNet-50 is less clean: both are
+fine-tuned, but with different recipes (Section~\ref{sec:approach}), so the
+gap between them is a gap between two trained systems, not between two
+architectures alone.
+\item \textbf{HOG with a linear SVM (0.747) equals the frozen DINOv2 with a
+linear layer (0.743)}, and is ahead of it on macro-F1 (0.603 against 0.572). A
+feature designed by hand in 2005 does as well as the features of a large
+pretrained transformer, as long as that transformer is not adapted. A likely
+reason: a hieroglyph is an outline, and HOG describes exactly the direction of
+edges, while DINOv2 learned its features from colour photographs of everyday
+scenes.
+\item \textbf{On the same frozen features, more use of the training data
+helps}: one prototype per class 0.363, one per class and style 0.532, the
+nearest training sign 0.632, a trained layer 0.743. One prototype per class is
+weak because 472 of the 751 training classes are written in two or more
+styles, and the average of several styles is close to none of them.
+\item \textbf{The Siamese network has a good top-1 (0.686) but the lowest
+macro-F1 of the trained models (0.415).} It is right on common signs and weak
+on the classes in the middle of the tail (Table~\ref{tab:rare}). A likely
+reason, not tested: its training pairs are drawn uniformly over the crops, so
+common classes fill most pairs. Training does pull the styles of a class
+together: one prototype per class loses only 0.010 macro-F1 against one per
+style, where the frozen DINOv2 loses 0.106.
+\end{itemize}
+
+\subsubsection{By source}
+Table~\ref{tab:source} splits the P1 result by where the test sign comes from.
+The fine-tuned DINOv2 leads on every source, followed by the ResNet-50; HOG
+and the frozen DINOv2 change places from source to source. Unas, one monument
+in one style, is the easiest (up to 0.969), and MEH the hardest: it mixes
+photographs of objects with printed editions from many documents, and its
+macro-F1 stays below 0.45 for every model except the fine-tuned DINOv2
+(0.549).
+
+\begin{table}[!t]
+\caption{P1 by source of the test sign}
+\label{tab:source}
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}l rrr r@{}}
+\toprule
+ & \multicolumn{3}{c}{Top-1} & Macro-F1 \\
+\cmidrule(lr){2-4}\cmidrule(l){5-5}
+Model & Unas & MMM & MEH & MEH \\
+\midrule
+Test signs & 782 & 2{,}526 & 3{,}916 & 3{,}916 \\
+\midrule
+HOG + SVM (A)                    & 0.895 & 0.815 & 0.673 & 0.315 \\
+ResNet-50, fine-tuned (B)        & 0.944 & 0.859 & 0.761 & 0.449 \\
+Siamese, prototype per style (C) & 0.870 & 0.733 & 0.619 & 0.308 \\
+Frozen DINOv2 + linear layer (D) & 0.905 & 0.800 & 0.675 & 0.298 \\
+DINOv2, fine-tuned (D)           & \textbf{0.969} & \textbf{0.897} & \textbf{0.820} & \textbf{0.549} \\
+\bottomrule
+\end{tabular}}
+
+
+\end{table}
+
+\subsection{Rare Signs (P2)}
+
+Fig.~\ref{fig:rare} and Table~\ref{tab:rare} group the P1 test signs by how
+many training examples their class has.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.80\linewidth]{fig_rare.pdf}
+\caption{P1 test signs grouped by the number of training examples of their
+class. One model per track, and both DINOv2 models with a trained layer.}
+\label{fig:rare}
+\end{figure*}
+
+\begin{table*}[!t]
+\caption{Top-1 on P1 by training examples of the class}
+\label{tab:rare}
+\centering\small
+\begin{tabular}{@{}l r rrrrrrr@{}}
+\toprule
+Training & Test & HOG + & ResNet-50 & Siamese, & Siamese, & DINOv2 & DINOv2 & DINOv2 \\
+examples & signs & SVM & & per class & per style & nearest & linear & fine-tuned \\
+\midrule
+1            & 32      & 0.031 & 0.083 & \textbf{0.167} & 0.115 & 0.062 & 0.000 & 0.083 \\
+2 to 5       & 202     & 0.535 & 0.517 & 0.381 & 0.361 & 0.450 & 0.427 & \textbf{0.578} \\
+6 to 20      & 684     & 0.529 & 0.621 & 0.416 & 0.444 & 0.430 & 0.470 & \textbf{0.694} \\
+more than 20 & 6{,}306 & 0.781 & 0.849 & 0.696 & 0.725 & 0.663 & 0.787 & \textbf{0.895} \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.97\linewidth}\footnotesize The first row rests on 32 signs, so one sign is three points. ``DINOv2 nearest'' and ``DINOv2 linear'' use the frozen network.\end{minipage}
+\end{table*}
+
+\begin{itemize}
+\item \textbf{One example is not enough for any model.} The best result is
+0.167, about five of 32 signs. The trained linear layer gets none: its loss is
+a sum over all signs, so a class seen once weighs almost nothing. The two
+methods built for this case, prototypes on a learned embedding (Siamese) and
+on frozen features, are the best here, but far from useful.
+\item \textbf{From two examples on, the picture changes at once.} With 2 to 5
+examples the fine-tuned DINOv2 (0.578), HOG with an SVM (0.535) and the
+ResNet-50 (0.517) already name more than half of the signs. The expected
+advantage of metric learning on rare classes does not appear in our data: the
+Siamese models are among the weakest from two examples upward.
+\item \textbf{The fine-tuned networks win on the frequent classes} (DINOv2
+0.895 and ResNet-50 0.849, against 0.781 for HOG and 0.787 for the frozen
+DINOv2), which hold 87\% of the test signs. The fine-tuned DINOv2 is also
+ahead in the two middle groups; on classes with 2 to 5 examples the ResNet-50
+is level with HOG.
+\end{itemize}
+
+\subsection{An Unseen Writing Style (P3)}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{fig_shift_col.pdf}
+\caption{The P3 models on signs in the styles they were trained on (validation
+split) and on the two carved-stone styles (test split).}
+\label{fig:shift}
+\end{figure}
+
+All models were trained on drawn, printed and font signs only. On validation
+signs in those styles they are good: between 0.675 and 0.943 top-1. On
+photographs of carved stone they fall to between 0.207 and 0.588
+(Fig.~\ref{fig:shift}). The classes are not the cause, since the validation
+signs have more classes (461) than the test signs (192). The cause is the look
+of the sign: a black line on white paper against a shallow relief lit from the
+side (Fig.~\ref{fig:samples}, rows BAH and STN).
+
+\begin{itemize}
+\item \textbf{No family is robust, but one model loses much less.} The
+fine-tuned DINOv2 keeps 0.588 top-1 on carved stone (macro-F1 0.363), far
+ahead of the fine-tuned ResNet-50 (0.368 and 0.191) and of every other model
+(at most 0.303 and 0.118). It still loses more than a third of its validation
+accuracy (0.943). The frozen DINOv2 does not carry over, although it was
+pretrained on photographs: its features still separate ink from stone.
+Fine-tuning it on drawn signs alone makes the same network much better on
+stone. We did not expect this. A possible reason, not tested: the pretrained
+network already knows photographs, and the fine-tuning only has to teach it
+the shapes of the signs.
+\item \textbf{The order of the prototype models turns around.} One DINOv2
+prototype per class, the weakest model on P1, is level with the trained layer
+on P3 (0.301 and 0.303), and the style prototypes fall below it (0.213). An
+average over several drawn styles is tied to none of them; we did not test
+this explanation separately.
+\item \textbf{STN is easier than BAH for every model} (fine-tuned DINOv2:
+0.669 on the 854 STN signs, 0.397 on the 360 BAH signs; ResNet-50: 0.454 and
+0.163).
+\item \textbf{The Siamese network varies most between seeds} here (standard
+deviation 0.039), the others at most 0.006.
+\end{itemize}
+
+\subsection{Which Signs Are Confused}
+\label{sec:confusion}
+
+A confusion matrix has one row per true class and one column per answer, and
+a cell counts the test signs of that row that received that answer. With 751
+classes it cannot be printed, so we show two readable views of it for the
+best classifier, the fine-tuned DINOv2 (seed 0, group \code{main}).
+Fig.~\ref{fig:confcat} groups the signs by Gardiner category, the letter of
+the code: a sign answered with another sign of its own category stays on the
+diagonal. Fig.~\ref{fig:confsign} shows the 20 most frequent test signs one
+by one. Each row is divided by its number of signs.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\linewidth]{confusion_categories.png}
+\caption{Confusion matrix by Gardiner category for the fine-tuned DINOv2
+(seed 0). Row: category of the true sign. Column: category of the answer.
+Left: standard split. Right: carved stone. A row without colour is a category
+with no test sign in that protocol.}
+\label{fig:confcat}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.60\linewidth]{confusion_signs.png}
+\caption{Confusion matrix of the 20 most frequent test signs of the standard
+split for the fine-tuned DINOv2 (seed 0). The numbers are per cent of the
+row; cells below 1\% are left empty, and all other answers are collected in
+the last column.}
+\label{fig:confsign}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{The most frequent mistakes of the fine-tuned DINOv2 (seed 0)}
+\label{tab:pairs}
+\centering\small
+\begin{tabular}{@{}l ll rr@{}}
+\toprule
+ & True & Answer & Times & Test signs \\
+ & sign & & & of the true sign \\
+\midrule
+P1 & \code{N35} & \code{N17} & 23 & 485 \\
+   & \code{N5}  & \code{Aa1} & 20 & 54 \\
+   & \code{Z1}  & \code{Q3}  & 13 & 246 \\
+   & \code{W17} & \code{W18} & 12 & 16 \\
+   & \code{G1}  & \code{G5}  & 8 & 75 \\
+\midrule
+P3 & \code{N17} & \code{N35} & 21 & 24 \\
+   & \code{D12} & \code{Aa1} & 16 & 25 \\
+   & \code{M17} & \code{Z1}  & 9 & 44 \\
+   & \code{Y2}  & \code{N35} & 8 & 18 \\
+   & \code{A1}  & \code{A2}  & 7 & 19 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{On the standard split the diagonal is clean.} 6{,}543 of the
+7{,}224 test signs (90.6\%) receive a sign of the right category. Of the 979
+wrong answers, 298 are still a sign of the right category: a bird is taken
+for another bird.
+\item \textbf{On carved stone the diagonal is weaker and the errors gather in
+a few columns.} 846 of the 1{,}214 signs (69.7\%) land in the right category.
+Whole rows move to one wrong column, most often category N.
+\item \textbf{The most frequent mistakes are between signs with the same
+outline} (Table~\ref{tab:pairs}). \code{N35}, a zigzag line, is read as
+\code{N17}, a straight bar; \code{N5} and \code{Aa1} are both circles;
+\code{Z1}, an upright stroke, is read as \code{Q3}, a small rectangle;
+\code{G1} and \code{G5} are both standing birds. On carved stone the first
+pair appears in the other direction: 21 of the 24 \code{N17} signs are read
+as \code{N35}. These are mistakes a person without training would make too,
+which suggests that the model has learned the shapes and fails where the
+difference between two codes is a small detail.
+\end{itemize}
+
+\subsection{Parameters and How They Were Set}
+\label{sec:params}
+
+Table~\ref{tab:params} lists what was tried for each model. Every choice was
+made on the validation split.
+
+\begin{table*}[!t]
+\caption{Settings tried and kept}
+\label{tab:params}
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+Model & Tried on validation (P1) & Kept, and what it changed \\
+\midrule
+HOG + SVM & Stretch or letterbox; cells of 16, 12 or 8 pixels; 9 or 12 directions; shape numbers on or off; $C$ from 0.1 to 8; three kinds of class weights & Letterbox, 8 pixels, 12 directions, shape numbers, $C=1$, weights $1/\sqrt{n}$. Macro-F1 from 0.599 (stretched, 16-pixel cells, 9 directions) to 0.699 \\
+ResNet-50 & Class weights (one over the count, one over its root, none); stretch or pad; flip on or off. One seed & No weights, pad, flip. Macro-F1 from 0.579 to 0.785; the weights are the large effect \\
+Siamese & Embedding of 64, 128 or 256 numbers; margin 0.3, 0.5 or 0.7. One seed, 6 epochs & 256 and 0.5. All trials within 0.476 to 0.489 macro-F1: neither setting matters much \\
+DINOv2, frozen & CLS token or mean of the patch tokens; number of neighbours $k$; learning rate, weight decay and class weights of the linear layer & CLS token; $k=1$ (macro-F1 0.672, falling to 0.59 at $k=5$ and 0.18 at $k=50$, because rare classes are outvoted); no class weights \\
+DINOv2, fine-tuned & A shorter run (10 passes, network learning rate 0.00002, no label smoothing) against a longer one (16 passes, 0.00005, smoothing 0.1). One seed & The longer run: macro-F1 0.832 against 0.820. Its other settings were not searched \\
+Contour finder & Four ways to separate ink from background; closing of 0, 2, 3 or 5 pixels; removal of lines and frames & Adaptive threshold with a $3\times3$ closing: AP50 0.316, against 0.170 for a plain global threshold without the clean-up steps \\
+YOLO & Number of updates (\code{nbs}); training size 512 or 640; test size 512 to 1{,}024; plain or sliced inference & \code{nbs} 4, train at 640, test at 768, plain inference (Table~\ref{tab:yolo}) \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{minipage}{0.97\linewidth}\footnotesize Files with the trials are in \code{results/metrics/} and \code{results/metrics/validation/}.\end{minipage}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\linewidth]{a_hog_svm_ablation.png}
+\caption{HOG with an SVM on the P1 validation split. (a)~Each step of the
+feature helps: keeping the shape of the sign (letterbox against stretch),
+smaller cells, more directions, and the added shape numbers. (b)~The penalty
+$C$ has a flat optimum near 1, and root-tempered class weights are better than
+none or full weights.}
+\label{fig:hog}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{fig_trials_col.pdf}
+\caption{ResNet-50: validation accuracy during training for the five trials
+(P1, seed 0). Weighting classes by one over their count (orange) holds the
+network back for the whole run.}
+\label{fig:trials}
+\end{figure}
+
+Two results are worth stating. First, class weights helped the SVM
+(Fig.~\ref{fig:hog}(b)) but hurt the CNN: an SVM with a mild weight
+($1/\sqrt{n}$) gained 0.021 macro-F1, while the CNN lost 0.189 with the full
+weight $1/n$ and was best with none (Fig.~\ref{fig:trials}). Second, some
+choices are weak evidence: padding against stretching (+0.017) and the flip
+(+0.020) changed the CNN's validation macro-F1 by about as much as the three
+seeds of the final model differ from each other (0.785, 0.780, 0.750). The flip
+is also a risk, because a few pairs of codes differ only by direction.
+
+\subsection{Finding the Signs}
+
+Table~\ref{tab:yolo} compares the two sign finders on the validation and the
+test pages.
+
+\begin{table*}[!t]
+\caption{Sign finders}
+\label{tab:yolo}
+\centering\small
+\begin{tabular}{@{}l c rr rr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Validation (10 pages)} & \multicolumn{2}{c}{Test (15 pages)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Sign finder & Runs & AP50 & AP & AP50 & AP \\
+\midrule
+Contours (A), no training & 1 & 0.316 & 0.155 & 0.215 & 0.080 \\
+YOLO26s (E), first recipe & 1 & 0.494 & 0.217 & & \\
+YOLO26s (E), more updates & 1 & 0.634 & 0.294 & & \\
+YOLO26s (E), more updates, size 640 & 3 & 0.706\pmm0.008 & 0.365\pmm0.004 & \textbf{0.561}\pmm0.013 & \textbf{0.269}\pmm0.007 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.97\linewidth}\footnotesize Only the final YOLO recipe was run on the test pages. The two methods are scored with different limits on boxes per page (1{,}000 for contours, 3{,}000 for YOLO), so the rows are close to, but not exactly, like for like.\end{minipage}
+\end{table*}
+
+\begin{itemize}
+\item \textbf{A trained detector finds far more signs than contours} (test AP50
+0.561 against 0.215). At its working threshold (confidence 0.25) YOLO has
+precision 0.779 and recall 0.449 on the test pages: what it marks is usually a
+sign, but it misses more than half.
+\item \textbf{Small signs are the problem.} Sorted by size into thirds, the
+test AP50 of YOLO is 0.333 on the smallest signs, 0.682 on the middle third and
+0.729 on the largest. Per source it is 0.869 on Unas and 0.501 on MEH.
+\item \textbf{Both finders are worse on the test pages than on the validation
+pages} (YOLO 0.706 to 0.561). With 10 and 15 pages, single difficult pages move
+the score: the test set holds the densest page of the dataset (1{,}212 signs).
+\item \textbf{Sliced inference did not help.} We had fixed the rule that slicing
+is kept only if it beats plain inference by 0.02 AP50 on validation. With tiles
+of 2{,}048 pixels it scored 0.670 against 0.698 on seed 0 and 0.713 against
+0.715 on seed 1, so plain inference was kept. The signs are small, but the
+pages are not large enough for slicing to pay off.
+\item \textbf{Test resolution matters more than expected}: the same weights
+score 0.649 at size 640 and 0.698 at size 768 on validation, and less again at
+1{,}024 (0.552).
+\end{itemize}
+
+\subsection{The Whole Pipeline}
+
+One complete chain was scored end to end: the contour sign finder, then the
+DINOv2 linear layer, showing only boxes whose score is at least 0.70 (the
+threshold with the best validation F1).
+
+\begin{table*}[!t]
+\caption{End-to-end score of contour boxes named by the DINOv2 linear layer}
+\label{tab:pipe}
+\centering\small
+\begin{tabular}{@{}l r rrr rr@{}}
+\toprule
+Test pages & True signs & Precision & Recall & F1 & Signs found & Found signs named right \\
+\midrule
+All 15       & 4{,}698 & 0.339 & 0.212 & \textbf{0.261} & 0.284 & 0.746 \\
+Unas (2)     & 782     & 0.658 & 0.391 & 0.491 & 0.432 & 0.905 \\
+MEH (13)     & 3{,}916 & 0.279 & 0.176 & 0.216 & 0.254 & 0.692 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{0.97\linewidth}\footnotesize Recall is the product of the last two columns: a sign must be found and then named.\end{minipage}
+\end{table*}
+
+Table~\ref{tab:pipe} gives the result and separates the two sources of error. The classifier names three of
+four found signs correctly, close to its accuracy on clean crops (0.743), so
+imperfect boxes cost it little. The loss is in the first step: the contour
+finder reaches only 28\% of the true signs. \textbf{The detector, not the
+classifier, limits the system.} A chain with YOLO boxes and a fine-tuned
+classifier would use a better model at both steps; it was not scored, because
+no prediction file for such a chain was produced in time, and this report
+gives no number for it.
+
+\subsection{Are the Results as Expected?}
+
+Partly. We expected a fine-tuned network to lead on common signs, and both
+fine-tuned networks do. We expected metric learning and the frozen transformer
+to be the strong choices for rare signs and for a new style, because neither
+has to learn a class from its few examples and the transformer has seen far
+more photographs than any hieroglyph dataset holds. Neither held up. From two
+training examples on, the simple HOG model is better than both, and on the new
+style they fail together with HOG. The published advantage of metric learning~\cite{fuentes}
+was measured on at most 222 classes of hand-copied ink drawings; with 751
+classes from three sources in many styles it does not appear. What we did not
+expect is how much fine-tuning changes the transformer, above all on the
+unseen style (0.303 frozen, 0.588 fine-tuned). The honest summary is that two
+things decide the result more than the family of the model: the amount and
+variety of training data per class, and whether a pretrained network is
+adapted to the signs or used as it is.
+
+% =====================================================================================
+\section{Qualitative Results}
+
+Three kinds of pictures show what the numbers mean: the classifier alone
+(Fig.~\ref{fig:examples}), the sign finder alone (Fig.~\ref{fig:contour}),
+and the two together (Fig.~\ref{fig:pages}).
+
+\subsection{What Works}
+A clear sign of a common class is named with a probability close to 1,
+whatever the material: carved, painted or drawn (top row of
+Fig.~\ref{fig:examples}). On an evenly lit wall with separate signs the
+contour finder places two of three boxes correctly without any training
+(Fig.~\ref{fig:contour}).
+
+\subsection{What Fails}
+The classifier fails on crops with little information (a few blurred pixels), on
+signs of the same family that differ in a detail, and on carved stone when it
+was trained on drawings. The sign finder fails where the picture has edges that
+are not writing: in Fig.~\ref{fig:pages}(b) it boxes hands, faces and offerings
+of a relief and misses the small text in the bands above them. Every box it
+produces is then named by the classifier, which has no way of saying ``this is
+not a sign''; the score threshold removes only part of these boxes.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.70\linewidth]{fig_examples_cnn.png}
+\caption{Test signs and the answer of the ResNet-50 (seed 0): true code, the
+answer, and the probability the network gave it. The signs were drawn at random
+among its right and among its wrong answers, so the mix does not show how often
+it is right. Typical errors: tiny or blurred crops (\code{N5}), signs of the
+same family (\code{Z4} read as \code{Z2}, both groups of strokes), and on carved
+stone a bird read as another bird (\code{G5} as \code{G43}). In these examples
+wrong answers come with a lower probability than most right ones.}
+\label{fig:examples}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.50\linewidth]{a_contour_qualitative_2.jpg}
+\caption{The contour sign finder on a Pyramid of Unas test page. Left: the 455
+true boxes. Right: its 455 most confident boxes in red over the true boxes in
+green; 300 of them match a true sign. Clean, evenly lit carving is the case
+where contours work.}
+\label{fig:contour}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.47\linewidth}\centering
+\includegraphics[width=\linewidth]{fig_page_unas.png}\\[1pt]
+{\footnotesize (a) Unas, \code{unas_05}: 25 boxes with the right code, 11 wrong, 33 signs without a box.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{fig_page_meh.png}\\[1pt]
+{\footnotesize (b) MEH, \code{meh_58}: 2 right, 24 wrong, 80 signs without a box.}
+\end{minipage}
+\caption{The scored pipeline on parts of two test pages (blue: right code;
+orange: wrong code or no sign there; dashed: true sign left without a box). (a)~A success:
+many signs are boxed and named. A sign is left without a box when the contour
+finder misses it or when its name scores below the threshold of 0.70; several
+of these are birds. (b)~A failure: on a relief with figures
+and small signs in bands, the contour finder boxes parts of the figures and
+misses almost all of the text.}
+\label{fig:pages}
+\end{figure*}
+
+% =====================================================================================
+\section{Conclusion and Future Work}
+
+We compared four families of sign classifiers and two sign finders on one
+dataset of 36{,}245 hieroglyphs with document-level splits and one scoring
+script. A fine-tuned DINOv2 is the best classifier (top-1 0.863), ahead of a
+fine-tuned ResNet-50 (0.815). The same DINOv2 used frozen with a trained layer
+only equals HOG with a linear SVM (0.743 and 0.747), so its weak result as
+downloaded comes from not adapting it. A Siamese network trails on all but the
+one-example classes. No model handles the two hard cases the project set out
+to study: a class with one training example is recognised at most one time in
+six, and a change from drawn signs to carved stone costs the best model more
+than a third of the accuracy it has on the styles it was trained on, and every
+other model more than half. A trained YOLO
+detector finds signs far better than image contours (AP50 0.561 against 0.215)
+but still misses more than half of them at its working threshold, and in the
+one chain we scored end to end (F1 0.261) finding the signs is the weak step.
+
+\subsection{Limits of This Work}
+Glyphnet, planned as a second CNN, was not implemented. Only one pipeline was
+scored end to end, and it uses the weaker sign finder. The planned demo
+application and sign glossary are not part of the repository at the time of
+writing. Settings were chosen with one seed, and several differences between
+settings are within the spread of seeds. The fine-tuned DINOv2 was added on the
+last day: its settings come from a single comparison, its training recipe
+differs from that of the ResNet-50, and its test split had been scored once in
+an earlier trial of ours before the final runs (\code{docs/decisions.md}). The detection scores rest on 15 test
+pages.
+
+\subsection{Future Work}
+\begin{itemize}
+\item Score a chain with YOLO boxes and a fine-tuned classifier; only the
+chain with the weaker model at both steps has a prediction file.
+\item For the style shift: train on a mix of styles that includes some carved
+stone, or imitate relief in the augmentation (shading, noise, low contrast).
+\item For rare signs: draw the Siamese training pairs evenly over classes, and
+combine a trained classifier for common signs with a nearest-example rule for
+rare ones.
+\item Train the two fine-tuned networks with one shared recipe, to separate the
+effect of the network from the effect of the training settings.
+\item For small signs: train the detector at a higher resolution or on tiles.
+\end{itemize}
+
+
+\appendix[Reproducing the Results]
+
+Everything below is run from the root of the repository after
+\code{pip install -r requirements.txt} and \code{pip install -e .}; the README
+gives the details and the running times.
+
+\begin{table*}[!t]
+\caption{Commands that reproduce the results}
+\label{tab:commands}
+\centering
+
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+Step & Command \\
+\midrule
+Data & \code{python scripts/download_data.py}, then \code{python scripts/build_dataset.py configs/data/data-v1.yaml} \\
+Baselines, HOG + SVM & \code{python scripts/run_classical.py configs/classical/hog_svm_p1.yaml --split test --allow-test} \\
+Contour finder & \code{python scripts/predict_contours.py configs/detection/contour_baseline.yaml --split test --allow-test} \\
+ResNet-50 & \code{python scripts/train_cnn.py --config configs/cnn/resnet50_p1.yaml --seed 0}, then \code{scripts/predict_cnn.py} with the same arguments \\
+Siamese & \code{python scripts/train_siamese.py --config configs/metric/siamese-mnv2_p1_seed0.yaml} \\
+DINOv2 & \code{python scripts/extract_features.py --config configs/transformer/dinov2-small.yaml}, then \code{scripts/run_prototypes.py}, \code{run_knn.py} or \code{run_linear.py} with a config from \code{configs/transformer/} \\
+DINOv2, fine-tuned & \code{python scripts/finetune_dinov2.py --config configs/transformer/dinov2-small-ft_p1.yaml}, after \code{run_linear.py} for the same protocol \\
+YOLO & \code{python scripts/train_yolo.py configs/detection/yolo26s_a2.yaml}; the test evaluation is \code{scripts/eval_test_frozen.py}, which reads \code{configs/detection/frozen_detection.yaml} \\
+Pipeline & \code{python scripts/run_pipeline.py --config configs/transformer/pipe_contour-baseline_dinov2-small-linear.yaml} \\
+All scores & \code{python scripts/score_predictions.py} (add \code{--split val} for the validation files) \\
+Table~\ref{tab:main} & \code{python scripts/make_results_assets.py} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Where Each Number Comes From}
+\begin{itemize}
+\item Classifier scores (Tables~\ref{tab:main}, \ref{tab:source},
+\ref{tab:rare}; Figs.~\ref{fig:teaser}(b), \ref{fig:headline}, \ref{fig:rare},
+\ref{fig:shift}): the file \code{classification_summary.csv} in
+\code{results/metrics/}, and the file of the same name in
+\code{results/metrics/validation/} for validation.
+\item Settings (Table~\ref{tab:params}, Figs.~\ref{fig:hog},
+\ref{fig:trials}): \code{a_hog_svm_val_ablation.csv} and
+\code{a_contour_val_ablation.csv} in \code{results/metrics/}, the validation
+score files, and \code{docs/decisions.md}.
+\item Contour finder: \code{results/metrics/a_contour_detection_summary.csv}.
+\item YOLO: validation in \code{results/phase3a/} and \code{results/phase4/},
+test in \code{results/phase5/recovery/summary.json}. These are the detector's
+own evaluation files; they are not produced by the shared scoring script.
+\item Pipeline (Table~\ref{tab:pipe}): \code{results/metrics/pipeline_runs.csv}.
+\item Confusion (Figs.~\ref{fig:confcat}, \ref{fig:confsign},
+Table~\ref{tab:pairs}): \code{confusion_categories_p1.csv},
+\code{confusion_categories_p3.csv} and \code{confusion_pairs.md} in
+\code{results/figures/}.
+\item Dataset counts: \code{data/splits/summary.json}.
+\end{itemize}
+
+\IEEEtriggeratref{13}
+\begin{thebibliography}{00}
+\bibitem{gardiner} A.~H.~Gardiner, \emph{Egyptian Grammar: Being an Introduction to the Study of Hieroglyphs}, 3rd~ed. Oxford, U.K.: Griffith Institute, 1957.
+\bibitem{toutou} A.~Toutou \emph{et~al.}, ``Data contamination in neural hieroglyphic translation: A reproducibility study,'' arXiv:2605.07453, 2026.
+\bibitem{franken} M.~Franken and J.~C.~van~Gemert, ``Automatic Egyptian hieroglyph recognition by retrieving images as texts,'' in \emph{Proc. ACM Int. Conf. Multimedia}, 2013.
+\bibitem{glyphnet} A.~Barucci \emph{et~al.}, ``A deep learning approach to ancient Egyptian hieroglyphs classification,'' \emph{IEEE Access}, vol.~9, 2021.
+\bibitem{fuentes} D.~Fuentes-Jimenez \emph{et~al.}, ``The OCR-PT-CT project: Semi-automatic recognition of ancient Egyptian hieroglyphs based on metric learning,'' arXiv:2512.24197, 2025.
+\bibitem{meh} M.~Golyadkin \emph{et~al.}, ``MEH: A multi-style dataset and toolkit for advancing Egyptian hieroglyph recognition,'' in \emph{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, 2025.
+\bibitem{mmm} M.~Golyadkin \emph{et~al.}, ``Evaluation of Egyptian hieroglyph classification across diverse writing styles,'' in \emph{Proc. ACM Int. Conf. Multimedia}, 2025. Data of MEH and MMM: [Online]. Available: \url{https://github.com/imak-ai-lab/egyptian-hieroglyph-datasets}
+\bibitem{dinov2} M.~Oquab \emph{et~al.}, ``DINOv2: Learning robust visual features without supervision,'' \emph{Trans. Mach. Learn. Res.}, 2024.
+\bibitem{hog} N.~Dalal and B.~Triggs, ``Histograms of oriented gradients for human detection,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2005.
+\bibitem{sklearn} F.~Pedregosa \emph{et~al.}, ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol.~12, 2011.
+\bibitem{calibration} C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q.~Weinberger, ``On calibration of modern neural networks,'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, 2017.
+\bibitem{resnet} K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image recognition,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2016.
+\bibitem{imagenet} J.~Deng \emph{et~al.}, ``ImageNet: A large-scale hierarchical image database,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2009.
+\bibitem{adamw} I.~Loshchilov and F.~Hutter, ``Decoupled weight decay regularization,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2019.
+\bibitem{mobilenet} M.~Sandler, A.~Howard, M.~Zhu, A.~Zhmoginov, and L.-C.~Chen, ``MobileNetV2: Inverted residuals and linear bottlenecks,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2018.
+\bibitem{contrastive} R.~Hadsell, S.~Chopra, and Y.~LeCun, ``Dimensionality reduction by learning an invariant mapping,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2006.
+\bibitem{ultralytics} G.~Jocher \emph{et~al.}, ``Ultralytics YOLO,'' software, AGPL-3.0. [Online]. Available: \url{https://github.com/ultralytics/ultralytics}
+\bibitem{sahi} F.~C.~Akyon, S.~O.~Altinuc, and A.~Temizel, ``Slicing aided hyper inference and fine-tuning for small object detection,'' in \emph{Proc. IEEE Int. Conf. Image Process. (ICIP)}, 2022.
+\bibitem{coco} T.-Y.~Lin \emph{et~al.}, ``Microsoft COCO: Common objects in context,'' in \emph{Proc. Eur. Conf. Comput. Vis. (ECCV)}, 2014.
+\bibitem{pytorch} A.~Paszke \emph{et~al.}, ``PyTorch: An imperative style, high-performance deep learning library,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2019.
+\end{thebibliography}
+
+\end{document}
