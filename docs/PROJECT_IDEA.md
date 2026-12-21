@@ -309,7 +309,7 @@ The course asks us to discuss parameters. Each track studies one or two on the v
 | Wed 16 Dec | **Checkpoint 1.** First full results table for P1 and P2. |
 | Thu 17 to Fri 18 Dec | P3 runs. Sliced detection. Pipeline joined to the classifiers. Demo skeleton. Second models (Glyphnet, k-NN, linear layer). |
 | Fri 18 Dec | **Checkpoint 2.** All numbers in. No new experiments after this except stretch items. |
-| Sat 19 to Sun 20 Dec | Report writing, figures, success and failure pictures, demo polish. Individual reviews finished. |
+| Sat 19 to Sun 20 Dec | Report writing, figures, success and failure pictures, demo polish. |
 | Mon 21 Dec | **Code freeze.** Report PDF in the repository. One member clones the repository fresh and follows the README from start to finish. |
 | Tue 22 Dec | Submit. Kept free as a buffer. |
 
