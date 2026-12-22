@@ -53,6 +53,14 @@ FROZEN_EXPORT_CONF = 0.001  # map/export confidence (frozen map export)
 # Default Track A HOG-SVM checkpoint (P1 seed 0, the primary locked model).
 DEFAULT_HOG_SVM_CHECKPOINT = REPO_ROOT / "models/classical/a_hog-svm_p1_seed0.joblib"
 
+# Track D fine-tuned DINOv2 backbone (must be cached locally; no download by default).
+TRACK_D_BACKBONE_REPO = "facebook/dinov2-small"
+TRACK_D_BACKBONE_REVISION = "ed25f3a31f01632728cabb09d1542f84ab7b0056"
+# Files the snapshot must contain for a usable local backbone.
+TRACK_D_BACKBONE_FILES = frozenset(
+    {"config.json", "model.safetensors", "preprocessor_config.json"}
+)
+
 
 def _resolve(path: Path) -> Path:
     return path if path.is_absolute() else (REPO_ROOT / path)
@@ -107,15 +115,45 @@ def _run_detector(split: str, out_path: Path) -> list[dict]:
 
 
 def _check_trackd_available() -> tuple[bool, str]:
-    """Whether the Track D backbone is cached locally (no download)."""
+    """Whether the exact Track D DINOv2 backbone (repo + revision + files) is cached locally (no download).
+
+    Uses the installed huggingface_hub API (>=2.8): CachedRepoInfo.revisions is a
+    frozenset of CachedRevisionInfo(commit_hash, snapshot_path, files). We verify
+    the exact repository, the exact revision commit_hash, and that the snapshot
+    contains the required files. This is NOT weakened to a repo-name-only check.
+    """
     try:
         from huggingface_hub import scan_cache_dir
 
         cache = scan_cache_dir()
         for repo in cache.repos:
-            if "dinov2-small" in repo.repo_id.lower():
-                return True, f"cached: {repo.repo_id} @ {repo.repo_revision}"
-        return False, "facebook/dinov2-small not in local HF cache"
+            if repo.repo_id.lower() != TRACK_D_BACKBONE_REPO.lower():
+                continue
+            # Verify the exact revision commit_hash and required files.
+            for rev_info in getattr(repo, "revisions", frozenset()):
+                if rev_info.commit_hash != TRACK_D_BACKBONE_REVISION:
+                    continue
+                have = {f.file_name for f in rev_info.files}
+                if not TRACK_D_BACKBONE_FILES.issubset(have):
+                    missing = sorted(TRACK_D_BACKBONE_FILES - have)
+                    return (
+                        False,
+                        f"facebook/dinov2-small @{TRACK_D_BACKBONE_REVISION} present "
+                        f"but missing files: {missing}",
+                    )
+                return (
+                    True,
+                    f"cached: {repo.repo_id} @ {rev_info.commit_hash} "
+                    f"({len(have)} files)",
+                )
+            # Repo present but the exact revision is not cached.
+            cached_revs = sorted(getattr(ri, "commit_hash", "?") for ri in getattr(repo, "revisions", frozenset()))
+            return (
+                False,
+                f"facebook/dinov2-small present but revision "
+                f"{TRACK_D_BACKBONE_REVISION} not cached (have: {cached_revs})",
+            )
+        return False, f"{TRACK_D_BACKBONE_REPO} not in local HF cache"
     except Exception as exc:  # pragma: no cover - defensive
         return False, f"could not inspect HF cache: {exc}"
 
