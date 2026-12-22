@@ -1,0 +1,21 @@
+# Pipeline: Track A's contour sign finder + Track A's HOG with an SVM.
+# Run: python scripts/run_pipeline.py --config configs/transformer/pipe_contour-baseline_hog-svm.yaml
+# Needs the page pictures in data/processed/pages/ and the checkpoint below.
+
+track: d
+data_tag: data-v1
+
+detector: contour-baseline      # name in the pipeline file name
+classifier: hog-svm    # name in the pipeline file name
+classifier_kind: hog-svm
+
+# The detector files of Track A (configs/detection/contour_baseline.yaml), one per split.
+detections:
+  val: results/predictions/det_contour_baseline-val.json
+  test: results/predictions/det_contour_baseline-test.json
+
+checkpoint: models/classical/a_hog-svm_p1_seed0.joblib   # HOG + SVM of Track A, seed 0, P1 (in Git)
+
+# The threshold of the contour sign finder, as chosen on the validation pages for
+# pipe_contour-baseline_dinov2-small-linear.yaml. It is not chosen again for this classifier.
+min_score: 0.70

@@ -1,0 +1,21 @@
+# Pipeline: Track A's contour sign finder + Track D's fine-tuned DINOv2.
+# Run: python scripts/run_pipeline.py --config configs/transformer/pipe_contour-baseline_dinov2-small-ft.yaml
+# Needs the page pictures in data/processed/pages/ and the checkpoint below.
+
+track: d
+data_tag: data-v1
+
+detector: contour-baseline      # name in the pipeline file name
+classifier: dinov2-small-ft    # name in the pipeline file name
+classifier_kind: finetuned
+
+# The detector files of Track A (configs/detection/contour_baseline.yaml), one per split.
+detections:
+  val: results/predictions/det_contour_baseline-val.json
+  test: results/predictions/det_contour_baseline-test.json
+
+checkpoint: models/transformer/d_dinov2-small-ft_p1_seed0.pt   # fine-tuned DINOv2, seed 0, P1 (scripts/finetune_dinov2.py)
+
+# The threshold of the contour sign finder, as chosen on the validation pages for
+# pipe_contour-baseline_dinov2-small-linear.yaml. It is not chosen again for this classifier.
+min_score: 0.70

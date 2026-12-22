@@ -5,6 +5,7 @@ import pytest
 from PIL import Image
 
 from hieroglyph.classification.transformer.pipeline_file import (
+    config_splits,
     cut_box,
     label_boxes,
     load_config,
@@ -184,3 +185,41 @@ def test_a_detector_name_that_cannot_be_part_of_a_file_name_is_rejected(tmp_path
     path.write_text(CONFIG.replace("contour-baseline", name), encoding="utf-8")
     with pytest.raises(ValueError, match="detector"):
         load_config(path)
+
+
+# --- which classifier and which pages a config asks for ---------------------------------
+
+
+def read(tmp_path, text):
+    path = tmp_path / "config.yaml"
+    path.write_text(text, encoding="utf-8")
+    return load_config(path)
+
+
+def test_a_config_that_names_no_kind_of_classifier_means_the_linear_layer(tmp_path):
+    assert read(tmp_path, CONFIG)["classifier_kind"] == "linear"
+
+
+@pytest.mark.parametrize("kind", ["linear", "finetuned", "hog-svm"])
+def test_the_kind_of_classifier_is_read_from_the_config(tmp_path, kind):
+    assert read(tmp_path, CONFIG + f"classifier_kind: {kind}\n")["classifier_kind"] == kind
+
+
+def test_an_unknown_kind_of_classifier_is_rejected(tmp_path):
+    with pytest.raises(ValueError, match="classifier_kind 'resnet'.*finetuned"):
+        read(tmp_path, CONFIG + "classifier_kind: resnet\n")
+
+
+def test_a_config_with_both_detector_files_runs_validation_then_test(tmp_path):
+    assert config_splits(read(tmp_path, CONFIG)) == ["val", "test"]
+
+
+def test_a_config_without_a_test_detector_file_runs_validation_only(tmp_path):
+    lines = [line for line in CONFIG.splitlines() if not line.startswith("  test:")]
+    assert config_splits(read(tmp_path, "\n".join(lines))) == ["val"]
+
+
+def test_a_config_without_a_validation_detector_file_is_rejected(tmp_path):
+    lines = [line for line in CONFIG.splitlines() if not line.startswith("  val:")]
+    with pytest.raises(ValueError, match="detections.*val"):
+        read(tmp_path, "\n".join(lines))
