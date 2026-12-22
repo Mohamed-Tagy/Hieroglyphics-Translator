@@ -1,11 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/kemet_theme.dart';
+import '../../../core/widgets/kemet_widgets.dart';
+import '../../recognition/model/recognition.dart';
+import '../../recognition/view/recognition_view.dart';
+import '../../recognition/view_model/recognition_view_model.dart';
+import '../model/server_status.dart';
 import '../view_model/connection_view_model.dart';
 
 class ConnectionView extends StatefulWidget {
-  const ConnectionView({super.key, required this.viewModel});
-
+  const ConnectionView({
+    super.key,
+    required this.viewModel,
+    required this.recognition,
+  });
   final ConnectionViewModel viewModel;
+  final RecognitionViewModel recognition;
 
   @override
   State<ConnectionView> createState() => _ConnectionViewState();
@@ -23,63 +33,316 @@ class _ConnectionViewState extends State<ConnectionView> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final model = widget.viewModel;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Kemet')),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: model,
-          builder: (context, _) {
-            final status = model.status;
-            return ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                TextField(
-                  controller: _controller,
-                  enabled: !model.isChecking,
-                  autocorrect: false,
-                  keyboardType: TextInputType.url,
-                  decoration: const InputDecoration(
-                    labelText: 'Server address',
-                    hintText: 'http://192.168.1.10:8000',
-                  ),
-                  onSubmitted: model.saveAndCheck,
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([widget.viewModel, widget.recognition]),
+    builder: (context, _) {
+      final model = widget.viewModel;
+      final recognition = widget.recognition;
+      final status = model.status;
+      final connected = status?.health.cropReady ?? false;
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
+        children: [
+          Row(
+            children: [
+              heading('Settings', size: 29),
+              const Spacer(),
+              glyphIcon('82a11c11a1ba4db7.svg', size: 30),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              heading('Server Connection', size: 17),
+              const Spacer(),
+              ConnectionPill(
+                connected: connected,
+                checking: model.isChecking,
+                degraded: status?.health.status == HealthStatus.degraded,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _controller,
+            enabled: !model.isChecking,
+            autocorrect: false,
+            keyboardType: TextInputType.url,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              labelText: 'Server URL',
+              hintText: 'http://192.168.1.10:8000',
+            ),
+            onSubmitted: model.saveAndCheck,
+          ),
+          const SizedBox(height: 8),
+          caption(
+            'Connect your phone and recognition server to the same Wi-Fi network.',
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: KemetButton(
+                  'Test Connection',
+                  secondary: true,
                   onPressed: model.isChecking
                       ? null
                       : () => model.saveAndCheck(_controller.text),
-                  child: Text(model.isChecking ? 'Connecting…' : 'Save & test'),
                 ),
-                if (model.isChecking) const LinearProgressIndicator(),
-                if (model.error case final error?) Text(error),
-                if (status != null) ...[
-                  Text('Server: ${status.health.status.name}'),
-                  Text(
-                    'Page recognition: ${status.health.pageReady ? 'Ready' : 'Unavailable'}',
-                  ),
-                  Text(
-                    'Single sign: ${status.health.cropReady ? 'Ready' : 'Unavailable'}',
-                  ),
-                  for (final option in [
-                    ...status.models.detectors,
-                    ...status.models.classifiers,
-                  ])
-                    ListTile(
-                      title: Text(option.id),
-                      subtitle: Text(option.reason ?? option.device ?? ''),
-                      trailing: Text(
-                        option.available ? 'Ready' : 'Unavailable',
-                      ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: KemetButton(
+                  'Save',
+                  secondary: true,
+                  onPressed:
+                      model.isChecking ||
+                          _controller.text.trim() == model.address
+                      ? null
+                      : () => model.saveAndCheck(_controller.text),
+                ),
+              ),
+            ],
+          ),
+          if (model.isChecking) const LinearProgressIndicator(),
+          if (model.error case final error?) ...[
+            const SizedBox(height: 8),
+            Text(
+              error,
+              style: const TextStyle(color: KemetColors.red, fontSize: 12),
+            ),
+          ],
+          if (status != null) ...[
+            const SizedBox(height: 8),
+            caption(
+              'Page recognition: ${status.health.pageReady ? 'Ready' : 'Unavailable'} · Single glyph: ${status.health.cropReady ? 'Ready' : 'Unavailable'}',
+            ),
+          ],
+          const SizedBox(height: 10),
+          heading('Recognition'),
+          const SizedBox(height: 6),
+          _group([
+            _setting(
+              'Default mode',
+              recognition.mode.label,
+              () => showModalBottomSheet<void>(
+                context: context,
+                builder: (_) => SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: ModeControl(
+                      mode: recognition.mode,
+                      onChanged: (mode) {
+                        recognition.setMode(mode);
+                        Navigator.pop(context);
+                      },
                     ),
-                ],
-              ],
-            );
-          },
-        ),
+                  ),
+                ),
+              ),
+            ),
+            _setting(
+              'Recognition model',
+              recognition.classifier == null
+                  ? 'Choose model'
+                  : modelName(recognition.classifier!),
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ModelSelectionView(model: recognition),
+                ),
+              ),
+            ),
+            _setting(
+              'Detection method',
+              recognition.detector == null
+                  ? 'Choose method'
+                  : modelName(recognition.detector!),
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ModelSelectionView(model: recognition),
+                ),
+              ),
+            ),
+            SizedBox(
+              height: 48,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                title: const Text('Show bounding boxes'),
+                trailing: Switch(
+                  value: recognition.boxesVisible,
+                  onChanged: recognition.setBoxesVisible,
+                  activeThumbColor: Colors.white,
+                  activeTrackColor: KemetColors.nile,
+                ),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          heading('About'),
+          const SizedBox(height: 6),
+          _group([
+            _setting(
+              'About KEMET',
+              null,
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AboutView()),
+              ),
+            ),
+            _setting(
+              'Recognition limitations',
+              null,
+              () => _info(
+                context,
+                'Recognition limitations',
+                'The models identify individual signs using Gardiner codes. Recognition quality varies with style, damage, lighting and capture angle. Model scores do not establish accuracy.',
+              ),
+            ),
+            _setting(
+              'Data sources',
+              null,
+              () => _info(
+                context,
+                'Data sources',
+                'Training and evaluation use the shared Pyramid of Unas, MMM and MEH datasets. Sign descriptions are supplied by the server from Unicode Unikemet when available.',
+              ),
+            ),
+            _setting('App version', '1.0.0', null),
+          ]),
+        ],
+      );
+    },
+  );
+
+  Widget _group(List<Widget> items) => ClipRRect(
+    borderRadius: BorderRadius.circular(16),
+    child: Material(
+      color: Colors.white,
+      child: Column(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const Divider(height: 1),
+            items[i],
+          ],
+        ],
       ),
-    );
-  }
+    ),
+  );
+
+  Widget _setting(String title, String? value, VoidCallback? onTap) => SizedBox(
+    height: 48,
+    child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      title: Text(title, style: const TextStyle(fontSize: 14)),
+      onTap: onTap,
+      trailing: value == null
+          ? glyphIcon('3f9564e2722d659d.svg', size: 16)
+          : caption(value),
+    ),
+  );
+
+  void _info(BuildContext context, String title, String text) =>
+      showDialog<void>(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text(title),
+          content: Text(text),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+}
+
+class AboutView extends StatelessWidget {
+  const AboutView({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('About KEMET')),
+    body: ScreenBody(
+      actions: [
+        KemetButton(
+          'Back to Settings',
+          secondary: true,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
+      children: [
+        KemetPhoto(
+          asset: KemetAssets.painted,
+          height: 165,
+          child: Align(
+            alignment: const Alignment(-.85, .75),
+            child: glyphIcon('3f0eba9fe3c49a41.svg', size: 48),
+          ),
+        ),
+        const SizedBox(height: 12),
+        eyebrow('University Computer Vision Project'),
+        const SizedBox(height: 12),
+        heading('Ancient symbols.\nModern vision.', size: 30),
+        const SizedBox(height: 12),
+        const Text(
+          'KEMET detects and identifies individual Egyptian hieroglyphic signs using Gardiner codes.',
+          style: TextStyle(color: KemetColors.muted, fontSize: 15),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            for (final (name, icon) in [
+              ('Capture', 'f8adc7a097998cf1.svg'),
+              ('Detect', '13775667e5c41612.svg'),
+              ('Identify', '98cb54aec3b8175f.svg'),
+            ])
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: KemetColors.warm,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      glyphIcon(icon),
+                      const SizedBox(height: 4),
+                      Text(name, style: const TextStyle(fontSize: 12)),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const Divider(),
+        heading('How recognition works'),
+        const SizedBox(height: 10),
+        const Text(
+          'Take or choose an image. In Full Inscription mode, Classical Contours or YOLO locates signs before classification. Single Glyph mode classifies your crop directly.',
+          style: TextStyle(color: KemetColors.muted),
+        ),
+        const Divider(),
+        heading('Classical computer vision'),
+        const SizedBox(height: 10),
+        const Text(
+          'HOG + SVM uses gradients, edges and shape features to classify a sign.',
+          style: TextStyle(color: KemetColors.muted),
+        ),
+        const Divider(),
+        heading('AI Vision'),
+        const SizedBox(height: 10),
+        const Text(
+          'Fine-tuned DINOv2 classifies each individual sign using learned visual features.',
+          style: TextStyle(color: KemetColors.muted),
+        ),
+        const SizedBox(height: 10),
+        caption('Gardiner sign identification only. No sentence translation.'),
+      ],
+    ),
+  );
 }

@@ -9,6 +9,13 @@ class ApiConfig {
   static const _key = 'server_url';
   static const _buildUrl = String.fromEnvironment('BACKEND_URL');
 
+  bool get onboardingComplete =>
+      _preferences.getBool('onboarding_complete') ?? false;
+
+  Future<void> completeOnboarding() async {
+    await _preferences.setBool('onboarding_complete', true);
+  }
+
   String get baseUrl =>
       _preferences.getString(_key) ??
       (_buildUrl.isNotEmpty
