@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Capture hieroglyphs for recognition.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose an inscription or glyph to recognize.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Camera access for recognition images.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Kemet connects to your local recognition server.</string>
 	<key>NSAppTransportSecurity</key>

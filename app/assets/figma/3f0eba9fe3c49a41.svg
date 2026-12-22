@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<g id="focus-corners">
+<path id="upper-left" d="M4.875 16.5V9.375H13.125" stroke-width="1.875" stroke="#B58C50"/>
+<path id="upper-right" d="M34.875 9.375H43.125V16.5" stroke-width="1.875" stroke="#B58C50"/>
+<path id="lower-left" d="M4.875 31.5V38.625H13.125" stroke-width="1.875" stroke="#B58C50"/>
+<path id="lower-right" d="M34.875 38.625H43.125V31.5" stroke-width="1.875" stroke="#B58C50"/>
+</g>
+<g id="almond-eye">
+<path id="Vector" d="M6.75 22.875C12.75 18.75 17.625 16.125 24 16.125C30.375 16.125 35.25 18.75 41.25 22.875C35.25 27 30.375 29.625 24 29.625C17.625 29.625 12.75 27 6.75 22.875ZM10.125 22.875C15.375 26.25 19.5 27.75 24 27.75C28.5 27.75 32.625 26.25 37.875 22.875C32.625 19.5 28.5 18 24 18C19.5 18 15.375 19.5 10.125 22.875Z" fill-rule="evenodd" clip-rule="evenodd" fill="#B58C50"/>
+<path id="aperture" d="M26.8125 22.875C26.8125 24.4283 25.5533 25.6875 24 25.6875C22.4467 25.6875 21.1875 24.4283 21.1875 22.875C21.1875 21.3217 22.4467 20.0625 24 20.0625C25.5533 20.0625 26.8125 21.3217 26.8125 22.875Z" stroke-width="1.875" stroke="#B58C50"/>
+</g>
+<path id="engraved-descender" d="M22.5 31.125C23.25 31.225 24 31.225 24.75 31.125C24.675 32.7375 25.3125 33.9 27 34.6875C24.5625 34.8 22.875 33.525 22.5 31.125Z" fill="#B58C50"/>
+</g>
+</svg>

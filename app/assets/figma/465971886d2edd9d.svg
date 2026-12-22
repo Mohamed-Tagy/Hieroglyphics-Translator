@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<g id="focus-corners">
+<path id="upper-left" d="M52 176V100H140" stroke-width="20" stroke="#B58C50"/>
+<path id="upper-right" d="M372 100H460V176" stroke-width="20" stroke="#B58C50"/>
+<path id="lower-left" d="M52 336V412H140" stroke-width="20" stroke="#B58C50"/>
+<path id="lower-right" d="M372 412H460V336" stroke-width="20" stroke="#B58C50"/>
+</g>
+<g id="almond-eye">
+<path id="Vector" d="M72 244C136 200 188 172 256 172C324 172 376 200 440 244C376 288 324 316 256 316C188 316 136 288 72 244ZM108 244C164 280 208 296 256 296C304 296 348 280 404 244C348 208 304 192 256 192C208 192 164 208 108 244Z" fill-rule="evenodd" clip-rule="evenodd" fill="#B58C50"/>
+<path id="aperture" d="M286 244C286 260.569 272.569 274 256 274C239.431 274 226 260.569 226 244C226 227.431 239.431 214 256 214C272.569 214 286 227.431 286 244Z" stroke-width="20" stroke="#B58C50"/>
+</g>
+<path id="engraved-descender" d="M240 332C248 333.067 256 333.067 264 332C263.2 349.2 270 361.6 288 370C262 371.2 244 357.6 240 332Z" fill="#B58C50"/>
+</g>
+</svg>
