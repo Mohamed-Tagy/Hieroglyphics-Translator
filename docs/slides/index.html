@@ -142,9 +142,9 @@ p{margin:0}
     <div class="stat"><span class="num" data-count="66">0</span><span>full pages for the detector</span></div>
   </div>
   <div class="bars auto">
-    <div class="bar"><span>Pyramid of Unas</span><span class="t"><span class="f r" style="--w:21%"></span></span><span class="v">4,210</span></div>
+    <div class="bar"><span>Pyramid of Unas</span><span class="t"><span class="f" style="--w:21%"></span></span><span class="v">4,210</span></div>
     <div class="bar"><span>MMM, several writing styles</span><span class="t"><span class="f" style="--w:59.8%"></span></span><span class="v">11,985</span></div>
-    <div class="bar"><span>MEH</span><span class="t"><span class="f m" style="--w:100%"></span></span><span class="v">20,050</span></div>
+    <div class="bar"><span>MEH</span><span class="t"><span class="f" style="--w:100%"></span></span><span class="v">20,050</span></div>
   </div>
   <p class="small" style="margin-top:40px" data-step>Split by whole document, never by single sign. 414 signs are UNKNOWN and are never scored.</p>
   <div class="foot"><span>Bars are to scale with MEH. Source: data/splits/summary.json, decisions log 16 Dec.</span><span></span></div>
@@ -172,7 +172,7 @@ p{margin:0}
   <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:36px 64px">
     <div class="rule" data-step><span class="sc" style="font-size:24px;color:var(--muted)">a · classical</span><h3 style="margin:8px 0;font-weight:400;font-size:44px">HOG + SVM</h3><p style="font-size:28px;line-height:1.4;color:var(--ink2)">Measure which way the edges run in each part of the crop, then a linear SVM separates the classes. No deep learning.</p></div>
     <div class="rule" data-step><span class="sc" style="font-size:24px;color:var(--muted)">b · cnn</span><h3 style="margin:8px 0;font-weight:400;font-size:44px">ResNet-50, fine-tuned</h3><p style="font-size:28px;line-height:1.4;color:var(--ink2)">Start from ImageNet weights, replace the last layer, train all 25 million weights on our signs.</p></div>
-    <div class="rule" data-step><span class="sc" style="font-size:24px;color:var(--rubric)">c · metric learning</span><h3 style="margin:8px 0;font-weight:400;font-size:44px">Siamese MobileNetV2</h3><p style="font-size:28px;line-height:1.4;color:var(--ink2)">Learn a space where the same sign lands close together, then name a crop by its nearest class average.</p></div>
+    <div class="rule" data-step><span class="sc" style="font-size:24px;color:var(--muted)">c · metric learning</span><h3 style="margin:8px 0;font-weight:400;font-size:44px">Siamese MobileNetV2</h3><p style="font-size:28px;line-height:1.4;color:var(--ink2)">Learn a space where the same sign lands close together, then name a crop by its nearest class average.</p></div>
     <div class="rule" data-step><span class="sc" style="font-size:24px;color:var(--muted)">d · transformer</span><h3 style="margin:8px 0;font-weight:400;font-size:44px">DINOv2</h3><p style="font-size:28px;line-height:1.4;color:var(--ink2)">A vision transformer pretrained without labels. Used frozen with a trained layer, then fully fine-tuned.</p></div>
   </div>
   <div class="foot"><span>Glyphnet, a second CNN in the plan, was not implemented.</span><span></span></div>
