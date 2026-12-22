@@ -43,6 +43,9 @@ class TestApiClient extends ApiClient {
   int checks = 0;
   int predictions = 0;
   final requests = <RecognitionImage>[];
+  final checkedAddresses = <String?>[];
+  final classifiers = <String>[];
+  Object? nextCheckError;
   final detectors = <String?>[];
   final tokens = <CancelToken>[];
   ServerStatus status = catalog(yoloAvailable: true);
@@ -56,6 +59,10 @@ class TestApiClient extends ApiClient {
   @override
   Future<ServerStatus> checkConnection({String? address}) async {
     checks++;
+    checkedAddresses.add(address);
+    final error = nextCheckError;
+    nextCheckError = null;
+    if (error != null) throw error;
     return status;
   }
 
@@ -71,6 +78,7 @@ class TestApiClient extends ApiClient {
     void Function(int, int)? onReceiveProgress,
   }) async {
     predictions++;
+    classifiers.add(classifier);
     requests.add(image);
     detectors.add(detector);
     tokens.add(cancelToken);
@@ -190,6 +198,144 @@ void main() {
       expect(await model.analyze(), isNotNull);
       expect(client.predictions, 2);
       expect(model.image, same(image));
+    },
+  );
+
+  testWidgets('Timeout recovery opens settings without a new upload', (
+    tester,
+  ) async {
+    client.nextError = DioException(
+      requestOptions: RequestOptions(path: '/predict/page'),
+      type: DioExceptionType.receiveTimeout,
+    );
+    var settingsOpened = 0;
+    final image = model.image;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: kemetTheme(),
+        home: RecognitionView(
+          model: model,
+          onRetake: () async => false,
+          onReplace: () async => false,
+          onSettings: () => settingsOpened++,
+          onDone: () {},
+        ),
+      ),
+    );
+    await tester.tap(find.text('Analyze Image'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connection timed out'), findsOneWidget);
+    expect(find.text('Open Settings'), findsOneWidget);
+    await tester.tap(find.text('Open Settings'));
+    await tester.pumpAndSettle();
+    expect(settingsOpened, 1);
+    expect(client.predictions, 1);
+    expect(client.checks, 1);
+    expect(model.image, same(image));
+    expect(find.text('Review Image'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Comparison refreshes after 503 and retains the successful row without retry',
+    (tester) async {
+      final original = RecognitionResult.fromJson(
+        fixture('sample_responses/hog-svm_crop'),
+      );
+      model.result = original;
+      final image = model.image;
+      final selection = model.classifier;
+      final first = Completer<RecognitionResult>();
+      client.delayed = first;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: kemetTheme(),
+          home: ComparisonView(model: model),
+        ),
+      );
+      expect(client.classifiers, ['hog-svm']);
+
+      final limited = fixture('sample_responses/models');
+      final dino = (limited['classifiers'] as List).singleWhere(
+        (row) => row['id'] == 'dino-ft',
+      );
+      dino['available'] = false;
+      dino['reason'] = 'DINO unavailable';
+      client.status = ServerStatus(
+        client.status.health,
+        ModelCatalog.fromJson(limited),
+      );
+      final request = RequestOptions(path: '/predict/crop');
+      client.nextError = DioException(
+        requestOptions: request,
+        type: DioExceptionType.badResponse,
+        response: Response(
+          requestOptions: request,
+          statusCode: 503,
+          data: {
+            'error': {
+              'code': 'model_unavailable',
+              'message': 'DINO unavailable',
+            },
+          },
+        ),
+      );
+      client.delayed = null;
+      first.complete(original);
+      await tester.pumpAndSettle();
+
+      expect(client.classifiers, ['hog-svm', 'dino-ft']);
+      expect(client.predictions, 2);
+      expect(client.checks, 2);
+      expect(
+        client.requests.every((request) => identical(request, image)),
+        isTrue,
+      );
+      expect(find.text(original.label!), findsOneWidget);
+      expect(find.text('DINO unavailable'), findsOneWidget);
+      expect(
+        model.catalog!.classifiers
+            .singleWhere((option) => option.id == 'dino-ft')
+            .available,
+        isFalse,
+      );
+      expect(model.classifier, selection);
+      expect(model.result, same(original));
+      expect(model.failure, isNull);
+    },
+  );
+
+  testWidgets(
+    'Leaving comparison cancels the pending upload and skips late refresh',
+    (tester) async {
+      final pending = Completer<RecognitionResult>();
+      client.delayed = pending;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: kemetTheme(),
+          home: ComparisonView(model: model),
+        ),
+      );
+      expect(client.predictions, 1);
+      await tester.pumpWidget(const SizedBox());
+      expect(client.tokens.single.isCancelled, isTrue);
+      final request = RequestOptions(path: '/predict/crop');
+      pending.completeError(
+        DioException(
+          requestOptions: request,
+          type: DioExceptionType.badResponse,
+          response: Response(
+            requestOptions: request,
+            statusCode: 503,
+            data: {
+              'error': {'code': 'model_unavailable', 'message': 'Late failure'},
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(client.predictions, 1);
+      expect(client.checks, 1);
+      expect(tester.takeException(), isNull);
     },
   );
 
@@ -377,7 +523,7 @@ void main() {
   ) async {
     for (final (kind, title, action) in [
       (RecoveryKind.busy, 'Server is busy', 'Try Again'),
-      (RecoveryKind.timeout, 'Connection timed out', 'Retry Connection'),
+      (RecoveryKind.timeout, 'Connection timed out', 'Open Settings'),
       (
         RecoveryKind.modelUnavailable,
         'Model unavailable',

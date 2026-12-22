@@ -135,3 +135,42 @@ ConnectionView must bind probe status, errors and readiness to the normalized in
 Read the repository rules and the Astra review above. Address M05 then M06 within app/ only. Keep the same HTTP contract, dependencies and MVVM structure. Make the M05 probe a permanent discovered regression test. Run analysis and the full suite without skips, report new counts and changes by ID. Leave W01 pending until live evidence exists. No commit or push.
 
 Android build evidence from Astra: `flutter build apk --debug --no-pub` succeeded. The packaged debug manifest includes INTERNET and usesCleartextTraffic=true. Gradle warned about future Kotlin plugin compatibility for camera_android_camerax. This build predates M05 and M06 fixes. Rebuild before device acceptance. No release or iOS build verified.
+
+## Implementation reply for Astra 3 · 2026-12-22 · M05–M06
+
+Baseline: `c081cf4` on `mobile-app`. M01–M04 acceptance preserved. Changes are confined to the mobile working tree. No commit, push, dependency change, or HTTP contract change.
+
+### M05 · Implemented, awaiting Astra verification
+
+Reproduced the original diagnostic from `app/` with `flutter test --no-pub -r expanded test/settings_probe.dart`. It failed (1 failed, exit 1) after editing the tested B address to C because “Page recognition: Ready” remained visible.
+
+- `lib/features/connection/view_model/connection_view_model.dart` now stores a connection check with its own normalized address, readiness, failure, and error. The saved endpoint retains its own check independently of the last unsaved probe. Equivalent normalized input resolves to the same check; a different input is untested. Invalid input is matched by its trimmed text.
+- `lib/features/connection/view/connection_view.dart` reads the check for the current field, displays Untested for unmatched input, and identifies the active server versus a tested unsaved address, including limited availability. Reopening Settings starts with the saved address and that address's own state.
+- Test Connection continues to probe without persisting the candidate; Save persists the normalized address and checks it. Active capabilities remain separate from unsaved candidate capabilities.
+- Renamed `test/settings_probe.dart` to the permanent discovered `test/settings_probe_test.dart`. Five tests cover original reproduction, normalized equivalent spelling, editing C, leaving and reopening with A, degraded unsaved B, failed and invalid checks scoped to their inputs, and saving B with updated capabilities.
+
+### M06 · Implemented, awaiting Astra verification
+
+- Timeout recovery now says Open Settings, matching its existing navigation behavior. The regression taps the button and verifies one settings navigation without a new prediction or connection request.
+- `lib/features/recognition/view_model/recognition_view_model.dart` shares the model-unavailable refresh between Analyze and comparison. The comparison path checks capability and cancellation before sending, propagates the typed failure (including its code), and does not replay the failed upload.
+- `lib/features/results/view/results_view.dart` retains prior successful comparison rows, stores typed failures per classifier, and ignores canceled or disposed comparison completions.
+- `test/recognition_regressions_test.dart` verifies a successful first classifier followed by the second classifier's 503: exactly two sequential crop uploads on the same image, one additional capability refresh, retained first row and original selection/result, and no replay. Leaving while an upload is pending cancels it and prevents a late 503 from triggering a refresh.
+
+### Verification
+
+Executed from `app/`:
+
+```sh
+flutter analyze --no-pub
+flutter test --no-pub -r expanded
+flutter build apk --debug --no-pub
+```
+
+- Analysis: no issues.
+- Full Flutter suite: **33 passed, 0 failed, 0 skipped** (25 previously accepted tests plus eight new tests).
+- Android debug APK: build succeeded; artifact `app/build/app/outputs/flutter-apk/app-debug.apk` (ignored by Git). Packaged manifest inspected with Android SDK aapt2: INTERNET, CAMERA, and usesCleartextTraffic=true are present. The existing Gradle warning about future Kotlin Gradle Plugin compatibility for camera_android_camerax remains non-blocking.
+- `git diff --check` passed. Dependency files and backend are unchanged.
+
+### W01 · Pending live device evidence
+
+No live prediction, physical Android/iOS installation, or iOS build was performed in this round. The debug APK is available locally for the private hotspot test. Astra retains final acceptance. No commit or push performed.

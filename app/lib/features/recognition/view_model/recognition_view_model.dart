@@ -190,17 +190,7 @@ class RecognitionViewModel extends ChangeNotifier {
       if (_request == token && !token.isCancelled) {
         failure = classifyFailure(exception);
         error = failure!.message;
-        if (failure!.kind == RecoveryKind.modelUnavailable) {
-          if (refreshCapabilities == null) {
-            updateCatalog(null);
-          } else {
-            try {
-              await refreshCapabilities!();
-            } catch (_) {
-              if (!_disposed) updateCatalog(null);
-            }
-          }
-        }
+        await _refreshUnavailable(failure!, token);
       }
       return null;
     } finally {
@@ -212,13 +202,62 @@ class RecognitionViewModel extends ChangeNotifier {
     }
   }
 
-  Future<RecognitionResult> compare(String id, CancelToken token) =>
-      _api.predict(
-        image: image!,
+  Future<void> _refreshUnavailable(
+    RecognitionFailure requestFailure,
+    CancelToken token,
+  ) async {
+    if (_disposed ||
+        token.isCancelled ||
+        requestFailure.kind != RecoveryKind.modelUnavailable) {
+      return;
+    }
+    final refresh = refreshCapabilities;
+    if (refresh == null) {
+      updateCatalog(null);
+      return;
+    }
+    try {
+      await refresh();
+    } catch (_) {
+      if (!_disposed && !token.isCancelled) updateCatalog(null);
+    }
+  }
+
+  Future<RecognitionResult> compare(String id, CancelToken token) async {
+    if (token.isCancelled) throw token.cancelError!;
+    final input = image;
+    if (_disposed || input == null) {
+      throw const RecognitionFailure(
+        RecoveryKind.invalidImage,
+        'No image available to compare.',
+      );
+    }
+    final option = catalog?.classifiers
+        .where((option) => option.id == id)
+        .firstOrNull;
+    if (option?.available != true) {
+      throw RecognitionFailure(
+        RecoveryKind.modelUnavailable,
+        option?.reason ?? 'Model unavailable',
+      );
+    }
+    try {
+      final compared = await _api.predict(
+        image: input,
         mode: RecognitionMode.crop,
         classifier: id,
         cancelToken: token,
       );
+      if (token.isCancelled) throw token.cancelError!;
+      return compared;
+    } catch (exception) {
+      if (token.isCancelled) throw token.cancelError!;
+      final comparisonFailure = classifyFailure(exception);
+      await _refreshUnavailable(comparisonFailure, token);
+      if (token.isCancelled) throw token.cancelError!;
+      throw comparisonFailure;
+    }
+  }
 
   void cancel() {
     _request?.cancel();

@@ -52,7 +52,7 @@ class RecoveryView extends StatelessWidget {
         'Connection timed out',
         'Check that the server is running and your phone is on the same Wi-Fi network.',
         '9a64ac06509293e1.svg',
-        'Retry Connection',
+        'Open Settings',
         'Back',
       ),
       RecoveryKind.invalidImage => (
