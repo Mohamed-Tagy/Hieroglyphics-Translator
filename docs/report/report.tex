@@ -74,7 +74,9 @@ Each model is trained and tested twice with the same rules.}
 (instructor: Dr.\ Ahmed Gomaa). The work was split into five tracks, one per author:
 A, classical methods (S.~E.~Elsayed); B, CNN (H.~Mohamed); C, metric learning
 (K.~I.~Shaheen); D, transformer and scoring code (M.~Tagy); E, sign detector
-(Y.~Sanafawy). Code and result files:
+and the chain (Y.~Sanafawy). The demonstration was built across tracks: the
+service, the sign descriptions and the application by A with the chain of E,
+the screen design by C. Code and result files:
 \url{https://github.com/Mohamed-Tagy/Hieroglyphics-Translator}}
 \endgroup
 
@@ -95,6 +97,9 @@ an SVM (74.3\% and 74.7\%). When the models are trained on drawn signs and
 tested on photographs of carved stone, every one of them falls: the fine-tuned
 DINOv2 to 58.8\% and all others to between 21\% and 37\%. Signs whose class
 has a single training example are almost never recognised by any model.
+A small service and a phone application run the whole chain on a photograph
+and show each sign with its code and its description from the Unicode sign
+list.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -149,7 +154,8 @@ pretrained transformer, both frozen and fine-tuned) on \emph{one} dataset built 
 by document, and score all of them with \emph{one} script under three
 protocols: a standard split, a breakdown by how rare the sign is, and a test on
 a writing style that was never seen in training. We add a sign detector, so the
-whole chain from picture to codes can be measured.
+whole chain from picture to codes can be measured, and a phone application that
+runs the chain on a photograph (Section~\ref{sec:demo}).
 
 % =====================================================================================
 \section{Data}
@@ -441,6 +447,94 @@ We also tried \emph{sliced inference} (SAHI~\cite{sahi}): cut the page into
 overlapping tiles, detect on each tile and merge. It helps when objects are
 small compared with the picture.
 
+\subsection{The Chain as One Function, and the Demonstration}
+\label{sec:demo}
+
+\subsubsection{The chain}
+The two steps are joined by one function, \code{run_pipeline} in
+\code{src/hieroglyph/pipeline/e2e.py}. For every box of the sign finder it cuts
+the sign out of the page, gives it to a classifier and writes one row: the box,
+the confidence of the sign finder, the Gardiner code and the score of the
+classifier. Three rules keep its output honest. No box disappears: a box that
+cannot be cut out, for example one that is empty after rounding to whole
+pixels, keeps its row with the reason. The two scores stay apart and are never
+multiplied into one. And if the chosen classifier cannot be loaded the function
+stops with an error; it never falls back to another model. Two classifiers are
+connected to it through the shared interface (\code{load} and \code{predict}):
+HOG with the SVM and the fine-tuned DINOv2, both from seed~0 of P1.
+
+\subsubsection{The service}
+The demonstration has two parts (Fig.~\ref{fig:demo}). The first is a small web
+service, written with FastAPI, that runs on a laptop and wraps the function
+above. It loads every model once when it starts and works on one picture at a
+time; a second picture sent in the meantime is answered with ``busy''. It has
+five addresses: \code{/health} and \code{/models} say which sign finders and
+classifiers are loaded, \code{/predict/page} takes a picture of an inscription
+and returns the rows of the chain, \code{/predict/crop} names a picture of a
+single sign, and \code{/glossary/<code>} returns the description of a code. A
+picture is a JPEG or PNG file and is first turned the way the phone held it.
+The caller chooses the sign finder (contours, keeping boxes with a confidence
+of at least 0.70, or YOLO from seed~1 with at least 0.25) and the classifier.
+Before a network is loaded, the service compares the checksum of its file with
+the one recorded in the repository, and a model whose file is missing is
+reported as unavailable instead of being replaced by another.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=1.8mm]},
+  box/.style={draw=dmuted, rounded corners=2pt, align=center, minimum height=0.95cm, inner sep=3pt},
+  hot/.style={box, draw=dblue, line width=0.9pt}]
+\node[hot] (app) {\textbf{phone app}\\take or choose\\a photo};
+\node[hot, right=1.15cm of app] (api) {\textbf{service on a laptop}\\turn the picture upright,\\check its size};
+\node[box, below=0.55cm of api] (det) {sign finder\\contours or YOLO};
+\node[box, below=0.45cm of det] (clf) {classifier\\HOG + SVM or\\fine-tuned DINOv2};
+\node[box, below=0.45cm of clf] (glo) {sign list of Unicode:\\description of each code};
+\node[hot, below=0.55cm of app] (res) {\textbf{result screen}\\boxes, codes,\\scores, descriptions};
+\draw[->] (app) -- node[above]{photo} node[below]{Wi-Fi} (api);
+\draw[->] (api) -- (det);
+\draw[->] (det) -- (clf);
+\draw[->] (clf) -- (glo);
+\draw[->] (glo.west) -| node[pos=0.25, below]{one row per box} (res.south);
+\end{tikzpicture}
+\caption{The demonstration. The phone only takes the picture and shows the
+answer; all models run in the service.}
+\label{fig:demo}
+\end{figure}
+
+\subsubsection{The application}
+The second part is a phone application for Android and iOS, written with
+Flutter and named Kemet. The user enters the address of the service once. The
+application then asks the service which models are loaded and offers only
+those. A photo comes from the camera, from the gallery or from a few examples
+that ship with the application, as a single sign or as a whole inscription. The
+result screen draws the boxes on the photo and lists the signs; for each sign it
+shows the Gardiner code, the score of the classifier, the confidence of the
+sign finder and the description of the sign. A second screen puts the answers
+of the two classifiers for the same sign side by side. The application shows
+only what the service returned and computes nothing itself.
+
+\subsubsection{The sign descriptions}
+The descriptions are not written by us. A script
+(\code{backend/build_glossary.py}) copies them unchanged from the file
+\code{Unikemet.txt} of the Unicode Character Database, version
+16.0.0~\cite{unikemet}: for \code{G17} the description ``An owl.'', the
+function ``Phonemogram'' and the sound \emph{m}. Of our 817 codes, 757 are found in that file and 730
+have a description; for the others the application says that no description is
+available. The text is a description of the sign and is labelled as such: the
+system does not translate.
+
+\subsubsection{What was checked}
+On one validation crop and one validation page (\code{unas_07}) the answers of
+the service were compared with direct calls of the classifiers and of
+\code{run_pipeline}, and they agree. On that page the service returned 213
+named boxes from the contour finder; on the CPU of a laptop this took under
+one second with HOG and the SVM and about 26 seconds with the fine-tuned
+DINOv2. The files of the HOG models and the fine-tuned DINOv2 of seed~0 are in
+the repository, so the demonstration runs from a clone with the contour sign
+finder. The weights of YOLO are not in the repository; with them in place the
+service offers YOLO as well, but no request with YOLO is recorded
+(\code{backend/VERIFICATION.md}).
+
 \subsection{Existing Code and Pretrained Models}
 
 Table~\ref{tab:existing} lists the models and libraries that we did not write
@@ -459,11 +553,13 @@ ResNet-50 and MobileNetV2 with ImageNet weights (torchvision) & B, C & Starting 
 YOLO26s weights and the Ultralytics library (AGPL-3.0); SAHI; pycocotools & E & Detector, sliced inference, detection scores~\cite{coco} \\
 scikit-image (\code{hog}), scikit-learn (\code{LinearSVC}), OpenCV & A & HOG features, the SVM, image operations of the contour finder \\
 PyTorch~\cite{pytorch}, Hugging Face \code{transformers}, SciPy, NumPy, pandas, Pillow, matplotlib & all & Running and training networks, pairing boxes, tables, pictures \\
+FastAPI, Uvicorn and Pydantic; Flutter with the packages \code{dio}, \code{camera} and \code{image_picker}; the fonts Inter and Manrope (SIL Open Font License) & demo & The service and the phone application \\
+\code{Unikemet.txt} of the Unicode Character Database 16.0.0~\cite{unikemet} & demo & The description of each sign, copied unchanged \\
 \bottomrule
 \end{tabularx}
 
 \vspace{3pt}
-\begin{minipage}{0.97\linewidth}\footnotesize Everything else is ours: the unified dataset and its splits, the scoring code for classifiers and for the pipeline, the contour sign finder, the feature steps of the HOG model, the prototype, nearest-neighbour and linear classifiers, the fine-tuning of DINOv2, the training and prediction scripts of the CNN and the Siamese network, and the scripts and tests around the detector.\end{minipage}
+\begin{minipage}{0.97\linewidth}\footnotesize Everything else is ours: the unified dataset and its splits, the scoring code for classifiers and for the pipeline, the contour sign finder, the feature steps of the HOG model, the prototype, nearest-neighbour and linear classifiers, the fine-tuning of DINOv2, the training and prediction scripts of the CNN and the Siamese network, the scripts and tests around the detector, the function that joins sign finder and classifier, the service and the phone application.\end{minipage}
 \end{table*}
 
 \subsection{Obstacles and How We Dealt With Them}
@@ -922,9 +1018,19 @@ four found signs correctly, close to its accuracy on clean crops (0.743), so
 imperfect boxes cost it little. The loss is in the first step: the contour
 finder reaches only 28\% of the true signs. \textbf{The detector, not the
 classifier, limits the system.} A chain with YOLO boxes and a fine-tuned
-classifier would use a better model at both steps; it was not scored, because
-no prediction file for such a chain was produced in time, and this report
-gives no number for it.
+classifier uses a better model at both steps. Its code is in the repository
+(Section~\ref{sec:demo}), and Track E ran it on the 10 validation pages
+(\code{results/final/VALIDATION_COMPARISON.md}). The committed file of YOLO
+boxes for these pages holds 12{,}682 boxes, kept down to a confidence of 0.001,
+and 1{,}565 of them sit on one of the 2{,}457 true signs. Of these, HOG with
+the SVM names 856 correctly and the fine-tuned DINOv2 1{,}289: with the better
+classifier the chain finds and names about half of all true signs, against
+about a third. On a CPU that run takes 882 seconds against 68. These are
+validation numbers from one run. They are counted by Track E's own script, not
+by the shared scoring script, and without a threshold on the boxes, so their
+precision means little and they cannot be set beside Table~\ref{tab:pipe}.
+For the test pages no prediction file of this chain exists, and this report
+gives no test number for it.
 
 \subsection{Are the Results as Expected?}
 
@@ -1026,12 +1132,16 @@ other model more than half. A trained YOLO
 detector finds signs far better than image contours (AP50 0.561 against 0.215)
 but still misses more than half of them at its working threshold, and in the
 one chain we scored end to end (F1 0.261) finding the signs is the weak step.
+The parts are joined in a service and a phone application that name the signs
+on a photograph and show their descriptions.
 
 \subsection{Limits of This Work}
 Glyphnet, planned as a second CNN, was not implemented. Only one pipeline was
-scored end to end, and it uses the weaker sign finder. The planned demo
-application and sign glossary are not part of the repository at the time of
-writing. Settings were chosen with one seed, and several differences between
+scored end to end on the test pages, and it uses the weaker sign finder; the
+chain with YOLO boxes has validation counts only. The weights of YOLO are
+not stored in the repository, so from a clone the demonstration runs with the
+contour sign finder, and no run of the application on a phone is recorded in
+the repository. The sign descriptions cover 730 of the 817 codes. Settings were chosen with one seed, and several differences between
 settings are within the spread of seeds. The fine-tuned DINOv2 was added on the
 last day: its settings come from a single comparison, its training recipe
 differs from that of the ResNet-50, and its test split had been scored once in
@@ -1040,8 +1150,10 @@ pages.
 
 \subsection{Future Work}
 \begin{itemize}
-\item Score a chain with YOLO boxes and a fine-tuned classifier; only the
-chain with the weaker model at both steps has a prediction file.
+\item Score the chain with YOLO boxes and a fine-tuned classifier on the test
+pages, with a box threshold chosen on validation. So far it has validation
+counts only, and only the chain with the weaker model at both steps has a
+prediction file.
 \item For the style shift: train on a mix of styles that includes some carved
 stone, or imitate relief in the augmentation (shading, noise, low contrast).
 \item For rare signs: draw the Siamese training pairs evenly over classes, and
@@ -1078,6 +1190,8 @@ DINOv2 & \code{python scripts/extract_features.py --config configs/transformer/d
 DINOv2, fine-tuned & \code{python scripts/finetune_dinov2.py --config configs/transformer/dinov2-small-ft_p1.yaml}, after \code{run_linear.py} for the same protocol \\
 YOLO & \code{python scripts/train_yolo.py configs/detection/yolo26s_a2.yaml}; the test evaluation is \code{scripts/eval_test_frozen.py}, which reads \code{configs/detection/frozen_detection.yaml} \\
 Pipeline & \code{python scripts/run_pipeline.py --config configs/transformer/pipe_contour-baseline_dinov2-small-linear.yaml} \\
+Chain on any boxes & \code{python scripts/run_pipeline_e2e.py --detections results/predictions/det_yolo26s_unsliced-val.json --classifier hog-svm --out out.json} (or \code{--classifier dino-ft}) \\
+Demonstration & service: \code{backend/README.md}; phone application: \code{app/README.md} \\
 All scores & \code{python scripts/score_predictions.py} (add \code{--split val} for the validation files) \\
 Table~\ref{tab:main} & \code{python scripts/make_results_assets.py} \\
 \bottomrule
@@ -1105,11 +1219,16 @@ Table~\ref{tab:pairs}): \code{confusion_categories_p1.csv},
 \code{confusion_categories_p3.csv} and \code{confusion_pairs.md} in
 \code{results/figures/}.
 \item Dataset counts: \code{data/splits/summary.json}.
+\item Chain on YOLO boxes (Section~\ref{sec:results}):
+\code{results/final/VALIDATION_COMPARISON.md} and
+\code{results/final/validation_e2e_metrics.json}.
+\item Demonstration (Section~\ref{sec:demo}): \code{backend/VERIFICATION.md}
+and the recorded answers in \code{backend/handoff/sample_responses/}.
 \end{itemize}
 
 \IEEEtriggeratref{13}
 \begin{thebibliography}{00}
-\bibitem{gardiner} A.~H.~Gardiner, \emph{Egyptian Grammar: Being an Introduction to the Study of Hieroglyphs}, 3rd~ed. Oxford, U.K.: Griffith Institute, 1957.
+\bibitem{gardiner} A.~H.~Gardiner, \emph{Egyptian Grammar: Being an Introduction to the Study of Hieroglyphs}, 3rd~ed., rev. London, U.K.: Oxford Univ. Press, for the Griffith Institute, 1957.
 \bibitem{toutou} A.~Toutou \emph{et~al.}, ``Data contamination in neural hieroglyphic translation: A reproducibility study,'' arXiv:2605.07453, 2026.
 \bibitem{franken} M.~Franken and J.~C.~van~Gemert, ``Automatic Egyptian hieroglyph recognition by retrieving images as texts,'' in \emph{Proc. ACM Int. Conf. Multimedia}, 2013.
 \bibitem{glyphnet} A.~Barucci \emph{et~al.}, ``A deep learning approach to ancient Egyptian hieroglyphs classification,'' \emph{IEEE Access}, vol.~9, 2021.
@@ -1129,6 +1248,7 @@ Table~\ref{tab:pairs}): \code{confusion_categories_p1.csv},
 \bibitem{sahi} F.~C.~Akyon, S.~O.~Altinuc, and A.~Temizel, ``Slicing aided hyper inference and fine-tuning for small object detection,'' in \emph{Proc. IEEE Int. Conf. Image Process. (ICIP)}, 2022.
 \bibitem{coco} T.-Y.~Lin \emph{et~al.}, ``Microsoft COCO: Common objects in context,'' in \emph{Proc. Eur. Conf. Comput. Vis. (ECCV)}, 2014.
 \bibitem{pytorch} A.~Paszke \emph{et~al.}, ``PyTorch: An imperative style, high-performance deep learning library,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2019.
+\bibitem{unikemet} The Unicode Consortium, ``Unicode Character Database: \code{Unikemet.txt},'' version 16.0.0, 2024. [Online]. Available: \url{https://www.unicode.org/Public/16.0.0/ucd/Unikemet.txt}
 \end{thebibliography}
 
 \end{document}

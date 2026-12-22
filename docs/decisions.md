@@ -6,11 +6,11 @@ Newest entries at the bottom. One entry per decision: date, what was decided, wh
 
 | Track | Member | GitHub username | Compute |
 |---|---|---|---|
-| A, classical + unified dataset | to fill in | | Colab or Kaggle |
-| B, CNN + report | to fill in | | Local GPU |
-| C, metric learning + poster, slides, video | Khairy | khairyKY | Local GPU (RTX 3050, 4 GB) |
-| D, transformer + scoring code | to fill in | | Colab or Kaggle |
-| E, detector, pipeline + demo and glossary | to fill in | | Local GPU |
+| A, classical + unified dataset | Seifeldin Elsaadi Elsayed | seifeldin2003 | Colab or Kaggle |
+| B, CNN + report | Haitham Mohamed | haithammoh22 (name in his commits) | Local GPU |
+| C, metric learning + poster, slides, video | Khairy Islam Shaheen | khairyKY | Local GPU (RTX 3050, 4 GB) |
+| D, transformer + scoring code | Mohamed Tagy | Mohamed-Tagy | Local GPU (12 GB laptop) |
+| E, detector, pipeline + demo and glossary | Youssef Sanafawy | yousseffsanafawy | Local GPU |
 
 ## Dates
 
@@ -255,3 +255,33 @@ Decided by the Track D member, who owns the repository. **This is an exception t
 - **What.** `models/track-d-demo-model.zip` (79 MB), force-added past `.gitignore`. It holds the fine-tuned DINOv2 checkpoint of P1, seed 0 (`d_dinov2-small-ft_p1_seed0.pt`, the file written by `scripts/finetune_dinov2.py`), `class_mapping.json` (output number to Gardiner code, 751 classes), `preprocessing.json`, the project's `labels.json`, a README and `check.json` with the size and SHA-256 of the checkpoint.
 - **Checked.** Loaded with `FineTunedDinoClassifier`, the packaged checkpoint gives the label of `results/predictions/d_dinov2-small-ft_p1_seed0.csv` on 199 of 200 test crops drawn at random.
 - **Cost.** The repository grows from about 24 MB to about 100 MB, and the file stays in the history even if it is deleted later. No other weights are added, and the rule stands for everything else.
+
+### 2026-12-22: State of the repository on the due date
+
+Written by the Track D member after reading what was merged on 22 December (pull requests 20 to 27, 30 and 31). It records what is new, where the repository now differs from GUIDELINES.md, and what is not done. Where this entry and GUIDELINES.md disagree, this entry holds.
+
+**New on `main`.**
+
+- **The chain as one function (Track E).** `src/hieroglyph/pipeline/e2e.py` and `scripts/run_pipeline_e2e.py`: every box of a sign finder is cut out and named, one row per box. Two classifiers are connected through small adapters, both from seed 0 of P1: HOG + SVM (`classical_hog_adapter.py`) and the fine-tuned DINOv2 (`fine_tuned_adapter.py`). On the committed YOLO boxes of the validation pages it named 12,681 of 12,682 boxes with either classifier (`results/track_a/PHASE6_FINAL_REPORT.md`, `results/track_d/PHASE4_FINAL_REPORT.md`). Pull request 31 added a validation comparison of the two classifiers on these boxes (`results/final/VALIDATION_COMPARISON.md`): of 2,457 true signs, 1,565 have a box, and the chain names 856 of them correctly with HOG + SVM and 1,289 with the fine-tuned DINOv2.
+- **Demo server (Track A).** `backend/`, a FastAPI service around that function. **This is a new top-level folder**; section 4 of GUIDELINES.md does not list it.
+- **Phone app (Track A, screen design by Track C).** `app/`, a Flutter app named Kemet.
+- **Sign descriptions.** `backend/build_glossary.py` copies them from `Unikemet.txt` of Unicode 16.0.0: 817 rows, 757 codes found in the file, 730 with a description (`backend/VERIFICATION.md`). **Different from section 5 of GUIDELINES.md:** `data/glossary.csv` is not in Git and the raw file is not in `data/raw/unicode/`; each user builds the table on their own machine with the command in `backend/README.md`. The rules on the text itself are kept: copied unchanged, nothing written or generated, missing entries stay visible, shown as a description and not as a translation.
+
+**Model files in Git.** Rule 6 of GUIDELINES.md (no weights in Git) now has these exceptions, all made so that the demo runs from a clone:
+
+- `models/classical/`: the six HOG + SVM models and the eight naive baselines of Track A (14 files, 7 MB each or less).
+- `models/track-d-demo-model.zip` (entry above) and, unpacked next to it, its notes and class mapping without the checkpoint.
+- `models/yolo/`: training curves, settings and example pictures of five YOLO runs. **The YOLO weights are not in Git** (`*.pt` is still ignored), and this log still has no link to a shared drive.
+- Commit `d00bf9c` removed the line `models/*` from `.gitignore` to add these files. From then on a plain `git add .` would also have picked up every other file in `models/` on a member's machine. The line is back, with exceptions for the three paths above.
+
+**Report.** `docs/report/report.pdf` (16 pages) now has Section III-F on the chain, the server, the app and the sign descriptions, with a figure; the passages that said the demo and the glossary were missing are corrected; the README, the existing-code tables and the commands are updated. References [1] and [9] to [21] were compared with publisher, proceedings or catalogue records on 22 December; the entry for Gardiner's grammar was corrected. `docs/report/check_numbers.py` finds every number of the report in a committed file.
+
+**Not done on this date.**
+
+- **Reviews:** one of five is in `docs/reviews/` (Track D).
+- **Poster and video:** `docs/poster/` and `docs/video/` are empty. **Slides:** in pull request 29, not merged.
+- **Chain with YOLO boxes:** it has validation counts only, from Track E's own script and without a threshold on the boxes. There is no pipeline file in the scored format for it and no test number. The note next to the committed YOLO box file says it was made with the first training recipe (`yolo26s_baseline_seed0`, size 512), while the comparison calls the boxes those of the frozen detector; this is not resolved here. The weights of the final detector are not in the repository. The only end-to-end score is still the contour finder with the DINOv2 linear layer (F1 0.261).
+- **Demo with YOLO:** the server offers YOLO only when the seed-1 checkpoint is on the machine; no such request is recorded. No run of the app on a phone is recorded either.
+- **Glyphnet** was planned for Track B and not built.
+- **Report paragraphs** about Tracks A, B, C and E and about the demo were written from the code and the notes in the repository; the members have not confirmed them.
+- **GUIDELINES.md** is unchanged: its Track D line still says "frozen", and its folder tree has no `backend/`.

@@ -2,7 +2,12 @@
 data/raw/*
 data/interim/*
 data/processed/*
-
+# models/: ignored, except the files the demo needs (docs/decisions.md, 22 December 2026)
+models/*
+!models/classical/
+!models/yolo/
+!models/track-d-demo-model/
+!models/track-d-demo-model.zip
 !data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/processed/.gitkeep
