@@ -1,0 +1,4916 @@
+{
+  "image_size": {
+    "width": 1141,
+    "height": 1638
+  },
+  "classifier": "hog-svm",
+  "latency_ms": 897.4054999998771,
+  "disclaimer": "Gardiner sign identification only. No sentence translation.",
+  "detector": "contour",
+  "conf_threshold": 0.7,
+  "total_detections": 213,
+  "total_classified": 213,
+  "total_errors": 0,
+  "rejected_count": 0,
+  "detections": [
+    {
+      "id": "d1_798.000000000_1263.000000000_18.000000000_71.000000000_0.849436998",
+      "bbox_xywh": [
+        798.0,
+        1263.0,
+        18.0,
+        71.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8494369983673096,
+      "predicted_label": "S29",
+      "classifier_score": 0.998125,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_650.000000000_749.000000000_83.000000000_16.000000000_0.846223116",
+      "bbox_xywh": [
+        650.0,
+        749.0,
+        83.0,
+        16.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8462231159210205,
+      "predicted_label": "N35",
+      "classifier_score": 0.999528,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_716.000000000_869.000000000_19.000000000_84.000000000_0.844757140",
+      "bbox_xywh": [
+        716.0,
+        869.0,
+        19.0,
+        84.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8447571396827698,
+      "predicted_label": "S29",
+      "classifier_score": 0.358258,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1053.000000000_950.000000000_67.000000000_16.000000000_0.844424546",
+      "bbox_xywh": [
+        1053.0,
+        950.0,
+        67.0,
+        16.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8444245457649231,
+      "predicted_label": "N35",
+      "classifier_score": 0.999352,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_714.000000000_1299.000000000_15.000000000_82.000000000_0.842580497",
+      "bbox_xywh": [
+        714.0,
+        1299.0,
+        15.0,
+        82.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8425804972648621,
+      "predicted_label": "Z3",
+      "classifier_score": 0.248511,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Z3",
+        "codepoint": "U+133EA",
+        "description": "Three vertical strokes in a vertical orientation.",
+        "function": "Classifier plural",
+        "sound": "",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_615.000000000_1435.000000000_12.000000000_65.000000000_0.827250779",
+      "bbox_xywh": [
+        615.0,
+        1435.0,
+        12.0,
+        65.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8272507786750793,
+      "predicted_label": "Z3",
+      "classifier_score": 0.565776,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Z3",
+        "codepoint": "U+133EA",
+        "description": "Three vertical strokes in a vertical orientation.",
+        "function": "Classifier plural",
+        "sound": "",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1052.000000000_966.000000000_83.000000000_18.000000000_0.823004425",
+      "bbox_xywh": [
+        1052.0,
+        966.0,
+        83.0,
+        18.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.823004424571991,
+      "predicted_label": "N35",
+      "classifier_score": 0.999947,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_646.000000000_728.000000000_87.000000000_17.000000000_0.817838371",
+      "bbox_xywh": [
+        646.0,
+        728.0,
+        87.0,
+        17.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8178383708000183,
+      "predicted_label": "N35",
+      "classifier_score": 0.999968,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_654.000000000_398.000000000_11.000000000_73.000000000_0.817018032",
+      "bbox_xywh": [
+        654.0,
+        398.0,
+        11.0,
+        73.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8170180320739746,
+      "predicted_label": "P8",
+      "classifier_score": 0.470218,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "P8",
+        "codepoint": "U+132A4",
+        "description": "An oar, written vertically.",
+        "function": "Phonemogram",
+        "sound": "\u1e2brw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1047.000000000_1008.000000000_86.000000000_16.000000000_0.808009446",
+      "bbox_xywh": [
+        1047.0,
+        1008.0,
+        86.0,
+        16.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8080094456672668,
+      "predicted_label": "N35",
+      "classifier_score": 0.99941,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1118.000000000_1170.000000000_23.000000000_69.000000000_0.806714296",
+      "bbox_xywh": [
+        1118.0,
+        1170.0,
+        23.0,
+        69.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8067142963409424,
+      "predicted_label": "W19",
+      "classifier_score": 0.99076,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "W19",
+        "codepoint": "U+133C7",
+        "description": "A milk jar in a carrying sling.",
+        "function": "Phonemogram",
+        "sound": "m\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_287.000000000_1415.000000000_36.000000000_35.000000000_0.806112230",
+      "bbox_xywh": [
+        287.0,
+        1415.0,
+        36.0,
+        35.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8061122298240662,
+      "predicted_label": "O49",
+      "classifier_score": 0.999812,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O49",
+        "codepoint": "U+13296",
+        "description": "A plan of a crossroads in a village.",
+        "function": "Logogram (city, village)",
+        "sound": "n\ua7bdw.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_377.000000000_652.000000000_38.000000000_33.000000000_0.802475214",
+      "bbox_xywh": [
+        377.0,
+        652.0,
+        38.0,
+        33.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8024752140045166,
+      "predicted_label": "O49",
+      "classifier_score": 0.999758,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O49",
+        "codepoint": "U+13296",
+        "description": "A plan of a crossroads in a village.",
+        "function": "Logogram (city, village)",
+        "sound": "n\ua7bdw.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_210.000000000_847.000000000_17.000000000_61.000000000_0.802194238",
+      "bbox_xywh": [
+        210.0,
+        847.0,
+        17.0,
+        61.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8021942377090454,
+      "predicted_label": "S29",
+      "classifier_score": 0.988403,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_294.000000000_1609.000000000_54.000000000_15.000000000_0.801827431",
+      "bbox_xywh": [
+        294.0,
+        1609.0,
+        54.0,
+        15.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.8018274307250977,
+      "predicted_label": "N35",
+      "classifier_score": 0.999941,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_949.000000000_1372.000000000_73.000000000_19.000000000_0.799678802",
+      "bbox_xywh": [
+        949.0,
+        1372.0,
+        73.0,
+        19.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7996788024902344,
+      "predicted_label": "D21",
+      "classifier_score": 0.999877,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_836.000000000_976.000000000_78.000000000_25.000000000_0.797712266",
+      "bbox_xywh": [
+        836.0,
+        976.0,
+        78.0,
+        25.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7977122664451599,
+      "predicted_label": "V13",
+      "classifier_score": 0.999798,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V13",
+        "codepoint": "U+1337F",
+        "description": "A rope used for the tethering of animals.",
+        "function": "Phonemogram",
+        "sound": "\u1e6f",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_786.000000000_466.000000000_37.000000000_21.000000000_0.797161996",
+      "bbox_xywh": [
+        786.0,
+        466.0,
+        37.0,
+        21.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7971619963645935,
+      "predicted_label": "X1",
+      "classifier_score": 0.996452,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_845.000000000_950.000000000_71.000000000_23.000000000_0.796353996",
+      "bbox_xywh": [
+        845.0,
+        950.0,
+        71.0,
+        23.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7963539958000183,
+      "predicted_label": "D21",
+      "classifier_score": 0.999908,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_839.000000000_1450.000000000_74.000000000_29.000000000_0.796093643",
+      "bbox_xywh": [
+        839.0,
+        1450.0,
+        74.0,
+        29.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7960936427116394,
+      "predicted_label": "V13",
+      "classifier_score": 0.99998,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V13",
+        "codepoint": "U+1337F",
+        "description": "A rope used for the tethering of animals.",
+        "function": "Phonemogram",
+        "sound": "\u1e6f",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_712.000000000_389.000000000_14.000000000_93.000000000_0.795630991",
+      "bbox_xywh": [
+        712.0,
+        389.0,
+        14.0,
+        93.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7956309914588928,
+      "predicted_label": "P8",
+      "classifier_score": 0.182361,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "P8",
+        "codepoint": "U+132A4",
+        "description": "An oar, written vertically.",
+        "function": "Phonemogram",
+        "sound": "\u1e2brw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_737.000000000_136.000000000_81.000000000_19.000000000_0.794695377",
+      "bbox_xywh": [
+        737.0,
+        136.0,
+        81.0,
+        19.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7946953773498535,
+      "predicted_label": "N35",
+      "classifier_score": 0.999609,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_884.000000000_1363.000000000_23.000000000_82.000000000_0.793943286",
+      "bbox_xywh": [
+        884.0,
+        1363.0,
+        23.0,
+        82.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7939432859420776,
+      "predicted_label": "S29",
+      "classifier_score": 0.99993,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_468.000000000_457.000000000_45.000000000_11.000000000_0.792818308",
+      "bbox_xywh": [
+        468.0,
+        457.0,
+        45.0,
+        11.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7928183078765869,
+      "predicted_label": "I9",
+      "classifier_score": 0.79911,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "I9",
+        "codepoint": "U+13191",
+        "description": "A horned desert viper (Cerastes cerastes).",
+        "function": "Phonemogram",
+        "sound": "f",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_530.000000000_432.000000000_14.000000000_74.000000000_0.792669058",
+      "bbox_xywh": [
+        530.0,
+        432.0,
+        14.0,
+        74.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7926690578460693,
+      "predicted_label": "P8",
+      "classifier_score": 0.389372,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "P8",
+        "codepoint": "U+132A4",
+        "description": "An oar, written vertically.",
+        "function": "Phonemogram",
+        "sound": "\u1e2brw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_949.000000000_930.000000000_64.000000000_24.000000000_0.789468408",
+      "bbox_xywh": [
+        949.0,
+        930.0,
+        64.0,
+        24.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7894684076309204,
+      "predicted_label": "N30",
+      "classifier_score": 0.458484,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N30",
+        "codepoint": "U+1320F",
+        "description": "A hill with shrubs.",
+        "function": "Logogram hill, mound",
+        "sound": "\ua7bd\ua723.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1010.000000000_1293.000000000_20.000000000_73.000000000_0.787997663",
+      "bbox_xywh": [
+        1010.0,
+        1293.0,
+        20.0,
+        73.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7879976630210876,
+      "predicted_label": "M17",
+      "classifier_score": 0.999946,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_830.000000000_104.000000000_82.000000000_19.000000000_0.787089586",
+      "bbox_xywh": [
+        830.0,
+        104.0,
+        82.0,
+        19.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7870895862579346,
+      "predicted_label": "N35",
+      "classifier_score": 0.999981,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_473.000000000_1525.000000000_64.000000000_21.000000000_0.787076294",
+      "bbox_xywh": [
+        473.0,
+        1525.0,
+        64.0,
+        21.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7870762944221497,
+      "predicted_label": "D21",
+      "classifier_score": 0.99984,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_485.000000000_801.000000000_44.000000000_24.000000000_0.785766542",
+      "bbox_xywh": [
+        485.0,
+        801.0,
+        44.0,
+        24.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7857665419578552,
+      "predicted_label": "X1",
+      "classifier_score": 0.999679,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_834.000000000_274.000000000_75.000000000_20.000000000_0.785285473",
+      "bbox_xywh": [
+        834.0,
+        274.0,
+        75.0,
+        20.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.785285472869873,
+      "predicted_label": "D21",
+      "classifier_score": 0.999989,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1003.000000000_770.000000000_18.000000000_78.000000000_0.784794331",
+      "bbox_xywh": [
+        1003.0,
+        770.0,
+        18.0,
+        78.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7847943305969238,
+      "predicted_label": "M17",
+      "classifier_score": 0.999875,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_957.000000000_373.000000000_42.000000000_21.000000000_0.784156621",
+      "bbox_xywh": [
+        957.0,
+        373.0,
+        42.0,
+        21.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7841566205024719,
+      "predicted_label": "X1",
+      "classifier_score": 0.998997,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_656.000000000_1279.000000000_68.000000000_18.000000000_0.784075379",
+      "bbox_xywh": [
+        656.0,
+        1279.0,
+        68.0,
+        18.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7840753793716431,
+      "predicted_label": "O31",
+      "classifier_score": 0.011951,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O31",
+        "codepoint": "U+1327F",
+        "description": "A tenoned door, written horizontally.",
+        "function": "Logogram (gate)",
+        "sound": "\ua725\ua723",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_607.000000000_416.000000000_14.000000000_69.000000000_0.783109605",
+      "bbox_xywh": [
+        607.0,
+        416.0,
+        14.0,
+        69.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7831096053123474,
+      "predicted_label": "M17",
+      "classifier_score": 0.992091,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_564.000000000_1436.000000000_14.000000000_82.000000000_0.782408953",
+      "bbox_xywh": [
+        564.0,
+        1436.0,
+        14.0,
+        82.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7824089527130127,
+      "predicted_label": "Z3",
+      "classifier_score": 0.384314,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Z3",
+        "codepoint": "U+133EA",
+        "description": "Three vertical strokes in a vertical orientation.",
+        "function": "Classifier plural",
+        "sound": "",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_765.000000000_1111.000000000_32.000000000_52.000000000_0.781623840",
+      "bbox_xywh": [
+        765.0,
+        1111.0,
+        32.0,
+        52.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7816238403320312,
+      "predicted_label": "Q3",
+      "classifier_score": 0.117784,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Q3",
+        "codepoint": "U+132AA",
+        "description": "A stool made of reed matting.",
+        "function": "Phonemogram",
+        "sound": "p",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_685.000000000_996.000000000_44.000000000_16.000000000_0.780775845",
+      "bbox_xywh": [
+        685.0,
+        996.0,
+        44.0,
+        16.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7807758450508118,
+      "predicted_label": "E23",
+      "classifier_score": 0.075463,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "E23",
+        "codepoint": "U+130ED",
+        "description": "A lion, lying down, tail curled over the body towards the back.",
+        "function": "Phonemogram",
+        "sound": "rw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_947.000000000_903.000000000_65.000000000_25.000000000_0.780002773",
+      "bbox_xywh": [
+        947.0,
+        903.0,
+        65.0,
+        25.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.780002772808075,
+      "predicted_label": "N30",
+      "classifier_score": 0.414507,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N30",
+        "codepoint": "U+1320F",
+        "description": "A hill with shrubs.",
+        "function": "Logogram hill, mound",
+        "sound": "\ua7bd\ua723.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_191.000000000_975.000000000_78.000000000_19.000000000_0.779506207",
+      "bbox_xywh": [
+        191.0,
+        975.0,
+        78.0,
+        19.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7795062065124512,
+      "predicted_label": "N35",
+      "classifier_score": 0.999687,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_566.000000000_44.000000000_24.000000000_82.000000000_0.779488683",
+      "bbox_xywh": [
+        566.0,
+        44.0,
+        24.0,
+        82.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7794886827468872,
+      "predicted_label": "S29",
+      "classifier_score": 0.999228,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_580.000000000_1015.000000000_39.000000000_22.000000000_0.778245509",
+      "bbox_xywh": [
+        580.0,
+        1015.0,
+        39.0,
+        22.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7782455086708069,
+      "predicted_label": "X1",
+      "classifier_score": 0.959923,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_379.000000000_267.000000000_38.000000000_41.000000000_0.777969062",
+      "bbox_xywh": [
+        379.0,
+        267.0,
+        38.0,
+        41.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7779690623283386,
+      "predicted_label": "O49",
+      "classifier_score": 0.555175,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O49",
+        "codepoint": "U+13296",
+        "description": "A plan of a crossroads in a village.",
+        "function": "Logogram (city, village)",
+        "sound": "n\ua7bdw.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_18.000000000_1258.000000000_74.000000000_15.000000000_0.775518596",
+      "bbox_xywh": [
+        18.0,
+        1258.0,
+        74.0,
+        15.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7755185961723328,
+      "predicted_label": "N35",
+      "classifier_score": 0.986974,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_193.000000000_710.000000000_76.000000000_16.000000000_0.774607182",
+      "bbox_xywh": [
+        193.0,
+        710.0,
+        76.0,
+        16.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7746071815490723,
+      "predicted_label": "N35",
+      "classifier_score": 0.999967,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1037.000000000_304.000000000_94.000000000_20.000000000_0.774580598",
+      "bbox_xywh": [
+        1037.0,
+        304.0,
+        94.0,
+        20.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7745805978775024,
+      "predicted_label": "N35",
+      "classifier_score": 0.997188,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_532.000000000_637.000000000_18.000000000_86.000000000_0.773548484",
+      "bbox_xywh": [
+        532.0,
+        637.0,
+        18.0,
+        86.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7735484838485718,
+      "predicted_label": "M17",
+      "classifier_score": 0.971272,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_609.000000000_1248.000000000_27.000000000_36.000000000_0.772991359",
+      "bbox_xywh": [
+        609.0,
+        1248.0,
+        27.0,
+        36.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7729913592338562,
+      "predicted_label": "D58",
+      "classifier_score": 0.990815,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D58",
+        "codepoint": "U+130C0",
+        "description": "A human foot and lower leg.",
+        "function": "Phonemogram",
+        "sound": "b",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_194.000000000_384.000000000_61.000000000_18.000000000_0.772685230",
+      "bbox_xywh": [
+        194.0,
+        384.0,
+        61.0,
+        18.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7726852297782898,
+      "predicted_label": "N35",
+      "classifier_score": 0.999949,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_104.000000000_793.000000000_73.000000000_19.000000000_0.772452950",
+      "bbox_xywh": [
+        104.0,
+        793.0,
+        73.0,
+        19.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7724529504776001,
+      "predicted_label": "N35",
+      "classifier_score": 0.999141,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_466.000000000_1247.000000000_78.000000000_22.000000000_0.772440434",
+      "bbox_xywh": [
+        466.0,
+        1247.0,
+        78.0,
+        22.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7724404335021973,
+      "predicted_label": "D46",
+      "classifier_score": 0.98266,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D46",
+        "codepoint": "U+130A7",
+        "description": "A human hand.",
+        "function": "Phonemogram",
+        "sound": "d",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_489.000000000_1273.000000000_34.000000000_23.000000000_0.772337675",
+      "bbox_xywh": [
+        489.0,
+        1273.0,
+        34.0,
+        23.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7723376750946045,
+      "predicted_label": "E9",
+      "classifier_score": 0.316793,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "E9",
+        "codepoint": "U+130DB",
+        "description": "A newborn bubalis antilope, lying down, legs folded beneath the body, long tail downwards.",
+        "function": "Phonemogram",
+        "sound": "\ua7bdw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_195.000000000_149.000000000_76.000000000_15.000000000_0.771883607",
+      "bbox_xywh": [
+        195.0,
+        149.0,
+        76.0,
+        15.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7718836069107056,
+      "predicted_label": "N35",
+      "classifier_score": 0.999886,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_928.000000000_572.000000000_89.000000000_21.000000000_0.771787405",
+      "bbox_xywh": [
+        928.0,
+        572.0,
+        89.0,
+        21.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7717874050140381,
+      "predicted_label": "D21",
+      "classifier_score": 0.973744,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_195.000000000_1212.000000000_77.000000000_19.000000000_0.771521628",
+      "bbox_xywh": [
+        195.0,
+        1212.0,
+        77.0,
+        19.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7715216279029846,
+      "predicted_label": "N35",
+      "classifier_score": 0.994079,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_745.000000000_887.000000000_74.000000000_23.000000000_0.771067321",
+      "bbox_xywh": [
+        745.0,
+        887.0,
+        74.0,
+        23.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7710673213005066,
+      "predicted_label": "D21",
+      "classifier_score": 0.999881,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_559.000000000_768.000000000_44.000000000_41.000000000_0.770797670",
+      "bbox_xywh": [
+        559.0,
+        768.0,
+        44.0,
+        41.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7707976698875427,
+      "predicted_label": "O50",
+      "classifier_score": 0.81965,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O50",
+        "codepoint": "U+13297",
+        "description": "A circular threshing floor covered with grain.",
+        "function": "Classifier treshing floor",
+        "sound": "sp.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_373.000000000_1000.000000000_44.000000000_40.000000000_0.770765126",
+      "bbox_xywh": [
+        373.0,
+        1000.0,
+        44.0,
+        40.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7707651257514954,
+      "predicted_label": "O49",
+      "classifier_score": 0.999977,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O49",
+        "codepoint": "U+13296",
+        "description": "A plan of a crossroads in a village.",
+        "function": "Logogram (city, village)",
+        "sound": "n\ua7bdw.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_671.000000000_1416.000000000_32.000000000_17.000000000_0.770450711",
+      "bbox_xywh": [
+        671.0,
+        1416.0,
+        32.0,
+        17.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7704507112503052,
+      "predicted_label": "X1",
+      "classifier_score": 0.996478,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_775.000000000_792.000000000_20.000000000_86.000000000_0.768828988",
+      "bbox_xywh": [
+        775.0,
+        792.0,
+        20.0,
+        86.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7688289880752563,
+      "predicted_label": "M17",
+      "classifier_score": 0.991617,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_564.000000000_1255.000000000_31.000000000_29.000000000_0.768818796",
+      "bbox_xywh": [
+        564.0,
+        1255.0,
+        31.0,
+        29.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7688187956809998,
+      "predicted_label": "O49",
+      "classifier_score": 0.834069,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O49",
+        "codepoint": "U+13296",
+        "description": "A plan of a crossroads in a village.",
+        "function": "Logogram (city, village)",
+        "sound": "n\ua7bdw.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_646.000000000_997.000000000_33.000000000_17.000000000_0.767822623",
+      "bbox_xywh": [
+        646.0,
+        997.0,
+        33.0,
+        17.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7678226232528687,
+      "predicted_label": "X1",
+      "classifier_score": 0.999956,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_293.000000000_583.000000000_38.000000000_32.000000000_0.766872644",
+      "bbox_xywh": [
+        293.0,
+        583.0,
+        38.0,
+        32.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7668726444244385,
+      "predicted_label": "O49",
+      "classifier_score": 0.999339,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O49",
+        "codepoint": "U+13296",
+        "description": "A plan of a crossroads in a village.",
+        "function": "Logogram (city, village)",
+        "sound": "n\ua7bdw.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_223.000000000_1338.000000000_22.000000000_77.000000000_0.766574800",
+      "bbox_xywh": [
+        223.0,
+        1338.0,
+        22.0,
+        77.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7665748000144958,
+      "predicted_label": "S29",
+      "classifier_score": 0.999924,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_481.000000000_1615.000000000_42.000000000_23.000000000_0.766448855",
+      "bbox_xywh": [
+        481.0,
+        1615.0,
+        42.0,
+        23.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7664488554000854,
+      "predicted_label": "E34",
+      "classifier_score": 0.956245,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "E34",
+        "codepoint": "U+130F9",
+        "description": "A desert hare, lying down.",
+        "function": "Phonemogram",
+        "sound": "wn",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1045.000000000_1252.000000000_92.000000000_24.000000000_0.766244233",
+      "bbox_xywh": [
+        1045.0,
+        1252.0,
+        92.0,
+        24.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7662442326545715,
+      "predicted_label": "D21",
+      "classifier_score": 0.997597,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_195.000000000_301.000000000_75.000000000_19.000000000_0.765564740",
+      "bbox_xywh": [
+        195.0,
+        301.0,
+        75.0,
+        19.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7655647397041321,
+      "predicted_label": "N35",
+      "classifier_score": 0.99913,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_559.000000000_1625.000000000_78.000000000_13.000000000_0.764764547",
+      "bbox_xywh": [
+        559.0,
+        1625.0,
+        78.0,
+        13.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7647645473480225,
+      "predicted_label": "N17",
+      "classifier_score": 0.108982,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N17",
+        "codepoint": "U+131FF",
+        "description": "A strip of land.",
+        "function": "Logogram (land)",
+        "sound": "t\ua723",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_391.000000000_1268.000000000_40.000000000_36.000000000_0.763883054",
+      "bbox_xywh": [
+        391.0,
+        1268.0,
+        40.0,
+        36.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7638830542564392,
+      "predicted_label": "D1",
+      "classifier_score": 0.259665,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D1",
+        "codepoint": "U+13076",
+        "description": "The head of a human man, seen in profile, with a short straight beard.",
+        "function": "Logogram (head)",
+        "sound": "tp",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1002.000000000_88.000000000_15.000000000_74.000000000_0.763834357",
+      "bbox_xywh": [
+        1002.0,
+        88.0,
+        15.0,
+        74.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7638343572616577,
+      "predicted_label": "M17",
+      "classifier_score": 0.759787,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_198.000000000_1526.000000000_70.000000000_16.000000000_0.763023853",
+      "bbox_xywh": [
+        198.0,
+        1526.0,
+        70.0,
+        16.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.763023853302002,
+      "predicted_label": "N35",
+      "classifier_score": 0.999943,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_617.000000000_44.000000000_19.000000000_78.000000000_0.762582302",
+      "bbox_xywh": [
+        617.0,
+        44.0,
+        19.0,
+        78.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7625823020935059,
+      "predicted_label": "M17",
+      "classifier_score": 0.98062,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_743.000000000_1340.000000000_78.000000000_22.000000000_0.762331963",
+      "bbox_xywh": [
+        743.0,
+        1340.0,
+        78.0,
+        22.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7623319625854492,
+      "predicted_label": "I9",
+      "classifier_score": 0.990944,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "I9",
+        "codepoint": "U+13191",
+        "description": "A horned desert viper (Cerastes cerastes).",
+        "function": "Phonemogram",
+        "sound": "f",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_670.000000000_247.000000000_43.000000000_23.000000000_0.761951089",
+      "bbox_xywh": [
+        670.0,
+        247.0,
+        43.0,
+        23.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7619510889053345,
+      "predicted_label": "X1",
+      "classifier_score": 0.370912,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_668.000000000_465.000000000_35.000000000_47.000000000_0.760890245",
+      "bbox_xywh": [
+        668.0,
+        465.0,
+        35.0,
+        47.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7608902454376221,
+      "predicted_label": "W24",
+      "classifier_score": 0.149659,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "W24",
+        "codepoint": "U+133CC",
+        "description": "A round vessel with an upstanding rim.",
+        "function": "Phonemogram",
+        "sound": "nw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_393.000000000_1216.000000000_35.000000000_46.000000000_0.759979606",
+      "bbox_xywh": [
+        393.0,
+        1216.0,
+        35.0,
+        46.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7599796056747437,
+      "predicted_label": "D2",
+      "classifier_score": 0.960128,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D2",
+        "codepoint": "U+13077",
+        "description": "The face of a human man.",
+        "function": "Phonemogram",
+        "sound": "\u1e25r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_376.000000000_950.000000000_31.000000000_40.000000000_0.759779990",
+      "bbox_xywh": [
+        376.0,
+        950.0,
+        31.0,
+        40.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7597799897193909,
+      "predicted_label": "W24",
+      "classifier_score": 0.248217,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "W24",
+        "codepoint": "U+133CC",
+        "description": "A round vessel with an upstanding rim.",
+        "function": "Phonemogram",
+        "sound": "nw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_376.000000000_1593.000000000_23.000000000_45.000000000_0.758817017",
+      "bbox_xywh": [
+        376.0,
+        1593.0,
+        23.0,
+        45.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7588170170783997,
+      "predicted_label": "R8",
+      "classifier_score": 0.998819,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "R8",
+        "codepoint": "U+132B9",
+        "description": "A cloth wound on a pole, an emblem of divinity.",
+        "function": "Logogram (god)",
+        "sound": "n\u1e6fr",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_740.000000000_915.000000000_72.000000000_31.000000000_0.757609010",
+      "bbox_xywh": [
+        740.0,
+        915.0,
+        72.0,
+        31.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7576090097427368,
+      "predicted_label": "V31",
+      "classifier_score": 0.981812,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_395.000000000_1170.000000000_38.000000000_40.000000000_0.757325351",
+      "bbox_xywh": [
+        395.0,
+        1170.0,
+        38.0,
+        40.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7573253512382507,
+      "predicted_label": "N5",
+      "classifier_score": 0.656515,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N5",
+        "codepoint": "U+131F3",
+        "description": "The sun, within a halo.",
+        "function": "Logogram (the sun, Re)",
+        "sound": "r\ua725",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_421.000000000_766.000000000_22.000000000_80.000000000_0.757284403",
+      "bbox_xywh": [
+        421.0,
+        766.0,
+        22.0,
+        80.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.75728440284729,
+      "predicted_label": "M17",
+      "classifier_score": 0.999917,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_466.000000000_134.000000000_80.000000000_23.000000000_0.756215513",
+      "bbox_xywh": [
+        466.0,
+        134.0,
+        80.0,
+        23.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.756215512752533,
+      "predicted_label": "D21",
+      "classifier_score": 0.999775,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_195.000000000_1421.000000000_76.000000000_21.000000000_0.756214619",
+      "bbox_xywh": [
+        195.0,
+        1421.0,
+        76.0,
+        21.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7562146186828613,
+      "predicted_label": "N35",
+      "classifier_score": 0.999946,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_382.000000000_230.000000000_26.000000000_33.000000000_0.756125987",
+      "bbox_xywh": [
+        382.0,
+        230.0,
+        26.0,
+        33.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7561259865760803,
+      "predicted_label": "X2",
+      "classifier_score": 0.192523,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X2",
+        "codepoint": "U+133D0",
+        "description": "A loaf of bread with a horizontal line inside the bread.",
+        "function": "Logogram (bread)",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_661.000000000_93.000000000_32.000000000_40.000000000_0.755702615",
+      "bbox_xywh": [
+        661.0,
+        93.0,
+        32.0,
+        40.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7557026147842407,
+      "predicted_label": "Q3",
+      "classifier_score": 0.940988,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Q3",
+        "codepoint": "U+132AA",
+        "description": "A stool made of reed matting.",
+        "function": "Phonemogram",
+        "sound": "p",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_19.000000000_1484.000000000_74.000000000_14.000000000_0.755676031",
+      "bbox_xywh": [
+        19.0,
+        1484.0,
+        74.0,
+        14.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7556760311126709,
+      "predicted_label": "N35",
+      "classifier_score": 0.998914,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1041.000000000_642.000000000_41.000000000_26.000000000_0.755598545",
+      "bbox_xywh": [
+        1041.0,
+        642.0,
+        41.0,
+        26.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7555985450744629,
+      "predicted_label": "X1",
+      "classifier_score": 0.999768,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_426.000000000_1593.000000000_24.000000000_45.000000000_0.754984617",
+      "bbox_xywh": [
+        426.0,
+        1593.0,
+        24.0,
+        45.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7549846172332764,
+      "predicted_label": "R8",
+      "classifier_score": 0.999064,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "R8",
+        "codepoint": "U+132B9",
+        "description": "A cloth wound on a pole, an emblem of divinity.",
+        "function": "Logogram (god)",
+        "sound": "n\u1e6fr",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_379.000000000_610.000000000_27.000000000_28.000000000_0.754516661",
+      "bbox_xywh": [
+        379.0,
+        610.0,
+        27.0,
+        28.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7545166611671448,
+      "predicted_label": "Q1",
+      "classifier_score": 0.13904,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Q1",
+        "codepoint": "U+132A8",
+        "description": "A seat.",
+        "function": "Logogram (seat, throne, place)",
+        "sound": "s.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_430.000000000_227.000000000_19.000000000_78.000000000_0.753811181",
+      "bbox_xywh": [
+        430.0,
+        227.0,
+        19.0,
+        78.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7538111805915833,
+      "predicted_label": "O28",
+      "classifier_score": 0.171431,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O28",
+        "codepoint": "U+13FDF",
+        "description": "A column with a tenon at the top.",
+        "function": "Phonemogram",
+        "sound": "\ua7bdwn",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_162.000000000_123.000000000_18.000000000_74.000000000_0.753330231",
+      "bbox_xywh": [
+        162.0,
+        123.0,
+        18.0,
+        74.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7533302307128906,
+      "predicted_label": "S29",
+      "classifier_score": 0.994835,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_999.000000000_1526.000000000_24.000000000_81.000000000_0.753061235",
+      "bbox_xywh": [
+        999.0,
+        1526.0,
+        24.0,
+        81.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7530612349510193,
+      "predicted_label": "S29",
+      "classifier_score": 0.998259,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_125.000000000_726.000000000_41.000000000_20.000000000_0.752850652",
+      "bbox_xywh": [
+        125.0,
+        726.0,
+        41.0,
+        20.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7528506517410278,
+      "predicted_label": "X1",
+      "classifier_score": 0.99918,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_72.000000000_471.000000000_15.000000000_75.000000000_0.752794266",
+      "bbox_xywh": [
+        72.0,
+        471.0,
+        15.0,
+        75.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7527942657470703,
+      "predicted_label": "S29",
+      "classifier_score": 0.982059,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_676.000000000_394.000000000_23.000000000_73.000000000_0.752332151",
+      "bbox_xywh": [
+        676.0,
+        394.0,
+        23.0,
+        73.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7523321509361267,
+      "predicted_label": "M17",
+      "classifier_score": 0.382831,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_248.000000000_1549.000000000_17.000000000_75.000000000_0.751965761",
+      "bbox_xywh": [
+        248.0,
+        1549.0,
+        17.0,
+        75.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7519657611846924,
+      "predicted_label": "U33",
+      "classifier_score": 0.613863,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "U33",
+        "codepoint": "U+13358",
+        "description": "A pestle.",
+        "function": "Phonemogram",
+        "sound": "t\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_860.000000000_759.000000000_37.000000000_39.000000000_0.751658797",
+      "bbox_xywh": [
+        860.0,
+        759.0,
+        37.0,
+        39.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7516587972640991,
+      "predicted_label": "Q3",
+      "classifier_score": 0.992681,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Q3",
+        "codepoint": "U+132AA",
+        "description": "A stool made of reed matting.",
+        "function": "Phonemogram",
+        "sound": "p",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_286.000000000_146.000000000_37.000000000_36.000000000_0.751443803",
+      "bbox_xywh": [
+        286.0,
+        146.0,
+        37.0,
+        36.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7514438033103943,
+      "predicted_label": "O49",
+      "classifier_score": 0.97713,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O49",
+        "codepoint": "U+13296",
+        "description": "A plan of a crossroads in a village.",
+        "function": "Logogram (city, village)",
+        "sound": "n\ua7bdw.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_141.000000000_691.000000000_35.000000000_22.000000000_0.749878109",
+      "bbox_xywh": [
+        141.0,
+        691.0,
+        35.0,
+        22.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7498781085014343,
+      "predicted_label": "N29",
+      "classifier_score": 0.984312,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N29",
+        "codepoint": "U+1320E",
+        "description": " A sandy hill slope.",
+        "function": "Phonemogram",
+        "sound": "\u1e33",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_290.000000000_986.000000000_27.000000000_34.000000000_0.749842048",
+      "bbox_xywh": [
+        290.0,
+        986.0,
+        27.0,
+        34.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7498420476913452,
+      "predicted_label": "W24",
+      "classifier_score": 0.892409,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "W24",
+        "codepoint": "U+133CC",
+        "description": "A round vessel with an upstanding rim.",
+        "function": "Phonemogram",
+        "sound": "nw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_653.000000000_1387.000000000_77.000000000_28.000000000_0.749640524",
+      "bbox_xywh": [
+        653.0,
+        1387.0,
+        77.0,
+        28.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7496405243873596,
+      "predicted_label": "D36",
+      "classifier_score": 0.996849,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D36",
+        "codepoint": "U+1309D",
+        "description": "A forearm, with the palm of the hand facing upwards.",
+        "function": "Phonemogram",
+        "sound": "\ua725",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_830.000000000_302.000000000_81.000000000_26.000000000_0.749639213",
+      "bbox_xywh": [
+        830.0,
+        302.0,
+        81.0,
+        26.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7496392130851746,
+      "predicted_label": "V31",
+      "classifier_score": 0.995103,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_469.000000000_439.000000000_47.000000000_9.000000000_0.749539375",
+      "bbox_xywh": [
+        469.0,
+        439.0,
+        47.0,
+        9.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7495393753051758,
+      "predicted_label": "O34",
+      "classifier_score": 0.111789,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O34",
+        "codepoint": "U+13283",
+        "description": "A door-bolt.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_398.000000000_1590.000000000_24.000000000_48.000000000_0.749025464",
+      "bbox_xywh": [
+        398.0,
+        1590.0,
+        24.0,
+        48.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7490254640579224,
+      "predicted_label": "R8",
+      "classifier_score": 0.998395,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "R8",
+        "codepoint": "U+132B9",
+        "description": "A cloth wound on a pole, an emblem of divinity.",
+        "function": "Logogram (god)",
+        "sound": "n\u1e6fr",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1065.000000000_227.000000000_63.000000000_21.000000000_0.748591125",
+      "bbox_xywh": [
+        1065.0,
+        227.0,
+        63.0,
+        21.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7485911250114441,
+      "predicted_label": "D21",
+      "classifier_score": 0.999609,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_107.000000000_284.000000000_75.000000000_19.000000000_0.748376131",
+      "bbox_xywh": [
+        107.0,
+        284.0,
+        75.0,
+        19.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7483761310577393,
+      "predicted_label": "N35",
+      "classifier_score": 0.999628,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_424.000000000_951.000000000_25.000000000_89.000000000_0.748156190",
+      "bbox_xywh": [
+        424.0,
+        951.0,
+        25.0,
+        89.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7481561899185181,
+      "predicted_label": "M17",
+      "classifier_score": 0.652859,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_605.000000000_1539.000000000_26.000000000_32.000000000_0.747516870",
+      "bbox_xywh": [
+        605.0,
+        1539.0,
+        26.0,
+        32.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7475168704986572,
+      "predicted_label": "O50",
+      "classifier_score": 0.665715,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O50",
+        "codepoint": "U+13297",
+        "description": "A circular threshing floor covered with grain.",
+        "function": "Classifier treshing floor",
+        "sound": "sp.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1104.000000000_671.000000000_21.000000000_94.000000000_0.747333288",
+      "bbox_xywh": [
+        1104.0,
+        671.0,
+        21.0,
+        94.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.747333288192749,
+      "predicted_label": "M17",
+      "classifier_score": 0.991575,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_869.000000000_801.000000000_22.000000000_102.000000000_0.746953011",
+      "bbox_xywh": [
+        869.0,
+        801.0,
+        22.0,
+        102.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.746953010559082,
+      "predicted_label": "M17",
+      "classifier_score": 0.999421,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1085.000000000_179.000000000_32.000000000_34.000000000_0.745915532",
+      "bbox_xywh": [
+        1085.0,
+        179.0,
+        32.0,
+        34.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7459155321121216,
+      "predicted_label": "O50",
+      "classifier_score": 0.580797,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O50",
+        "codepoint": "U+13297",
+        "description": "A circular threshing floor covered with grain.",
+        "function": "Classifier treshing floor",
+        "sound": "sp.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_432.000000000_608.000000000_16.000000000_73.000000000_0.745495796",
+      "bbox_xywh": [
+        432.0,
+        608.0,
+        16.0,
+        73.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7454957962036133,
+      "predicted_label": "D50",
+      "classifier_score": 0.169144,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D50",
+        "codepoint": "U+130AD",
+        "description": "A vertical human finger.",
+        "function": "Logogram (finger)",
+        "sound": "\u1e0fb\ua725",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_106.000000000_531.000000000_75.000000000_18.000000000_0.745336890",
+      "bbox_xywh": [
+        106.0,
+        531.0,
+        75.0,
+        18.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7453368902206421,
+      "predicted_label": "N35",
+      "classifier_score": 0.998577,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_849.000000000_521.000000000_20.000000000_81.000000000_0.745159090",
+      "bbox_xywh": [
+        849.0,
+        521.0,
+        20.0,
+        81.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7451590895652771,
+      "predicted_label": "M17",
+      "classifier_score": 0.999939,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_76.000000000_804.000000000_17.000000000_77.000000000_0.744763434",
+      "bbox_xywh": [
+        76.0,
+        804.0,
+        17.0,
+        77.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7447634339332581,
+      "predicted_label": "M17",
+      "classifier_score": 0.89605,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_940.000000000_261.000000000_72.000000000_28.000000000_0.744653344",
+      "bbox_xywh": [
+        940.0,
+        261.0,
+        72.0,
+        28.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7446533441543579,
+      "predicted_label": "N30",
+      "classifier_score": 0.519334,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N30",
+        "codepoint": "U+1320F",
+        "description": "A hill with shrubs.",
+        "function": "Logogram hill, mound",
+        "sound": "\ua7bd\ua723.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_47.000000000_1167.000000000_18.000000000_87.000000000_0.744324148",
+      "bbox_xywh": [
+        47.0,
+        1167.0,
+        18.0,
+        87.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7443241477012634,
+      "predicted_label": "S29",
+      "classifier_score": 0.334739,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_280.000000000_1029.000000000_50.000000000_40.000000000_0.743103743",
+      "bbox_xywh": [
+        280.0,
+        1029.0,
+        50.0,
+        40.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7431037425994873,
+      "predicted_label": "O50",
+      "classifier_score": 0.514479,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O50",
+        "codepoint": "U+13297",
+        "description": "A circular threshing floor covered with grain.",
+        "function": "Classifier treshing floor",
+        "sound": "sp.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_545.000000000_410.000000000_10.000000000_64.000000000_0.742665708",
+      "bbox_xywh": [
+        545.0,
+        410.0,
+        10.0,
+        64.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.742665708065033,
+      "predicted_label": "Z3",
+      "classifier_score": 0.521021,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Z3",
+        "codepoint": "U+133EA",
+        "description": "Three vertical strokes in a vertical orientation.",
+        "function": "Classifier plural",
+        "sound": "",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_31.000000000_936.000000000_44.000000000_65.000000000_0.742401540",
+      "bbox_xywh": [
+        31.0,
+        936.0,
+        44.0,
+        65.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7424015402793884,
+      "predicted_label": "Z1",
+      "classifier_score": 0.838652,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Z1",
+        "codepoint": "U+133E4",
+        "description": "A vertical stroke.",
+        "function": "Classifier semogram",
+        "sound": "",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_941.000000000_1226.000000000_88.000000000_29.000000000_0.742018223",
+      "bbox_xywh": [
+        941.0,
+        1226.0,
+        88.0,
+        29.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7420182228088379,
+      "predicted_label": "D21",
+      "classifier_score": 0.999987,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_468.000000000_1328.000000000_76.000000000_25.000000000_0.741732776",
+      "bbox_xywh": [
+        468.0,
+        1328.0,
+        76.0,
+        25.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7417327761650085,
+      "predicted_label": "D36",
+      "classifier_score": 0.996216,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D36",
+        "codepoint": "U+1309D",
+        "description": "A forearm, with the palm of the hand facing upwards.",
+        "function": "Phonemogram",
+        "sound": "\ua725",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_202.000000000_1142.000000000_53.000000000_57.000000000_0.740897477",
+      "bbox_xywh": [
+        202.0,
+        1142.0,
+        53.0,
+        57.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7408974766731262,
+      "predicted_label": "W18",
+      "classifier_score": 0.228253,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "W18",
+        "codepoint": "U+133C5",
+        "description": "Four sealed water pots in a rack.",
+        "function": "Phonemogram",
+        "sound": "\u1e2bnt",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_645.000000000_955.000000000_81.000000000_35.000000000_0.740838528",
+      "bbox_xywh": [
+        645.0,
+        955.0,
+        81.0,
+        35.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7408385276794434,
+      "predicted_label": "V31",
+      "classifier_score": 0.038896,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_479.000000000_474.000000000_22.000000000_27.000000000_0.740134239",
+      "bbox_xywh": [
+        479.0,
+        474.0,
+        22.0,
+        27.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7401342391967773,
+      "predicted_label": "W24",
+      "classifier_score": 0.332484,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "W24",
+        "codepoint": "U+133CC",
+        "description": "A round vessel with an upstanding rim.",
+        "function": "Phonemogram",
+        "sound": "nw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_472.000000000_1122.000000000_66.000000000_31.000000000_0.739778161",
+      "bbox_xywh": [
+        472.0,
+        1122.0,
+        66.0,
+        31.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7397781610488892,
+      "predicted_label": "V30",
+      "classifier_score": 0.989871,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V30",
+        "codepoint": "U+1339F",
+        "description": "A wickerwork basket.",
+        "function": "Phonemogram",
+        "sound": "nb",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_386.000000000_768.000000000_23.000000000_80.000000000_0.739661455",
+      "bbox_xywh": [
+        386.0,
+        768.0,
+        23.0,
+        80.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.739661455154419,
+      "predicted_label": "M17",
+      "classifier_score": 0.997479,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_773.000000000_1165.000000000_26.000000000_89.000000000_0.738858879",
+      "bbox_xywh": [
+        773.0,
+        1165.0,
+        26.0,
+        89.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7388588786125183,
+      "predicted_label": "M17",
+      "classifier_score": 0.991735,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_107.000000000_107.000000000_73.000000000_16.000000000_0.738553166",
+      "bbox_xywh": [
+        107.0,
+        107.0,
+        73.0,
+        16.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7385531663894653,
+      "predicted_label": "N35",
+      "classifier_score": 0.997111,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N35",
+        "codepoint": "U+13216",
+        "description": "A ripple of water.",
+        "function": "Phonemogram",
+        "sound": "n",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_647.000000000_836.000000000_81.000000000_30.000000000_0.737239122",
+      "bbox_xywh": [
+        647.0,
+        836.0,
+        81.0,
+        30.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7372391223907471,
+      "predicted_label": "V13",
+      "classifier_score": 0.343406,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V13",
+        "codepoint": "U+1337F",
+        "description": "A rope used for the tethering of animals.",
+        "function": "Phonemogram",
+        "sound": "\u1e6f",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_22.000000000_1462.000000000_62.000000000_20.000000000_0.737086654",
+      "bbox_xywh": [
+        22.0,
+        1462.0,
+        62.0,
+        20.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7370866537094116,
+      "predicted_label": "D21",
+      "classifier_score": 0.762003,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1036.000000000_979.000000000_97.000000000_35.000000000_0.736847103",
+      "bbox_xywh": [
+        1036.0,
+        979.0,
+        97.0,
+        35.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7368471026420593,
+      "predicted_label": "V13",
+      "classifier_score": 0.362157,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V13",
+        "codepoint": "U+1337F",
+        "description": "A rope used for the tethering of animals.",
+        "function": "Phonemogram",
+        "sound": "\u1e6f",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1040.000000000_825.000000000_89.000000000_26.000000000_0.735982716",
+      "bbox_xywh": [
+        1040.0,
+        825.0,
+        89.0,
+        26.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7359827160835266,
+      "predicted_label": "D4",
+      "classifier_score": 0.998675,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D4",
+        "codepoint": "U+13079",
+        "description": "An eye.",
+        "function": "Phonemogram",
+        "sound": "\ua7bdr",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_81.000000000_107.000000000_14.000000000_79.000000000_0.735526443",
+      "bbox_xywh": [
+        81.0,
+        107.0,
+        14.0,
+        79.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.735526442527771,
+      "predicted_label": "M17",
+      "classifier_score": 0.987496,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_228.000000000_168.000000000_19.000000000_86.000000000_0.734837890",
+      "bbox_xywh": [
+        228.0,
+        168.0,
+        19.0,
+        86.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7348378896713257,
+      "predicted_label": "M17",
+      "classifier_score": 0.989995,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_934.000000000_1259.000000000_90.000000000_30.000000000_0.734324098",
+      "bbox_xywh": [
+        934.0,
+        1259.0,
+        90.0,
+        30.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7343240976333618,
+      "predicted_label": "V31",
+      "classifier_score": 0.961694,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_201.000000000_261.000000000_65.000000000_31.000000000_0.733900011",
+      "bbox_xywh": [
+        201.0,
+        261.0,
+        65.0,
+        31.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7339000105857849,
+      "predicted_label": "Y5",
+      "classifier_score": 0.998422,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Y5",
+        "codepoint": "U+133E0",
+        "description": "A game board (of Senet) with game pieces.",
+        "function": "Phonemogram",
+        "sound": "mn",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_194.000000000_331.000000000_57.000000000_27.000000000_0.733504713",
+      "bbox_xywh": [
+        194.0,
+        331.0,
+        57.0,
+        27.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7335047125816345,
+      "predicted_label": "Y5",
+      "classifier_score": 0.997549,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Y5",
+        "codepoint": "U+133E0",
+        "description": "A game board (of Senet) with game pieces.",
+        "function": "Phonemogram",
+        "sound": "mn",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_205.000000000_1548.000000000_17.000000000_90.000000000_0.732381105",
+      "bbox_xywh": [
+        205.0,
+        1548.0,
+        17.0,
+        90.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7323811054229736,
+      "predicted_label": "M17",
+      "classifier_score": 0.217974,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_22.000000000_639.000000000_16.000000000_74.000000000_0.732298255",
+      "bbox_xywh": [
+        22.0,
+        639.0,
+        16.0,
+        74.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7322982549667358,
+      "predicted_label": "M17",
+      "classifier_score": 0.270069,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_303.000000000_1332.000000000_38.000000000_38.000000000_0.731475174",
+      "bbox_xywh": [
+        303.0,
+        1332.0,
+        38.0,
+        38.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7314751744270325,
+      "predicted_label": "N5",
+      "classifier_score": 0.605246,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N5",
+        "codepoint": "U+131F3",
+        "description": "The sun, within a halo.",
+        "function": "Logogram (the sun, Re)",
+        "sound": "r\ua725",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_198.000000000_926.000000000_68.000000000_36.000000000_0.731087089",
+      "bbox_xywh": [
+        198.0,
+        926.0,
+        68.0,
+        36.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7310870885848999,
+      "predicted_label": "Y5",
+      "classifier_score": 0.921848,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Y5",
+        "codepoint": "U+133E0",
+        "description": "A game board (of Senet) with game pieces.",
+        "function": "Phonemogram",
+        "sound": "mn",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_111.000000000_1084.000000000_66.000000000_22.000000000_0.731018126",
+      "bbox_xywh": [
+        111.0,
+        1084.0,
+        66.0,
+        22.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7310181260108948,
+      "predicted_label": "D21",
+      "classifier_score": 0.999981,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_124.000000000_1442.000000000_39.000000000_23.000000000_0.731009483",
+      "bbox_xywh": [
+        124.0,
+        1442.0,
+        39.0,
+        23.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7310094833374023,
+      "predicted_label": "D54",
+      "classifier_score": 0.277132,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D54",
+        "codepoint": "U+130BB",
+        "description": "Legs in a walking posture, feet orientated towards the reading direction.",
+        "function": "Classifier movement",
+        "sound": "",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_747.000000000_1595.000000000_73.000000000_33.000000000_0.730811000",
+      "bbox_xywh": [
+        747.0,
+        1595.0,
+        73.0,
+        33.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7308109998703003,
+      "predicted_label": "D52",
+      "classifier_score": 0.994497,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D52",
+        "codepoint": "U+130B8",
+        "description": "A phallus with a scrotum.",
+        "function": "Phonemogram",
+        "sound": "b\ua723\u1e25",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_337.000000000_534.000000000_15.000000000_76.000000000_0.730737746",
+      "bbox_xywh": [
+        337.0,
+        534.0,
+        15.0,
+        76.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7307377457618713,
+      "predicted_label": "M29",
+      "classifier_score": 0.109177,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M29",
+        "codepoint": "U+131DB",
+        "description": "A pod of a carob (Ceratonia siliqua) tree.",
+        "function": "Logogram (to be sweet)",
+        "sound": "n\u1e0fm",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_251.000000000_1160.000000000_14.000000000_36.000000000_0.730730176",
+      "bbox_xywh": [
+        251.0,
+        1160.0,
+        14.0,
+        36.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7307301759719849,
+      "predicted_label": "M4",
+      "classifier_score": 0.105697,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M4",
+        "codepoint": "U+131B3",
+        "description": "A palm branch, stripped of leaves and notched with a round notch.",
+        "function": "Logogram (year)",
+        "sound": "rnp.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_373.000000000_1133.000000000_76.000000000_33.000000000_0.730023205",
+      "bbox_xywh": [
+        373.0,
+        1133.0,
+        76.0,
+        33.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.730023205280304,
+      "predicted_label": "V31",
+      "classifier_score": 0.995055,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_959.000000000_1168.000000000_47.000000000_53.000000000_0.729704440",
+      "bbox_xywh": [
+        959.0,
+        1168.0,
+        47.0,
+        53.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7297044396400452,
+      "predicted_label": "D2",
+      "classifier_score": 0.998977,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D2",
+        "codepoint": "U+13077",
+        "description": "The face of a human man.",
+        "function": "Phonemogram",
+        "sound": "\u1e25r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_744.000000000_182.000000000_75.000000000_21.000000000_0.729470015",
+      "bbox_xywh": [
+        744.0,
+        182.0,
+        75.0,
+        21.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7294700145721436,
+      "predicted_label": "D37",
+      "classifier_score": 0.326005,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D37",
+        "codepoint": "U+1309E",
+        "description": "A forearm with the hand holding a conical loaf of bread (X8).",
+        "function": "Phonemogram",
+        "sound": "\u1e0f\ua7bd > d\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1035.000000000_63.000000000_89.000000000_22.000000000_0.729458869",
+      "bbox_xywh": [
+        1035.0,
+        63.0,
+        89.0,
+        22.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7294588685035706,
+      "predicted_label": "D21",
+      "classifier_score": 0.96824,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_519.000000000_388.000000000_31.000000000_18.000000000_0.729300499",
+      "bbox_xywh": [
+        519.0,
+        388.0,
+        31.0,
+        18.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7293004989624023,
+      "predicted_label": "X1",
+      "classifier_score": 0.993551,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_613.000000000_511.000000000_26.000000000_63.000000000_0.729102314",
+      "bbox_xywh": [
+        613.0,
+        511.0,
+        26.0,
+        63.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7291023135185242,
+      "predicted_label": "M17",
+      "classifier_score": 0.540672,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_106.000000000_1346.000000000_69.000000000_20.000000000_0.728456020",
+      "bbox_xywh": [
+        106.0,
+        1346.0,
+        69.0,
+        20.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7284560203552246,
+      "predicted_label": "D21",
+      "classifier_score": 0.999991,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_467.000000000_717.000000000_83.000000000_35.000000000_0.727677047",
+      "bbox_xywh": [
+        467.0,
+        717.0,
+        83.0,
+        35.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.727677047252655,
+      "predicted_label": "D36",
+      "classifier_score": 0.997094,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D36",
+        "codepoint": "U+1309D",
+        "description": "A forearm, with the palm of the hand facing upwards.",
+        "function": "Phonemogram",
+        "sound": "\ua725",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_455.000000000_19.000000000_13.000000000_63.000000000_0.727648318",
+      "bbox_xywh": [
+        455.0,
+        19.0,
+        13.0,
+        63.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7276483178138733,
+      "predicted_label": "Z3",
+      "classifier_score": 0.658305,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Z3",
+        "codepoint": "U+133EA",
+        "description": "Three vertical strokes in a vertical orientation.",
+        "function": "Classifier plural",
+        "sound": "",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_335.000000000_979.000000000_25.000000000_86.000000000_0.727387011",
+      "bbox_xywh": [
+        335.0,
+        979.0,
+        25.0,
+        86.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.727387011051178,
+      "predicted_label": "M17",
+      "classifier_score": 0.964681,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_130.000000000_1301.000000000_29.000000000_39.000000000_0.727005780",
+      "bbox_xywh": [
+        130.0,
+        1301.0,
+        29.0,
+        39.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7270057797431946,
+      "predicted_label": "Q3",
+      "classifier_score": 0.456958,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Q3",
+        "codepoint": "U+132AA",
+        "description": "A stool made of reed matting.",
+        "function": "Phonemogram",
+        "sound": "p",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_959.000000000_1008.000000000_43.000000000_36.000000000_0.726539910",
+      "bbox_xywh": [
+        959.0,
+        1008.0,
+        43.0,
+        36.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7265399098396301,
+      "predicted_label": "X1",
+      "classifier_score": 0.999548,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_108.000000000_1471.000000000_69.000000000_21.000000000_0.726244748",
+      "bbox_xywh": [
+        108.0,
+        1471.0,
+        69.0,
+        21.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7262447476387024,
+      "predicted_label": "D21",
+      "classifier_score": 0.999959,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_651.000000000_1591.000000000_83.000000000_33.000000000_0.725841045",
+      "bbox_xywh": [
+        651.0,
+        1591.0,
+        83.0,
+        33.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7258410453796387,
+      "predicted_label": "D36",
+      "classifier_score": 0.999442,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D36",
+        "codepoint": "U+1309D",
+        "description": "A forearm, with the palm of the hand facing upwards.",
+        "function": "Phonemogram",
+        "sound": "\ua725",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_761.000000000_1436.000000000_36.000000000_18.000000000_0.725839734",
+      "bbox_xywh": [
+        761.0,
+        1436.0,
+        36.0,
+        18.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7258397340774536,
+      "predicted_label": "X1",
+      "classifier_score": 0.999704,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_209.000000000_1237.000000000_23.000000000_94.000000000_0.725638211",
+      "bbox_xywh": [
+        209.0,
+        1237.0,
+        23.0,
+        94.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.725638210773468,
+      "predicted_label": "M17",
+      "classifier_score": 0.999357,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_856.000000000_1253.000000000_45.000000000_98.000000000_0.725101352",
+      "bbox_xywh": [
+        856.0,
+        1253.0,
+        45.0,
+        98.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7251013517379761,
+      "predicted_label": "F31",
+      "classifier_score": 0.765228,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "F31",
+        "codepoint": "U+1311F",
+        "description": "Three skins of foxes, tied together at the top.",
+        "function": "Phonemogram",
+        "sound": "ms",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_212.000000000_1009.000000000_42.000000000_22.000000000_0.724576116",
+      "bbox_xywh": [
+        212.0,
+        1009.0,
+        42.0,
+        22.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7245761156082153,
+      "predicted_label": "X1",
+      "classifier_score": 0.999383,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_107.000000000_1532.000000000_72.000000000_23.000000000_0.724041224",
+      "bbox_xywh": [
+        107.0,
+        1532.0,
+        72.0,
+        23.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.724041223526001,
+      "predicted_label": "D21",
+      "classifier_score": 0.99991,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D21",
+        "codepoint": "U+1308B",
+        "description": "A mouth.",
+        "function": "Phonemogram",
+        "sound": "r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1039.000000000_1356.000000000_97.000000000_28.000000000_0.723112047",
+      "bbox_xywh": [
+        1039.0,
+        1356.0,
+        97.0,
+        28.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7231120467185974,
+      "predicted_label": "D4",
+      "classifier_score": 0.97343,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D4",
+        "codepoint": "U+13079",
+        "description": "An eye.",
+        "function": "Phonemogram",
+        "sound": "\ua7bdr",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_51.000000000_1578.000000000_24.000000000_33.000000000_0.723070443",
+      "bbox_xywh": [
+        51.0,
+        1578.0,
+        24.0,
+        33.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7230704426765442,
+      "predicted_label": "D58",
+      "classifier_score": 0.943229,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D58",
+        "codepoint": "U+130C0",
+        "description": "A human foot and lower leg.",
+        "function": "Phonemogram",
+        "sound": "b",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1097.000000000_85.000000000_25.000000000_84.000000000_0.722971976",
+      "bbox_xywh": [
+        1097.0,
+        85.0,
+        25.0,
+        84.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7229719758033752,
+      "predicted_label": "P8",
+      "classifier_score": 0.278027,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "P8",
+        "codepoint": "U+132A4",
+        "description": "An oar, written vertically.",
+        "function": "Phonemogram",
+        "sound": "\u1e2brw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_242.000000000_1043.000000000_24.000000000_83.000000000_0.721339822",
+      "bbox_xywh": [
+        242.0,
+        1043.0,
+        24.0,
+        83.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7213398218154907,
+      "predicted_label": "U33",
+      "classifier_score": 0.511992,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "U33",
+        "codepoint": "U+13358",
+        "description": "A pestle.",
+        "function": "Phonemogram",
+        "sound": "t\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_465.000000000_1485.000000000_72.000000000_40.000000000_0.720477521",
+      "bbox_xywh": [
+        465.0,
+        1485.0,
+        72.0,
+        40.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7204775214195251,
+      "predicted_label": "R8",
+      "classifier_score": 0.046579,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "R8",
+        "codepoint": "U+132B9",
+        "description": "A cloth wound on a pole, an emblem of divinity.",
+        "function": "Logogram (god)",
+        "sound": "n\u1e6fr",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_555.000000000_188.000000000_79.000000000_33.000000000_0.719860554",
+      "bbox_xywh": [
+        555.0,
+        188.0,
+        79.0,
+        33.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7198605537414551,
+      "predicted_label": "V31",
+      "classifier_score": 0.917334,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_832.000000000_1366.000000000_33.000000000_81.000000000_0.719848573",
+      "bbox_xywh": [
+        832.0,
+        1366.0,
+        33.0,
+        81.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7198485732078552,
+      "predicted_label": "S29",
+      "classifier_score": 0.628116,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S29",
+        "codepoint": "U+132F4",
+        "description": "A folded piece of cloth.",
+        "function": "Phonemogram",
+        "sound": "s",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_84.000000000_314.000000000_12.000000000_75.000000000_0.719305098",
+      "bbox_xywh": [
+        84.0,
+        314.0,
+        12.0,
+        75.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7193050980567932,
+      "predicted_label": "M17",
+      "classifier_score": 0.956525,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_244.000000000_1237.000000000_21.000000000_91.000000000_0.718481719",
+      "bbox_xywh": [
+        244.0,
+        1237.0,
+        21.0,
+        91.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.718481719493866,
+      "predicted_label": "U33",
+      "classifier_score": 0.476829,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "U33",
+        "codepoint": "U+13358",
+        "description": "A pestle.",
+        "function": "Phonemogram",
+        "sound": "t\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_841.000000000_897.000000000_73.000000000_43.000000000_0.717124462",
+      "bbox_xywh": [
+        841.0,
+        897.0,
+        73.0,
+        43.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7171244621276855,
+      "predicted_label": "X1",
+      "classifier_score": 0.120896,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_582.000000000_315.000000000_9.000000000_29.000000000_0.717034638",
+      "bbox_xywh": [
+        582.0,
+        315.0,
+        9.0,
+        29.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.717034637928009,
+      "predicted_label": "F35",
+      "classifier_score": 0.104762,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "F35",
+        "codepoint": "U+13124",
+        "description": "A windpipe and heart, with a single horizontal stroke at the top.",
+        "function": "Phonemogram",
+        "sound": "nfr",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1001.000000000_596.000000000_26.000000000_32.000000000_0.716924906",
+      "bbox_xywh": [
+        1001.0,
+        596.0,
+        26.0,
+        32.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7169249057769775,
+      "predicted_label": "W24",
+      "classifier_score": 0.045125,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "W24",
+        "codepoint": "U+133CC",
+        "description": "A round vessel with an upstanding rim.",
+        "function": "Phonemogram",
+        "sound": "nw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_292.000000000_106.000000000_25.000000000_29.000000000_0.716585815",
+      "bbox_xywh": [
+        292.0,
+        106.0,
+        25.0,
+        29.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7165858149528503,
+      "predicted_label": "O49",
+      "classifier_score": 0.182142,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O49",
+        "codepoint": "U+13296",
+        "description": "A plan of a crossroads in a village.",
+        "function": "Logogram (city, village)",
+        "sound": "n\ua7bdw.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_581.000000000_1431.000000000_24.000000000_76.000000000_0.716518760",
+      "bbox_xywh": [
+        581.0,
+        1431.0,
+        24.0,
+        76.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.716518759727478,
+      "predicted_label": "T22",
+      "classifier_score": 0.235372,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "T22",
+        "codepoint": "U+13322",
+        "description": "A two-barbed arrow-head, with the point facing downwards.",
+        "function": "Phonemogram",
+        "sound": "sn",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_284.000000000_621.000000000_71.000000000_24.000000000_0.714332283",
+      "bbox_xywh": [
+        284.0,
+        621.0,
+        71.0,
+        24.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7143322825431824,
+      "predicted_label": "V31",
+      "classifier_score": 0.951316,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_197.000000000_1042.000000000_24.000000000_88.000000000_0.714136243",
+      "bbox_xywh": [
+        197.0,
+        1042.0,
+        24.0,
+        88.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7141362428665161,
+      "predicted_label": "M17",
+      "classifier_score": 0.998634,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_131.000000000_1268.000000000_28.000000000_30.000000000_0.714019597",
+      "bbox_xywh": [
+        131.0,
+        1268.0,
+        28.0,
+        30.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7140195965766907,
+      "predicted_label": "Aa1",
+      "classifier_score": 0.209504,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Aa1",
+        "codepoint": "U+1340D",
+        "description": "A human placenta (a circle with lines written within horizontally).",
+        "function": "Phonemogram",
+        "sound": "\u1e2b",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_577.000000000_227.000000000_49.000000000_54.000000000_0.713868201",
+      "bbox_xywh": [
+        577.0,
+        227.0,
+        49.0,
+        54.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7138682007789612,
+      "predicted_label": "D2",
+      "classifier_score": 0.999916,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D2",
+        "codepoint": "U+13077",
+        "description": "The face of a human man.",
+        "function": "Phonemogram",
+        "sound": "\u1e25r",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_19.000000000_1276.000000000_68.000000000_27.000000000_0.713181257",
+      "bbox_xywh": [
+        19.0,
+        1276.0,
+        68.0,
+        27.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7131812572479248,
+      "predicted_label": "V13",
+      "classifier_score": 0.998135,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V13",
+        "codepoint": "U+1337F",
+        "description": "A rope used for the tethering of animals.",
+        "function": "Phonemogram",
+        "sound": "\u1e6f",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_985.000000000_1046.000000000_45.000000000_23.000000000_0.712925017",
+      "bbox_xywh": [
+        985.0,
+        1046.0,
+        45.0,
+        23.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7129250168800354,
+      "predicted_label": "N31",
+      "classifier_score": 0.397321,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "N31",
+        "codepoint": "U+13210",
+        "description": "A road with two shrubs at the top, and one at the bottom.",
+        "function": "Logogram (road)",
+        "sound": "w\ua723.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_200.000000000_0.000000000_52.000000000_18.000000000_0.712633789",
+      "bbox_xywh": [
+        200.0,
+        0.0,
+        52.0,
+        18.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7126337885856628,
+      "predicted_label": "X4",
+      "classifier_score": 0.377416,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X4",
+        "codepoint": "U+143C5",
+        "description": "A roll of bread, with a circle in the middle.",
+        "function": "Classifier festival",
+        "sound": "\ua723bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_464.000000000_190.000000000_83.000000000_37.000000000_0.712539375",
+      "bbox_xywh": [
+        464.0,
+        190.0,
+        83.0,
+        37.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7125393748283386,
+      "predicted_label": "U15",
+      "classifier_score": 0.915926,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "U15",
+        "codepoint": "U+13343",
+        "description": "A sledge.",
+        "function": "Phonemogram",
+        "sound": "tm",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_931.000000000_596.000000000_83.000000000_35.000000000_0.711486220",
+      "bbox_xywh": [
+        931.0,
+        596.0,
+        83.0,
+        35.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7114862203598022,
+      "predicted_label": "V31",
+      "classifier_score": 0.850364,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1033.000000000_627.000000000_14.000000000_24.000000000_0.710834622",
+      "bbox_xywh": [
+        1033.0,
+        627.0,
+        14.0,
+        24.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7108346223831177,
+      "predicted_label": "R8",
+      "classifier_score": 0.068158,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "R8",
+        "codepoint": "U+132B9",
+        "description": "A cloth wound on a pole, an emblem of divinity.",
+        "function": "Logogram (god)",
+        "sound": "n\u1e6fr",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_289.000000000_1375.000000000_25.000000000_29.000000000_0.710695088",
+      "bbox_xywh": [
+        289.0,
+        1375.0,
+        25.0,
+        29.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7106950879096985,
+      "predicted_label": "W24",
+      "classifier_score": 0.716749,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "W24",
+        "codepoint": "U+133CC",
+        "description": "A round vessel with an upstanding rim.",
+        "function": "Phonemogram",
+        "sound": "nw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_107.000000000_1497.000000000_69.000000000_30.000000000_0.710512161",
+      "bbox_xywh": [
+        107.0,
+        1497.0,
+        69.0,
+        30.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7105121612548828,
+      "predicted_label": "V31",
+      "classifier_score": 0.993073,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_105.000000000_751.000000000_72.000000000_33.000000000_0.709831953",
+      "bbox_xywh": [
+        105.0,
+        751.0,
+        72.0,
+        33.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.709831953048706,
+      "predicted_label": "V31",
+      "classifier_score": 0.990605,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_111.000000000_331.000000000_73.000000000_30.000000000_0.709521413",
+      "bbox_xywh": [
+        111.0,
+        331.0,
+        73.0,
+        30.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7095214128494263,
+      "predicted_label": "V13",
+      "classifier_score": 0.999669,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V13",
+        "codepoint": "U+1337F",
+        "description": "A rope used for the tethering of animals.",
+        "function": "Phonemogram",
+        "sound": "\u1e6f",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_466.000000000_1595.000000000_75.000000000_43.000000000_0.709480762",
+      "bbox_xywh": [
+        466.0,
+        1595.0,
+        75.0,
+        43.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7094807624816895,
+      "predicted_label": "X1",
+      "classifier_score": 0.998417,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_296.000000000_550.000000000_21.000000000_25.000000000_0.709188223",
+      "bbox_xywh": [
+        296.0,
+        550.0,
+        21.0,
+        25.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7091882228851318,
+      "predicted_label": "O50",
+      "classifier_score": 0.589712,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "O50",
+        "codepoint": "U+13297",
+        "description": "A circular threshing floor covered with grain.",
+        "function": "Classifier treshing floor",
+        "sound": "sp.t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_20.000000000_1614.000000000_64.000000000_24.000000000_0.708977997",
+      "bbox_xywh": [
+        20.0,
+        1614.0,
+        64.0,
+        24.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.708977997303009,
+      "predicted_label": "Y5",
+      "classifier_score": 0.997432,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Y5",
+        "codepoint": "U+133E0",
+        "description": "A game board (of Senet) with game pieces.",
+        "function": "Phonemogram",
+        "sound": "mn",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_863.000000000_19.000000000_34.000000000_84.000000000_0.708350480",
+      "bbox_xywh": [
+        863.0,
+        19.0,
+        34.0,
+        84.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7083504796028137,
+      "predicted_label": "A30",
+      "classifier_score": 0.111028,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "A30",
+        "codepoint": "U+13022",
+        "description": "Man, standing, both arms raised in front, hands held vertically, handpalms outwards.",
+        "function": "Classifier adoration",
+        "sound": "",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_14.000000000_529.000000000_47.000000000_15.000000000_0.706797898",
+      "bbox_xywh": [
+        14.0,
+        529.0,
+        47.0,
+        15.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7067978978157043,
+      "predicted_label": "D4",
+      "classifier_score": 0.766671,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D4",
+        "codepoint": "U+13079",
+        "description": "An eye.",
+        "function": "Phonemogram",
+        "sound": "\ua7bdr",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_485.000000000_160.000000000_62.000000000_28.000000000_0.706457853",
+      "bbox_xywh": [
+        485.0,
+        160.0,
+        62.0,
+        28.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7064578533172607,
+      "predicted_label": "X1",
+      "classifier_score": 0.771917,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "X1",
+        "codepoint": "U+133CF",
+        "description": "A half round loaf of bread.",
+        "function": "Phonemogram",
+        "sound": "t",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_16.000000000_1007.000000000_74.000000000_24.000000000_0.706444800",
+      "bbox_xywh": [
+        16.0,
+        1007.0,
+        74.0,
+        24.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7064447999000549,
+      "predicted_label": "D46",
+      "classifier_score": 0.996482,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D46",
+        "codepoint": "U+130A7",
+        "description": "A human hand.",
+        "function": "Phonemogram",
+        "sound": "d",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_27.000000000_475.000000000_27.000000000_26.000000000_0.704981446",
+      "bbox_xywh": [
+        27.0,
+        475.0,
+        27.0,
+        26.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7049814462661743,
+      "predicted_label": "Aa1",
+      "classifier_score": 0.51164,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Aa1",
+        "codepoint": "U+1340D",
+        "description": "A human placenta (a circle with lines written within horizontally).",
+        "function": "Phonemogram",
+        "sound": "\u1e2b",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_463.000000000_1289.000000000_78.000000000_31.000000000_0.704963028",
+      "bbox_xywh": [
+        463.0,
+        1289.0,
+        78.0,
+        31.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7049630284309387,
+      "predicted_label": "I9",
+      "classifier_score": 0.998669,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "I9",
+        "codepoint": "U+13191",
+        "description": "A horned desert viper (Cerastes cerastes).",
+        "function": "Phonemogram",
+        "sound": "f",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_193.000000000_730.000000000_72.000000000_30.000000000_0.704177201",
+      "bbox_xywh": [
+        193.0,
+        730.0,
+        72.0,
+        30.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.70417720079422,
+      "predicted_label": "V31",
+      "classifier_score": 0.824998,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_942.000000000_1612.000000000_21.000000000_26.000000000_0.703463793",
+      "bbox_xywh": [
+        942.0,
+        1612.0,
+        21.0,
+        26.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7034637928009033,
+      "predicted_label": "W24",
+      "classifier_score": 0.253623,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "W24",
+        "codepoint": "U+133CC",
+        "description": "A round vessel with an upstanding rim.",
+        "function": "Phonemogram",
+        "sound": "nw",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_603.000000000_315.000000000_55.000000000_56.000000000_0.703426182",
+      "bbox_xywh": [
+        603.0,
+        315.0,
+        55.0,
+        56.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.70342618227005,
+      "predicted_label": "S28",
+      "classifier_score": 0.283179,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "S28",
+        "codepoint": "U+132F3",
+        "description": "A horizontal strip of cloth with fringes, combined with a folded piece of cloth (S29).",
+        "function": "Classifier clothing",
+        "sound": "\u1e25bs",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_557.000000000_1290.000000000_73.000000000_30.000000000_0.702343822",
+      "bbox_xywh": [
+        557.0,
+        1290.0,
+        73.0,
+        30.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7023438215255737,
+      "predicted_label": "I9",
+      "classifier_score": 0.999998,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "I9",
+        "codepoint": "U+13191",
+        "description": "A horned desert viper (Cerastes cerastes).",
+        "function": "Phonemogram",
+        "sound": "f",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_103.000000000_941.000000000_75.000000000_33.000000000_0.702314556",
+      "bbox_xywh": [
+        103.0,
+        941.0,
+        75.0,
+        33.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.702314555644989,
+      "predicted_label": "V31",
+      "classifier_score": 0.999061,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_101.000000000_1113.000000000_74.000000000_31.000000000_0.701883376",
+      "bbox_xywh": [
+        101.0,
+        1113.0,
+        74.0,
+        31.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7018833756446838,
+      "predicted_label": "V31",
+      "classifier_score": 0.999805,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "V31",
+        "codepoint": "U+133A1",
+        "description": " A wickerwork basket with a handle, orientated with the handle to the back.",
+        "function": "Phonemogram",
+        "sound": "k",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_1033.000000000_652.000000000_14.000000000_34.000000000_0.701589465",
+      "bbox_xywh": [
+        1033.0,
+        652.0,
+        14.0,
+        34.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7015894651412964,
+      "predicted_label": "D58",
+      "classifier_score": 0.933887,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "D58",
+        "codepoint": "U+130C0",
+        "description": "A human foot and lower leg.",
+        "function": "Phonemogram",
+        "sound": "b",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_967.000000000_398.000000000_30.000000000_79.000000000_0.701257288",
+      "bbox_xywh": [
+        967.0,
+        398.0,
+        30.0,
+        79.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7012572884559631,
+      "predicted_label": "M17",
+      "classifier_score": 0.959077,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "M17",
+        "codepoint": "U+131CB",
+        "description": "A flowering reed.",
+        "function": "Phonemogram",
+        "sound": "\ua7bd",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_387.000000000_685.000000000_54.000000000_79.000000000_0.701005459",
+      "bbox_xywh": [
+        387.0,
+        685.0,
+        54.0,
+        79.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7010054588317871,
+      "predicted_label": "F31",
+      "classifier_score": 0.996083,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "F31",
+        "codepoint": "U+1311F",
+        "description": "Three skins of foxes, tied together at the top.",
+        "function": "Phonemogram",
+        "sound": "ms",
+        "source": "Unikemet 16.0.0"
+      }
+    },
+    {
+      "id": "d1_530.000000000_0.000000000_27.000000000_112.000000000_0.700674772",
+      "bbox_xywh": [
+        530.0,
+        0.0,
+        27.0,
+        112.0
+      ],
+      "clipped_bbox_xywh": null,
+      "detection_confidence": 0.7006747722625732,
+      "predicted_label": "Z3",
+      "classifier_score": 0.229413,
+      "status": "ok",
+      "reason": null,
+      "glossary": {
+        "label": "Z3",
+        "codepoint": "U+133EA",
+        "description": "Three vertical strokes in a vertical orientation.",
+        "function": "Classifier plural",
+        "sound": "",
+        "source": "Unikemet 16.0.0"
+      }
+    }
+  ]
+}

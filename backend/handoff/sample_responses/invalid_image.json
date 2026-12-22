@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "invalid_image",
+    "message": "Image could not be decoded."
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "classifiers": [
+    {
+      "id": "hog-svm",
+      "available": true,
+      "reason": null,
+      "device": "cpu",
+      "top5_available": false,
+      "default_threshold": null
+    },
+    {
+      "id": "dino-ft",
+      "available": true,
+      "reason": null,
+      "device": "cpu",
+      "top5_available": false,
+      "default_threshold": null
+    }
+  ],
+  "detectors": [
+    {
+      "id": "contour",
+      "available": true,
+      "reason": null,
+      "device": "cpu",
+      "top5_available": false,
+      "default_threshold": 0.7
+    },
+    {
+      "id": "yolo",
+      "available": false,
+      "reason": "Required local artifact or cache is missing.",
+      "device": null,
+      "top5_available": false,
+      "default_threshold": 0.25
+    }
+  ],
+  "glossary_available": true
+}
