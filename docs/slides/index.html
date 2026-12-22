@@ -98,6 +98,28 @@ p{margin:0}
   .dot,.proto{transition:none!important}
   #count{display:none!important}
 }
+
+/* per-track slides */
+.strip{position:absolute;left:128px;right:128px;bottom:84px;border-top:1px solid var(--rule);padding-top:16px;display:flex;gap:18px;align-items:baseline;font-size:26px;line-height:1.4;color:var(--ink2)}
+.strip b{font:500 20px/1 var(--sc);letter-spacing:.12em;color:var(--muted);white-space:nowrap}
+.vis{position:relative;width:760px;height:520px;background:var(--raised);border:1px solid var(--ink);padding:36px;display:flex;flex-direction:column;gap:22px}
+.vis .bars{gap:18px}
+.vis .bar{grid-template-columns:250px 1fr 96px;font-size:24px}
+.vis .bar .v{font-size:24px}
+.vis.go .f{width:var(--w)}
+.hog{position:relative;width:440px;height:440px;align-self:center;display:grid;grid-template-columns:repeat(8,1fr);border:1px solid var(--ink)}
+.hog .bg{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--glyph);font-size:340px;color:rgba(27,24,20,.12);pointer-events:none}
+.hog .cell{border:1px solid rgba(201,191,169,.6);display:grid;place-items:center}
+.hog .cell i{display:block;width:70%;height:2px;background:var(--rubric);opacity:0;transition:opacity .3s ease}
+.vis.go .hog .cell i{opacity:1}
+.lock{display:flex;gap:16px;align-items:center;border:1px solid var(--ink);padding:16px 20px;font-size:26px;transition:border-color .6s}
+.lock .st{position:relative;min-width:150px;font:500 22px/1 var(--sc);letter-spacing:.12em}
+.lock .st span{position:absolute;left:0;top:-11px;transition:opacity .5s}
+.lock .st .b{opacity:0;color:var(--rubric)}
+.vis.go .lock{border-color:var(--rubric)}
+.vis.go .lock .st .a{opacity:0}.vis.go .lock .st .b{opacity:1}
+@media (prefers-reduced-motion: reduce){.hog .cell i{transition:opacity .3s ease!important;transition-delay:0s!important}}
+@media print{.vis .f{width:var(--w)!important}.hog .cell i{opacity:1!important}.lock .st .a{opacity:0!important}.lock .st .b{opacity:1!important}}
 </style>
 </head>
 <body>
@@ -178,6 +200,8 @@ p{margin:0}
   <div class="foot"><span>Glyphnet, a second CNN in the plan, was not implemented.</span><span></span></div>
 </section>
 
+<section class="slide"><div class="run"><span>track a · classical</span><span>00</span></div><div class="kicker">edges in small cells, then a straight line between classes</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Count the edge <i>directions</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">Letterbox the crop to 64 × 64. In every 8 × 8 cell, count which way the edges run in 12 directions. Add 83 numbers for the overall shape, then a linear SVM, one class against the rest. Rare classes weigh more (1/√n).</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.747</span><span>top-1, P1</span></div><div class="stat"><span class="num" style="font-size:72px">0.603</span><span>macro-F1, P1</span></div></div><p class="small">2,435 numbers per crop. One exact solution, so the three seeds agree (± 0.000).</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis" id="hogvis"><div class="hog" id="hog"><div class="bg">𓅓</div></div></div><span class="small">Illustration of the idea, not the real HOG of this sign.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the two naive baselines (most frequent class 0.085) · the contour sign finder, no learning · the demo server in <span class="mono">backend/</span></span></div><div class="foot"><span>Source: docs/report, Track A section; results/figures/all_tracks_table.md</span><span></span></div></section>
+<section class="slide"><div class="run"><span>track b · cnn</span><span>00</span></div><div class="kicker">start from imagenet, retrain every weight</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Fine-tune <i>everything</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">ResNet-50 with ImageNet weights. The last layer becomes one output per class, and all 25 million weights are trained on our crops. Crops are padded to a square, 224 × 224, flipped and turned up to 15°. AdamW, 8 epochs, three seeds.</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.815</span><span>top-1, P1</span></div><div class="stat"><span class="num" style="font-size:72px">0.669</span><span>macro-F1, P1</span></div></div><p class="small">Mean of 3 seeds. P3 top-1 0.368.</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis"><div class="sc" style="font-size:22px;color:var(--muted)">validation macro-f1, seed 0, by setting</div><div class="bars"><div class="bar"><span>weights 1 / count</span><span class="t"><span class="f" style="--w:57.9%"></span></span><span class="v">0.579</span></div><div class="bar"><span>weights 1 / √count</span><span class="t"><span class="f" style="--w:73.7%"></span></span><span class="v">0.737</span></div><div class="bar"><span>no class weights</span><span class="t"><span class="f" style="--w:76.8%"></span></span><span class="v">0.768</span></div><div class="bar"><span>no weights, pad</span><span class="t"><span class="f r" style="--w:78.5%"></span></span><span class="v">0.785</span></div></div><p style="font-size:24px;line-height:1.4;color:var(--ink2)">With 1 / count, 3.7% of the training rows carried 49% of the loss. Without class weights the network is better on every group, rare ones included.</p></div><span class="small">Real validation numbers from the settings trial.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the team report in <span class="mono">docs/report</span> · the <span class="mono">ResNetClassifier</span> load and predict class</span></div><div class="foot"><span>Source: decisions log, 21 Dec (Track B entry)</span><span></span></div></section>
 <!-- 6 Track C -->
 <section class="slide">
   <div class="run"><span>track c · metric learning</span><span>06</span></div>
@@ -208,9 +232,12 @@ p{margin:0}
       <span class="small" id="spacecap">Before training: the same sign is scattered.</span>
     </div>
   </div>
+  <div class="strip" data-step><b>also from this track</b><span>the poster, these slides and the two-minute video · the screen design for the phone app</span></div>
   <div class="foot"><span>Illustration, not real embeddings. Numbers: results/figures/all_tracks_table.md.</span><span></span></div>
 </section>
 
+<section class="slide"><div class="run"><span>track d · transformer</span><span>00</span></div><div class="kicker">a network that learned to see without labels</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Frozen, then <i>unfrozen</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">DINOv2 ViT-S/14, 22 million weights, pretrained on photos with no labels. Frozen, each crop becomes 384 numbers for prototypes, nearest neighbour or a trained linear layer. Fine-tuned, every weight is trained on our signs.</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.863</span><span>top-1, P1, fine-tuned</span></div><div class="stat"><span class="num" style="font-size:72px">0.738</span><span>macro-F1, P1</span></div></div><p class="small">Mean of 3 seeds. Frozen with a linear layer: 0.743 and 0.572.</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis"><div class="lock"><span>DINOv2 ViT-S/14 · 22 M weights</span><span class="st"><span class="a">frozen</span><span class="b">trained</span></span></div><div class="sc" style="font-size:22px;color:var(--muted)">top-1, frozen + layer → fine-tuned</div><div class="bars"><div class="bar"><span>P1, frozen</span><span class="t"><span class="f" style="--w:74.3%"></span></span><span class="v">0.743</span></div><div class="bar"><span>P1, fine-tuned</span><span class="t"><span class="f r" style="--w:86.3%"></span></span><span class="v">0.863</span></div><div class="bar"><span>P3, frozen</span><span class="t"><span class="f" style="--w:30.3%"></span></span><span class="v">0.303</span></div><div class="bar"><span>P3, fine-tuned</span><span class="t"><span class="f r" style="--w:58.8%"></span></span><span class="v">0.588</span></div></div></div><span class="small">Click to unfreeze. Test numbers, results/figures/all_tracks_table.md.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the shared scoring code · the unified dataset build (data-v1) · the results table and the end-to-end pipeline score · the model the demo serves</span></div><div class="foot"><span>Source: decisions log (Track D entries), docs/report</span><span></span></div></section>
+<section class="slide"><div class="run"><span>track e · detector and pipeline</span><span>00</span></div><div class="kicker">one class: sign</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Find every <i>sign</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">YOLO26s from Ultralytics, trained to find one class, “sign”, on 41 training pages (16,983 boxes): 50 passes at size 640, one page per step. At test time each page is read whole at size 768. Three seeds; every choice fixed on the 10 validation pages first.</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.561</span><span>AP50, test</span></div><div class="stat"><span class="num" style="font-size:72px">0.706</span><span>AP50, validation</span></div></div><p class="small">Mean of 3 seeds (± 0.013 and ± 0.008).</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis"><div class="sc" style="font-size:22px;color:var(--muted)">validation ap50, same weights, by test size</div><div class="bars"><div class="bar"><span>size 640</span><span class="t"><span class="f" style="--w:64.9%"></span></span><span class="v">0.649</span></div><div class="bar"><span>size 768</span><span class="t"><span class="f r" style="--w:69.8%"></span></span><span class="v">0.698</span></div><div class="bar"><span>size 1,024</span><span class="t"><span class="f" style="--w:55.2%"></span></span><span class="v">0.552</span></div></div><p style="font-size:24px;line-height:1.4;color:var(--ink2)">Sliced inference was kept only if it beat plain by 0.02. It did not (0.670 against 0.698 on seed 0), so pages are read whole.</p></div><span class="small">Real validation numbers from the tuning runs.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the end-to-end pipeline · matching boxes to the true signs · plugging the classifiers into the demo</span></div><div class="foot"><span>Source: docs/report, Track E section and parameter table</span><span></span></div></section>
 <!-- 7 P1 results -->
 <section class="slide">
   <div class="run"><span>results · p1</span><span>07</span></div>
@@ -360,6 +387,11 @@ document.getElementById('slope').innerHTML = slope.map(([n, a, b]) =>
   `<span class="v">${b.toFixed(3)}</span></div>`).join('');
 document.getElementById('slope').setAttribute('data-step', '');
 
+slides.forEach((el, i) => { const r = el.querySelector('.run span:last-child'); if (i > 0 && r) r.textContent = String(i + 1).padStart(2, '0'); });
+// HOG illustration: 8 x 8 cells, one stroke each, drawn in reading order
+(() => { const h = document.getElementById('hog'); for (let k = 0; k < 64; k++) { const c = document.createElement('div'); c.className = 'cell';
+  const a = (k * 47 + (k >> 3) * 29) % 180; c.innerHTML = `<i style="transform:rotate(${a}deg);transition-delay:${k * 22}ms"></i>`; h.appendChild(c); } })();
+function vis(on) { slides[cur].querySelectorAll('.vis').forEach(v => v.classList.toggle('go', on)); if (slides[cur].querySelector('#space')) space(on); }
 function fit() {
   const s = Math.min(innerWidth / 1920, innerHeight / 1080);
   document.getElementById('stage').style.transform = `scale(${s}) translate(-50%,-50%)`;
@@ -387,12 +419,12 @@ function show(i, s) {
   slides.forEach((el, k) => el.classList.toggle('on', k === cur));
   all.forEach((el, k) => el.classList.toggle('shown', k < step));
   slides[cur].querySelectorAll('[data-count]').forEach(countUp);
-  if (slides[cur].querySelector('#space')) space(step > 0);
+  vis(step > 0);
   document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
   history.replaceState(null, '', `#${cur + 1}.${step}`);
 }
-function next() { const n = steps(cur).length; if (step < n) { step++; steps(cur).forEach((el, k) => el.classList.toggle('shown', k < step)); if (slides[cur].querySelector('#space')) space(step > 0); history.replaceState(null, '', `#${cur + 1}.${step}`); } else if (cur < slides.length - 1) show(cur + 1, 0); }
-function prev() { if (step > 0) { step--; steps(cur).forEach((el, k) => el.classList.toggle('shown', k < step)); if (slides[cur].querySelector('#space')) space(step > 0); history.replaceState(null, '', `#${cur + 1}.${step}`); } else if (cur > 0) show(cur - 1, steps(cur - 1).length); }
+function next() { const n = steps(cur).length; if (step < n) { step++; steps(cur).forEach((el, k) => el.classList.toggle('shown', k < step)); vis(step > 0); history.replaceState(null, '', `#${cur + 1}.${step}`); } else if (cur < slides.length - 1) show(cur + 1, 0); }
+function prev() { if (step > 0) { step--; steps(cur).forEach((el, k) => el.classList.toggle('shown', k < step)); vis(step > 0); history.replaceState(null, '', `#${cur + 1}.${step}`); } else if (cur > 0) show(cur - 1, steps(cur - 1).length); }
 
 addEventListener('keydown', e => {
   if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
@@ -408,7 +440,7 @@ const [hs, hp] = location.hash.slice(1).split('.').map(Number);
 show((hs || 1) - 1, hp || 0);
 
 // print and PDF: every step shown, final numbers
-function preparePrint() { document.querySelectorAll('[data-count]').forEach(el => el.textContent = (+el.dataset.count).toLocaleString('en-US')); space(true); }
+function preparePrint() { document.querySelectorAll('[data-count]').forEach(el => el.textContent = (+el.dataset.count).toLocaleString('en-US')); space(true); document.querySelectorAll('.vis').forEach(v => v.classList.add('go')); }
 addEventListener('beforeprint', preparePrint);
 window.preparePrint = preparePrint;
 </script>
