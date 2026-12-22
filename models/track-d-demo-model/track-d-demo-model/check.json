@@ -1,0 +1,22 @@
+{
+ "file": "d_dinov2-small-ft_p1_seed0.pt",
+ "bytes": 89470050,
+ "sha256": "cef9f9be49ec42ba576145733af41ca46360600c5c46e3254fc2a65c0b792bd0",
+ "classes": 751,
+ "epoch_kept": 15,
+ "same_label_as_prediction_file": "199 of 200",
+ "first_answers": [
+  [
+   "N17",
+   0.307
+  ],
+  [
+   "N25",
+   0.863
+  ],
+  [
+   "D21",
+   0.892
+  ]
+ ]
+}

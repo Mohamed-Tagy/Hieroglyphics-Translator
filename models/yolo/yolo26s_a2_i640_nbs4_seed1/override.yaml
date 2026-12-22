@@ -1,0 +1,24 @@
+batch: 1
+data: C:\Users\youse\Downloads\CV Hiro\Hieroglyphics-Translator\data\interim\yolo\dataset.yaml
+deterministic: true
+epochs: 50
+exist_ok: true
+imgsz: 640
+lr0: 0.01
+lrf: 0.01
+max_det: 1000
+mode: train
+model: C:\Users\youse\Downloads\CV Hiro\Hieroglyphics-Translator\models\yolo26s.pt
+momentum: 0.937
+mosaic: 0.0
+name: yolo26s_a2_i640_nbs4_seed1
+nbs: 4
+optimizer: auto
+patience: 50
+pretrained: true
+project: C:\Users\youse\Downloads\CV Hiro\Hieroglyphics-Translator\models\yolo
+seed: 1
+task: detect
+warmup_epochs: 3.0
+weight_decay: 0.0005
+workers: 0
