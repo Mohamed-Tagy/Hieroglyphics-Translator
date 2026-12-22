@@ -51,7 +51,10 @@ p{margin:0}
 .bar .f.r{background:var(--rubric)}
 .bar .f.m{background:var(--doubt)}
 .bar .v{font:500 30px/1 var(--mono);text-align:right}
-.shown .f,.slide.on .bars.auto .f{width:var(--w)}
+[data-auto]{opacity:0;transform:translateY(18px);transition:opacity .5s var(--ease) var(--d,0s),transform .5s var(--ease) var(--d,0s)}
+.slide.play [data-auto]{opacity:1;transform:none}
+.bar .f{transition:width 1s var(--ease) calc(var(--d,0s) + .15s)}
+.slide.play .f,.shown .f{width:var(--w)}
 
 /* pipeline */
 .pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:20px}
@@ -59,7 +62,7 @@ p{margin:0}
 .stagebox .n{font:500 24px/1 var(--mono);color:var(--muted)}
 .stagebox h3{margin:0;font-weight:400;font-size:40px}
 .stagebox p{font-size:26px;line-height:1.4;color:var(--ink2)}
-.stagebox.shown{border-color:var(--rubric);box-shadow:8px 8px 0 var(--sunk)}
+.slide.play .stagebox{border-color:var(--rubric);box-shadow:8px 8px 0 var(--sunk)}
 .stagebox:not(:last-child)::after{content:"→";position:absolute;right:-26px;top:50%;transform:translate(50%,-50%);font-size:34px;color:var(--rubric)}
 
 /* counters */
@@ -82,7 +85,7 @@ p{margin:0}
 #count{position:fixed;right:14px;bottom:10px;color:#8a8275;font:400 13px/1 var(--mono);z-index:6}
 
 @media (prefers-reduced-motion: reduce){
-  [data-step]{transform:none!important;transition:opacity .3s ease}
+  [data-step],[data-auto]{transform:none!important;transition:opacity .3s ease}
   .bar .f{transition:none}
   .dot{transition:opacity .3s ease}
   .proto{transition:opacity .3s ease}
@@ -93,7 +96,7 @@ p{margin:0}
   html,body{overflow:visible;background:#fff;height:auto}
   #stage{position:static;transform:none!important;width:1920px;height:auto}
   .slide{position:relative;inset:auto;height:1080px;opacity:1!important;visibility:visible!important;transition:none;break-after:page;page-break-after:always}
-  [data-step]{opacity:1!important;transform:none!important;transition:none!important}
+  [data-step],[data-auto]{opacity:1!important;transform:none!important;transition:none!important}
   .bar .f{width:var(--w)!important;transition:none!important}
   .dot,.proto{transition:none!important}
   #count{display:none!important}
@@ -106,7 +109,6 @@ p{margin:0}
 .vis .bars{gap:18px}
 .vis .bar{grid-template-columns:250px 1fr 96px;font-size:24px}
 .vis .bar .v{font-size:24px}
-.vis.go .f{width:var(--w)}
 .hog{position:relative;width:440px;height:440px;align-self:center;display:grid;grid-template-columns:repeat(8,1fr);border:1px solid var(--ink)}
 .hog .bg{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--glyph);font-size:340px;color:rgba(27,24,20,.12);pointer-events:none}
 .hog .cell{border:1px solid rgba(201,191,169,.6);display:grid;place-items:center}
@@ -133,7 +135,7 @@ p{margin:0}
     <h1>The sign <i>finder</i></h1>
     <p class="lead">Finding Egyptian hieroglyphs in a picture and naming each one by its Gardiner code. <span class="red">It identifies signs. It does not translate them.</span></p>
     <div class="g" style="font-size:120px;display:flex;gap:44px;color:var(--ink)">
-      <span data-step>𓅓</span><span data-step>𓇋</span><span data-step>𓈖</span><span data-step>𓋴</span><span data-step class="red">𓂋</span>
+      <span data-auto>𓅓</span><span data-auto>𓇋</span><span data-auto>𓈖</span><span data-auto>𓋴</span><span data-auto class="red">𓂋</span>
     </div>
   </div>
   <div class="foot"><span>S. E. Elsayed (A) · H. Mohamed (B) · K. I. Shaheen (C) · M. Tagy (D) · Y. Sanafawy (E)</span><span>Instructor: Dr. Ahmed Gomaa</span></div>
@@ -145,10 +147,10 @@ p{margin:0}
   <div class="kicker">picture in, named signs out</div>
   <h2>Four steps from a photo <i>to a sign list</i></h2>
   <div class="pipe">
-    <div class="stagebox" data-step><span class="n">1</span><h3>Picture</h3><p>A photo of a page or a wall, carved or painted.</p></div>
-    <div class="stagebox" data-step><span class="n">2</span><h3>Find the signs</h3><p>A detector puts a box around every sign. Contours (A) or YOLO (E).</p></div>
-    <div class="stagebox" data-step><span class="n">3</span><h3>Name each sign</h3><p>A classifier gives each box a Gardiner code, for example <span class="mono">G17</span>.</p></div>
-    <div class="stagebox" data-step><span class="n">4</span><h3>Look it up</h3><p><span class="g" style="font-size:44px">𓅓</span> <span class="mono">G17</span> · <i>An owl.</i> · sound <i>m</i><br><span class="small">Unicode Unikemet 16.0.0, unchanged</span></p></div>
+    <div class="stagebox" data-auto><span class="n">1</span><h3>Picture</h3><p>A photo of a page or a wall, carved or painted.</p></div>
+    <div class="stagebox" data-auto><span class="n">2</span><h3>Find the signs</h3><p>A detector puts a box around every sign. Contours (A) or YOLO (E).</p></div>
+    <div class="stagebox" data-auto><span class="n">3</span><h3>Name each sign</h3><p>A classifier gives each box a Gardiner code, for example <span class="mono">G17</span>.</p></div>
+    <div class="stagebox" data-auto><span class="n">4</span><h3>Look it up</h3><p><span class="g" style="font-size:44px">𓅓</span> <span class="mono">G17</span> · <i>An owl.</i> · sound <i>m</i><br><span class="small">Unicode Unikemet 16.0.0, unchanged</span></p></div>
   </div>
   <div class="foot"><span>The original proposal's translation and Tour Guide Mode were cut to this glossary (decisions log, 15 Dec).</span><span></span></div>
 </section>
@@ -163,13 +165,13 @@ p{margin:0}
     <div class="stat"><span class="num" data-count="817">0</span><span>classes (Gardiner codes)</span></div>
     <div class="stat"><span class="num" data-count="66">0</span><span>full pages for the detector</span></div>
   </div>
-  <div class="bars auto">
+  <div class="bars" data-auto>
     <div class="bar"><span>Pyramid of Unas</span><span class="t"><span class="f" style="--w:21%"></span></span><span class="v">4,210</span></div>
     <div class="bar"><span>MMM, several writing styles</span><span class="t"><span class="f" style="--w:59.8%"></span></span><span class="v">11,985</span></div>
     <div class="bar"><span>MEH</span><span class="t"><span class="f" style="--w:100%"></span></span><span class="v">20,050</span></div>
   </div>
   <p class="small" style="margin-top:40px" data-step>Split by whole document, never by single sign. 414 signs are UNKNOWN and are never scored.</p>
-  <div class="foot"><span>Bars are to scale with MEH. Source: data/splits/summary.json, decisions log 16 Dec.</span><span></span></div>
+  <div class="foot"><span>Bars are to scale with MEH. Source: data/splits/summary.json, decisions log 16 Dec.</span><span>Data: [5] Unas · [6] MMM · [2] MEH</span></div>
 </section>
 
 <!-- 4 Tests -->
@@ -200,8 +202,8 @@ p{margin:0}
   <div class="foot"><span>Glyphnet, a second CNN in the plan, was not implemented.</span><span></span></div>
 </section>
 
-<section class="slide"><div class="run"><span>track a · classical</span><span>00</span></div><div class="kicker">edges in small cells, then a straight line between classes</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Count the edge <i>directions</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">Letterbox the crop to 64 × 64. In every 8 × 8 cell, count which way the edges run in 12 directions. Add 83 numbers for the overall shape, then a linear SVM, one class against the rest. Rare classes weigh more (1/√n).</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.747</span><span>top-1, P1</span></div><div class="stat"><span class="num" style="font-size:72px">0.603</span><span>macro-F1, P1</span></div></div><p class="small">2,435 numbers per crop. One exact solution, so the three seeds agree (± 0.000).</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis" id="hogvis"><div class="hog" id="hog"><div class="bg">𓅓</div></div></div><span class="small">Illustration of the idea, not the real HOG of this sign.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the two naive baselines (most frequent class 0.085) · the contour sign finder, no learning · the demo server in <span class="mono">backend/</span></span></div><div class="foot"><span>Source: docs/report, Track A section; results/figures/all_tracks_table.md</span><span></span></div></section>
-<section class="slide"><div class="run"><span>track b · cnn</span><span>00</span></div><div class="kicker">start from imagenet, retrain every weight</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Fine-tune <i>everything</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">ResNet-50 with ImageNet weights. The last layer becomes one output per class, and all 25 million weights are trained on our crops. Crops are padded to a square, 224 × 224, flipped and turned up to 15°. AdamW, 8 epochs, three seeds.</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.815</span><span>top-1, P1</span></div><div class="stat"><span class="num" style="font-size:72px">0.669</span><span>macro-F1, P1</span></div></div><p class="small">Mean of 3 seeds. P3 top-1 0.368.</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis"><div class="sc" style="font-size:22px;color:var(--muted)">validation macro-f1, seed 0, by setting</div><div class="bars"><div class="bar"><span>weights 1 / count</span><span class="t"><span class="f" style="--w:57.9%"></span></span><span class="v">0.579</span></div><div class="bar"><span>weights 1 / √count</span><span class="t"><span class="f" style="--w:73.7%"></span></span><span class="v">0.737</span></div><div class="bar"><span>no class weights</span><span class="t"><span class="f" style="--w:76.8%"></span></span><span class="v">0.768</span></div><div class="bar"><span>no weights, pad</span><span class="t"><span class="f r" style="--w:78.5%"></span></span><span class="v">0.785</span></div></div><p style="font-size:24px;line-height:1.4;color:var(--ink2)">With 1 / count, 3.7% of the training rows carried 49% of the loss. Without class weights the network is better on every group, rare ones included.</p></div><span class="small">Real validation numbers from the settings trial.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the team report in <span class="mono">docs/report</span> · the <span class="mono">ResNetClassifier</span> load and predict class</span></div><div class="foot"><span>Source: decisions log, 21 Dec (Track B entry)</span><span></span></div></section>
+<section class="slide"><div class="run"><span>track a · classical</span><span>00</span></div><div class="kicker">edges in small cells, then a straight line between classes</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Count the edge <i>directions</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">Letterbox the crop to 64 × 64. In every 8 × 8 cell, count which way the edges run in 12 directions. Add 83 numbers for the overall shape, then a linear SVM, one class against the rest. Rare classes weigh more (1/√n).</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.747</span><span>top-1, P1</span></div><div class="stat"><span class="num" style="font-size:72px">0.603</span><span>macro-F1, P1</span></div></div><p class="small">2,435 numbers per crop. One exact solution, so the three seeds agree (± 0.000).</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis" id="hogvis"><div class="hog" id="hog"><div class="bg">𓅓</div></div></div><span class="small">Illustration of the idea, not the real HOG of this sign.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the naive baselines (most frequent class 0.085) · the contour sign finder · the HOG and contour ablations · the demo server in <span class="mono">backend/</span>, its glossary builder and the app's first screen</span></div><div class="foot"><span>Source: docs/report, Track A section; results/figures/all_tracks_table.md</span><span>Paper reviewed: [5] Franken and van Gemert, 2013</span></div></section>
+<section class="slide"><div class="run"><span>track b · cnn</span><span>00</span></div><div class="kicker">start from imagenet, retrain every weight</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Fine-tune <i>everything</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">ResNet-50 with ImageNet weights. The last layer becomes one output per class, and all 25 million weights are trained on our crops. Crops are padded to a square, 224 × 224, flipped and turned up to 15°. AdamW, 8 epochs, three seeds.</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.815</span><span>top-1, P1</span></div><div class="stat"><span class="num" style="font-size:72px">0.669</span><span>macro-F1, P1</span></div></div><p class="small">Mean of 3 seeds. P3 top-1 0.368.</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis"><div class="sc" style="font-size:22px;color:var(--muted)">validation macro-f1, seed 0, by setting</div><div class="bars"><div class="bar"><span>weights 1 / count</span><span class="t"><span class="f" style="--w:57.9%"></span></span><span class="v">0.579</span></div><div class="bar"><span>weights 1 / √count</span><span class="t"><span class="f" style="--w:73.7%"></span></span><span class="v">0.737</span></div><div class="bar"><span>no class weights</span><span class="t"><span class="f" style="--w:76.8%"></span></span><span class="v">0.768</span></div><div class="bar"><span>no weights, pad</span><span class="t"><span class="f r" style="--w:78.5%"></span></span><span class="v">0.785</span></div></div><p style="font-size:24px;line-height:1.4;color:var(--ink2)">With 1 / count, 3.7% of the training rows carried 49% of the loss. Without class weights the network is better on every group, rare ones included.</p></div><span class="small">Real validation numbers from the settings trial.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the team report in <span class="mono">docs/report</span> · the <span class="mono">ResNetClassifier</span> load and predict class</span></div><div class="foot"><span>Source: decisions log, 21 Dec (Track B entry)</span><span>Paper reviewed: [8] Barucci et al., 2021</span></div></section>
 <!-- 6 Track C -->
 <section class="slide">
   <div class="run"><span>track c · metric learning</span><span>06</span></div>
@@ -233,17 +235,17 @@ p{margin:0}
     </div>
   </div>
   <div class="strip" data-step><b>also from this track</b><span>the poster, these slides and the two-minute video · the screen design for the phone app</span></div>
-  <div class="foot"><span>Illustration, not real embeddings. Numbers: results/figures/all_tracks_table.md.</span><span></span></div>
+  <div class="foot"><span>Illustration, not real embeddings. Numbers: results/figures/all_tracks_table.md.</span><span>Paper reviewed: [1] Fuentes-Jimenez et al., 2025</span></div>
 </section>
 
-<section class="slide"><div class="run"><span>track d · transformer</span><span>00</span></div><div class="kicker">a network that learned to see without labels</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Frozen, then <i>unfrozen</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">DINOv2 ViT-S/14, 22 million weights, pretrained on photos with no labels. Frozen, each crop becomes 384 numbers for prototypes, nearest neighbour or a trained linear layer. Fine-tuned, every weight is trained on our signs.</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.863</span><span>top-1, P1, fine-tuned</span></div><div class="stat"><span class="num" style="font-size:72px">0.738</span><span>macro-F1, P1</span></div></div><p class="small">Mean of 3 seeds. Frozen with a linear layer: 0.743 and 0.572.</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis"><div class="lock"><span>DINOv2 ViT-S/14 · 22 M weights</span><span class="st"><span class="a">frozen</span><span class="b">trained</span></span></div><div class="sc" style="font-size:22px;color:var(--muted)">top-1, frozen + layer → fine-tuned</div><div class="bars"><div class="bar"><span>P1, frozen</span><span class="t"><span class="f" style="--w:74.3%"></span></span><span class="v">0.743</span></div><div class="bar"><span>P1, fine-tuned</span><span class="t"><span class="f r" style="--w:86.3%"></span></span><span class="v">0.863</span></div><div class="bar"><span>P3, frozen</span><span class="t"><span class="f" style="--w:30.3%"></span></span><span class="v">0.303</span></div><div class="bar"><span>P3, fine-tuned</span><span class="t"><span class="f r" style="--w:58.8%"></span></span><span class="v">0.588</span></div></div></div><span class="small">Click to unfreeze. Test numbers, results/figures/all_tracks_table.md.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the shared scoring code · the unified dataset build (data-v1) · the results table and the end-to-end pipeline score · the model the demo serves</span></div><div class="foot"><span>Source: decisions log (Track D entries), docs/report</span><span></span></div></section>
-<section class="slide"><div class="run"><span>track e · detector and pipeline</span><span>00</span></div><div class="kicker">one class: sign</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Find every <i>sign</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">YOLO26s from Ultralytics, trained to find one class, “sign”, on 41 training pages (16,983 boxes): 50 passes at size 640, one page per step. At test time each page is read whole at size 768. Three seeds; every choice fixed on the 10 validation pages first.</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.561</span><span>AP50, test</span></div><div class="stat"><span class="num" style="font-size:72px">0.706</span><span>AP50, validation</span></div></div><p class="small">Mean of 3 seeds (± 0.013 and ± 0.008).</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis"><div class="sc" style="font-size:22px;color:var(--muted)">validation ap50, same weights, by test size</div><div class="bars"><div class="bar"><span>size 640</span><span class="t"><span class="f" style="--w:64.9%"></span></span><span class="v">0.649</span></div><div class="bar"><span>size 768</span><span class="t"><span class="f r" style="--w:69.8%"></span></span><span class="v">0.698</span></div><div class="bar"><span>size 1,024</span><span class="t"><span class="f" style="--w:55.2%"></span></span><span class="v">0.552</span></div></div><p style="font-size:24px;line-height:1.4;color:var(--ink2)">Sliced inference was kept only if it beat plain by 0.02. It did not (0.670 against 0.698 on seed 0), so pages are read whole.</p></div><span class="small">Real validation numbers from the tuning runs.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the end-to-end pipeline · matching boxes to the true signs · plugging the classifiers into the demo</span></div><div class="foot"><span>Source: docs/report, Track E section and parameter table</span><span></span></div></section>
+<section class="slide"><div class="run"><span>track d · transformer</span><span>00</span></div><div class="kicker">a network that learned to see without labels</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Frozen, then <i>unfrozen</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">DINOv2 ViT-S/14, 22 million weights, pretrained on photos with no labels. Frozen, each crop becomes 384 numbers for prototypes, nearest neighbour or a trained linear layer. Fine-tuned, every weight is trained on our signs.</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.863</span><span>top-1, P1, fine-tuned</span></div><div class="stat"><span class="num" style="font-size:72px">0.738</span><span>macro-F1, P1</span></div></div><p class="small">Mean of 3 seeds. Frozen with a linear layer: 0.743 and 0.572.</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis"><div class="lock"><span>DINOv2 ViT-S/14 · 22 M weights</span><span class="st"><span class="a">frozen</span><span class="b">trained</span></span></div><div class="sc" style="font-size:22px;color:var(--muted)">top-1, frozen + layer → fine-tuned</div><div class="bars"><div class="bar"><span>P1, frozen</span><span class="t"><span class="f" style="--w:74.3%"></span></span><span class="v">0.743</span></div><div class="bar"><span>P1, fine-tuned</span><span class="t"><span class="f r" style="--w:86.3%"></span></span><span class="v">0.863</span></div><div class="bar"><span>P3, frozen</span><span class="t"><span class="f" style="--w:30.3%"></span></span><span class="v">0.303</span></div><div class="bar"><span>P3, fine-tuned</span><span class="t"><span class="f r" style="--w:58.8%"></span></span><span class="v">0.588</span></div></div></div><span class="small">Test numbers, results/figures/all_tracks_table.md.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the scoring code · the dataset build (data-v1) · prototypes and nearest neighbour · the results and confusion tables · the pipeline score · the report draft · the model the demo serves</span></div><div class="foot"><span>Source: decisions log (Track D entries), docs/report</span><span>Paper reviewed: [7] Oquab et al., 2024</span></div></section>
+<section class="slide"><div class="run"><span>track e · detector and pipeline</span><span>00</span></div><div class="kicker">one class: sign</div><div style="display:flex;gap:80px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:26px"><h2 style="margin:0">Find every <i>sign</i></h2><p style="font-size:29px;line-height:1.45;color:var(--ink2)">YOLO26s from Ultralytics, trained to find one class, “sign”, on 41 training pages (16,983 boxes): 50 passes at size 640, one page per step. At test time each page is read whole at size 768. Three seeds; every choice fixed on the 10 validation pages first.</p><div class="rule" data-step style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:56px"><div class="stat"><span class="num" style="font-size:72px">0.561</span><span>AP50, test</span></div><div class="stat"><span class="num" style="font-size:72px">0.706</span><span>AP50, validation</span></div></div><p class="small">Mean of 3 seeds (± 0.013 and ± 0.008).</p></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="vis" style="gap:14px"><div class="sc" style="font-size:22px;color:var(--muted)">validation ap50, recipe by recipe</div><div class="bars"><div class="bar"><span>first recipe</span><span class="t"><span class="f" style="--w:49.4%"></span></span><span class="v">0.494</span></div><div class="bar"><span>more updates</span><span class="t"><span class="f" style="--w:63.4%"></span></span><span class="v">0.634</span></div><div class="bar"><span>+ size 640, 3 seeds</span><span class="t"><span class="f r" style="--w:70.6%"></span></span><span class="v">0.706</span></div></div><div class="sc" style="font-size:22px;color:var(--muted);margin-top:8px">same weights, by test size</div><div class="bars"><div class="bar"><span>size 640</span><span class="t"><span class="f" style="--w:64.9%"></span></span><span class="v">0.649</span></div><div class="bar"><span>size 768</span><span class="t"><span class="f r" style="--w:69.8%"></span></span><span class="v">0.698</span></div><div class="bar"><span>size 1,024</span><span class="t"><span class="f" style="--w:55.2%"></span></span><span class="v">0.552</span></div></div><p style="font-size:22px;line-height:1.35;color:var(--ink2)">Sliced inference did not beat plain by the 0.02 required (0.670 against 0.698, seed 0).</p></div><span class="small">Real validation numbers. Only the final recipe was run on test.</span></div></div><div class="strip" data-step><b>also from this track</b><span>the end-to-end pipeline · matching predicted boxes to the true signs · plugging the classifiers into the demo · the three YOLO recipes</span></div><div class="foot"><span>Source: docs/report, Track E section and parameter table</span><span>Paper reviewed: [2] Golyadkin et al., 2025</span></div></section>
 <!-- 7 P1 results -->
 <section class="slide">
   <div class="run"><span>results · p1</span><span>07</span></div>
   <div class="kicker">top-1 on the standard split, 7,224 test signs</div>
   <h2>Fine-tuning <i>wins</i></h2>
-  <div class="bars" data-step>
+  <div class="bars" data-auto>
     <div class="bar"><span>DINOv2, fine-tuned (D)</span><span class="t"><span class="f r" style="--w:86.3%"></span></span><span class="v">0.863</span></div>
     <div class="bar"><span>ResNet-50, fine-tuned (B)</span><span class="t"><span class="f" style="--w:81.5%"></span></span><span class="v">0.815</span></div>
     <div class="bar"><span>HOG + SVM (A)</span><span class="t"><span class="f" style="--w:74.7%"></span></span><span class="v">0.747</span></div>
@@ -271,14 +273,15 @@ p{margin:0}
 <section class="slide">
   <div class="run"><span>results · rare signs</span><span>09</span></div>
   <div class="kicker">classes with one training example · 32 test signs</div>
-  <h2>One example <i>is not enough</i></h2>
-  <div class="bars" data-step>
+  <h2 style="margin-bottom:28px">One example <i>is not enough</i></h2>
+  <div class="bars" data-auto>
     <div class="bar" style="grid-template-columns:440px 1fr 210px"><span>Siamese models (C)</span><span class="t"><span class="f r" style="--w:16.7%"></span></span><span class="v" style="font-size:26px">0.115–0.167</span></div>
     <div class="bar" style="grid-template-columns:440px 1fr 210px"><span>ResNet-50, fine-tuned (B)</span><span class="t"><span class="f" style="--w:8.3%"></span></span><span class="v">0.083</span></div>
     <div class="bar" style="grid-template-columns:440px 1fr 210px"><span>DINOv2, fine-tuned (D)</span><span class="t"><span class="f" style="--w:8.3%"></span></span><span class="v">0.083</span></div>
   </div>
-  <p class="lead" style="margin-top:56px;font-size:32px" data-step>Metric learning leads only here, and only on 32 signs. It trails on common signs: pairs were drawn evenly over crops, so frequent classes dominate training <span class="small">(likely reason, not tested)</span>.</p>
-  <div class="foot"><span>Top-1. Source: decisions log, 21 Dec.</span><span></span></div>
+  <div class="sc" style="font-size:22px;color:var(--muted);margin-top:44px">hog + svm (a), top-1 by training examples per class</div><div class="bars" data-auto style="margin-top:16px"><div class="bar" style="grid-template-columns:440px 1fr 210px"><span>more than 20</span><span class="t"><span class="f" style="--w:78%"></span></span><span class="v">0.78</span></div><div class="bar" style="grid-template-columns:440px 1fr 210px"><span>6 to 20</span><span class="t"><span class="f" style="--w:53%"></span></span><span class="v">0.53</span></div><div class="bar" style="grid-template-columns:440px 1fr 210px"><span>2 to 5</span><span class="t"><span class="f" style="--w:53.5%"></span></span><span class="v">0.535</span></div><div class="bar" style="grid-template-columns:440px 1fr 210px"><span>one</span><span class="t"><span class="f" style="--w:3.1%"></span></span><span class="v">0.031</span></div><div class="bar" style="grid-template-columns:440px 1fr 210px"><span>none</span><span class="t"><span class="f" style="--w:0%"></span></span><span class="v">0.000</span></div></div>
+  <p class="lead" style="margin-top:36px;font-size:30px" data-step>Metric learning leads only here, and only on 32 signs. It trails on common signs: pairs were drawn evenly over crops, so frequent classes dominate training <span class="small">(likely reason, not tested)</span>.</p>
+  <div class="foot"><span>Top-1. Sources: decisions log, 21 Dec; results/figures/a_fewshot_p2_curve.png (Track A).</span><span></span></div>
 </section>
 
 <!-- 10 Detector -->
@@ -287,12 +290,12 @@ p{margin:0}
   <div class="kicker">detection on 15 test pages · AP50</div>
   <h2>A trained detector <i>finds far more</i></h2>
   <div style="display:flex;gap:96px">
-    <div style="flex:1" class="bars" data-step>
+    <div style="flex:1" class="bars" data-auto>
       <div class="bar" style="grid-template-columns:320px 1fr 110px"><span>YOLO26s (E)</span><span class="t"><span class="f r" style="--w:56.1%"></span></span><span class="v">0.561</span></div>
       <div class="bar" style="grid-template-columns:320px 1fr 110px"><span>Contours (A)</span><span class="t"><span class="f" style="--w:21.5%"></span></span><span class="v">0.215</span></div>
     </div>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:64px" data-step>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:64px" data-auto>
     <div class="rule"><div class="sc" style="font-size:24px;color:var(--muted)">smallest third</div><span class="num" style="font-size:72px">0.333</span></div>
     <div class="rule"><div class="sc" style="font-size:24px;color:var(--muted)">middle third</div><span class="num" style="font-size:72px">0.682</span></div>
     <div class="rule"><div class="sc" style="font-size:24px;color:var(--muted)">largest third</div><span class="num" style="font-size:72px">0.729</span></div>
@@ -307,11 +310,11 @@ p{margin:0}
   <div class="kicker">contour boxes, named by DINOv2 with a trained layer · 15 test pages</div>
   <h2>The detector <i>limits the system</i></h2>
   <div style="display:flex;align-items:center;gap:48px;margin-top:20px">
-    <div class="stat" data-step><span class="num">28%</span><span>of true signs are found</span></div>
-    <span style="font-size:72px;color:var(--muted)" data-step>×</span>
-    <div class="stat" data-step><span class="num">75%</span><span>of found signs are named right</span></div>
-    <span style="font-size:72px;color:var(--muted)" data-step>=</span>
-    <div class="stat" data-step><span class="num red">21%</span><span>recall of the whole chain</span></div>
+    <div class="stat" data-auto><span class="num">28%</span><span>of true signs are found</span></div>
+    <span style="font-size:72px;color:var(--muted)" data-auto>×</span>
+    <div class="stat" data-auto><span class="num">75%</span><span>of found signs are named right</span></div>
+    <span style="font-size:72px;color:var(--muted)" data-auto>=</span>
+    <div class="stat" data-auto><span class="num red">21%</span><span>recall of the whole chain</span></div>
   </div>
   <p class="lead" style="margin-top:72px;font-size:34px" data-step>End-to-end F1 <span class="mono">0.261</span> (Unas 0.491, MEH 0.216). A chain with YOLO and a fine-tuned classifier was not scored in time.</p>
   <div class="foot"><span>Exact values: found 0.284, named right 0.746, recall 0.212. Source: docs/report, pipeline table.</span><span></span></div>
@@ -327,8 +330,9 @@ p{margin:0}
       <p style="font-size:30px;line-height:1.45;color:var(--ink2)" data-step>The phone sends the photo over Wi-Fi to a server on a laptop. The server finds the signs, names each one and returns the boxes with their glossary text.</p>
       <p style="font-size:30px;line-height:1.45;color:var(--ink2)" data-step>Readers A (HOG + SVM) and D (DINOv2, fine-tuned) are served today. One page with contour boxes took 22 to 40 seconds on a laptop CPU.</p>
       <p class="red" style="font-size:30px" data-step>Gardiner sign identification only. No sentence translation.</p>
+      <p class="small" data-step>Server, glossary and the app's first screen: Track A · pipeline and classifier integration: Track E · screen design: Track C · demo model: Track D</p>
     </div>
-    <div class="phone" data-step>
+    <div class="phone" data-auto>
       <div class="top">unas_07 · 213 boxes</div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);padding:14px 20px;border-bottom:1px solid var(--rule)">
         <div><div class="mono" style="font-size:26px;font-weight:500">213</div><div class="small" style="font-size:15px">boxes</div></div>
@@ -346,6 +350,24 @@ p{margin:0}
   <div class="foot"><span>Mock built from backend/handoff/sample_responses (validation page unas_07).</span><span></span></div>
 </section>
 
+<section class="slide">
+  <div class="run"><span>successes and failures</span><span>00</span></div>
+  <div class="kicker">real test signs, real answers</div>
+  <h2 style="margin-bottom:28px">What it gets right, <i>and wrong</i></h2>
+  <div style="display:flex;gap:56px;align-items:flex-start">
+    <figure style="margin:0;display:flex;flex-direction:column;gap:10px" data-auto>
+      <img src="../../results/figures/d_examples_linear.png" alt="Test signs with the model's answers: eight right and eight wrong on the standard split, four right and four wrong on carved stone" style="width:900px;height:auto;border:1px solid var(--ink);background:#fff">
+      <figcaption class="small">DINOv2 frozen + linear layer (D), seed 0. Examples drawn at random with a fixed seed. results/figures/d_examples_linear.png</figcaption>
+    </figure>
+    <div style="flex:1;display:flex;flex-direction:column;gap:22px">
+      <div class="sc" style="font-size:22px;color:var(--muted)">most frequent mistakes · fine-tuned dinov2, p1</div>
+      <div class="bars" data-auto><div class="bar" style="grid-template-columns:200px 1fr 80px;font-size:26px"><span class="mono">N35 → N17</span><span class="t"><span class="f m" style="--w:100%"></span></span><span class="v" style="font-size:26px">23×</span></div><div class="bar" style="grid-template-columns:200px 1fr 80px;font-size:26px"><span class="mono">N5 → Aa1</span><span class="t"><span class="f m" style="--w:87%"></span></span><span class="v" style="font-size:26px">20×</span></div><div class="bar" style="grid-template-columns:200px 1fr 80px;font-size:26px"><span class="mono">Z1 → Q3</span><span class="t"><span class="f m" style="--w:57%"></span></span><span class="v" style="font-size:26px">13×</span></div><div class="bar" style="grid-template-columns:200px 1fr 80px;font-size:26px"><span class="mono">W17 → W18</span><span class="t"><span class="f m" style="--w:52%"></span></span><span class="v" style="font-size:26px">12×</span></div></div>
+      <p data-step style="font-size:28px;line-height:1.45">979 of 7,224 test signs are wrong. 298 of those mistakes are still a sign of the right Gardiner category.</p>
+      <p data-step style="font-size:28px;line-height:1.45">In the figure, many wrong answers are faint or blurred crops. On carved stone even the right answers often get low scores.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Sources: results/figures/d_examples_linear.png, results/figures/confusion_pairs.md</span><span></span></div>
+</section>
 <!-- 13 Takeaways -->
 <section class="slide">
   <div class="run"><span>what we learned</span><span>13</span></div>
@@ -358,6 +380,15 @@ p{margin:0}
   </div>
   <p class="small" style="margin-top:48px" data-step>Limits: Glyphnet not built; one chain scored end to end; settings chosen with one seed; detection scores rest on 15 test pages.</p>
   <div class="foot"><span>Source: docs/report, conclusions and limits.</span><span></span></div>
+</section>
+
+<section class="slide">
+  <div class="run"><span>references</span><span>00</span></div>
+  <div class="kicker">the papers behind the tracks</div>
+  <h2 style="margin-bottom:30px">References</h2>
+  <div style="display:flex;flex-direction:column;gap:20px"><div data-auto style="display:grid;grid-template-columns:70px 1fr 260px;gap:20px;align-items:baseline;border-top:1px solid var(--rule);padding-top:14px"><span class="mono red" style="font-size:26px">[1]</span><span style="font-size:27px;line-height:1.4">D. Fuentes-Jimenez et al., “The OCR-PT-CT project: Semi-automatic recognition of ancient Egyptian hieroglyphs based on metric learning,” <i>arXiv:2512.24197, 2025.</i></span><span class="sc" style="font-size:19px;color:var(--muted)">Track C</span></div><div data-auto style="display:grid;grid-template-columns:70px 1fr 260px;gap:20px;align-items:baseline;border-top:1px solid var(--rule);padding-top:14px"><span class="mono red" style="font-size:26px">[2]</span><span style="font-size:27px;line-height:1.4">M. Golyadkin et al., “MEH: A multi-style dataset and toolkit for advancing Egyptian hieroglyph recognition,” <i>ICCV, 2025.</i></span><span class="sc" style="font-size:19px;color:var(--muted)">Track E · MEH data</span></div><div data-auto style="display:grid;grid-template-columns:70px 1fr 260px;gap:20px;align-items:baseline;border-top:1px solid var(--rule);padding-top:14px"><span class="mono red" style="font-size:26px">[5]</span><span style="font-size:27px;line-height:1.4">M. Franken and J. C. van Gemert, “Automatic Egyptian hieroglyph recognition by retrieving images as texts,” <i>ACM Multimedia, 2013.</i></span><span class="sc" style="font-size:19px;color:var(--muted)">Track A · Unas data</span></div><div data-auto style="display:grid;grid-template-columns:70px 1fr 260px;gap:20px;align-items:baseline;border-top:1px solid var(--rule);padding-top:14px"><span class="mono red" style="font-size:26px">[6]</span><span style="font-size:27px;line-height:1.4">M. Golyadkin et al., “Evaluation of Egyptian hieroglyph classification across diverse writing styles,” <i>ACM Multimedia, 2025.</i></span><span class="sc" style="font-size:19px;color:var(--muted)">MMM data · P3</span></div><div data-auto style="display:grid;grid-template-columns:70px 1fr 260px;gap:20px;align-items:baseline;border-top:1px solid var(--rule);padding-top:14px"><span class="mono red" style="font-size:26px">[7]</span><span style="font-size:27px;line-height:1.4">M. Oquab et al., “DINOv2: Learning robust visual features without supervision,” <i>TMLR, 2024.</i></span><span class="sc" style="font-size:19px;color:var(--muted)">Track D</span></div><div data-auto style="display:grid;grid-template-columns:70px 1fr 260px;gap:20px;align-items:baseline;border-top:1px solid var(--rule);padding-top:14px"><span class="mono red" style="font-size:26px">[8]</span><span style="font-size:27px;line-height:1.4">A. Barucci et al., “A deep learning approach to ancient Egyptian hieroglyphs classification,” <i>IEEE Access, vol. 9, 2021.</i></span><span class="sc" style="font-size:19px;color:var(--muted)">Track B</span></div>
+  </div>
+  <div class="foot"><span>Numbering follows docs/references/README.md, where the links are. Full list in the report.</span><span></span></div>
 </section>
 
 <!-- 14 Thanks -->
@@ -385,7 +416,7 @@ const slope = [['DINOv2, fine-tuned (D)', .863, .588], ['ResNet-50, fine-tuned (
 document.getElementById('slope').innerHTML = slope.map(([n, a, b]) =>
   `<div class="bar"><span>${n}</span><span class="t"><span class="f m" style="--w:${a * 100}%;opacity:.45"></span><span class="f r" style="--w:${b * 100}%"></span></span>` +
   `<span class="v">${b.toFixed(3)}</span></div>`).join('');
-document.getElementById('slope').setAttribute('data-step', '');
+document.getElementById('slope').setAttribute('data-auto', '');
 
 slides.forEach((el, i) => { const r = el.querySelector('.run span:last-child'); if (i > 0 && r) r.textContent = String(i + 1).padStart(2, '0'); });
 // HOG illustration: 8 x 8 cells, one stroke each, drawn in reading order
@@ -416,15 +447,17 @@ function show(i, s) {
   cur = Math.max(0, Math.min(slides.length - 1, i));
   const all = steps(cur);
   step = Math.max(0, Math.min(all.length, s));
-  slides.forEach((el, k) => el.classList.toggle('on', k === cur));
+  slides.forEach((el, k) => { el.classList.toggle('on', k === cur); el.classList.remove('play'); });
+  slides[cur].querySelectorAll('[data-auto]').forEach((el, k) => el.style.setProperty('--d', (0.25 + k * 0.18) + 's'));
+  void slides[cur].offsetWidth; slides[cur].classList.add('play');
+  const me = cur; vis(false); setTimeout(() => { if (cur === me) vis(true); }, reduce ? 0 : 900);
   all.forEach((el, k) => el.classList.toggle('shown', k < step));
   slides[cur].querySelectorAll('[data-count]').forEach(countUp);
-  vis(step > 0);
   document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
   history.replaceState(null, '', `#${cur + 1}.${step}`);
 }
-function next() { const n = steps(cur).length; if (step < n) { step++; steps(cur).forEach((el, k) => el.classList.toggle('shown', k < step)); vis(step > 0); history.replaceState(null, '', `#${cur + 1}.${step}`); } else if (cur < slides.length - 1) show(cur + 1, 0); }
-function prev() { if (step > 0) { step--; steps(cur).forEach((el, k) => el.classList.toggle('shown', k < step)); vis(step > 0); history.replaceState(null, '', `#${cur + 1}.${step}`); } else if (cur > 0) show(cur - 1, steps(cur - 1).length); }
+function next() { const n = steps(cur).length; if (step < n) { step++; steps(cur).forEach((el, k) => el.classList.toggle('shown', k < step)); history.replaceState(null, '', `#${cur + 1}.${step}`); } else if (cur < slides.length - 1) show(cur + 1, 0); }
+function prev() { if (step > 0) { step--; steps(cur).forEach((el, k) => el.classList.toggle('shown', k < step)); history.replaceState(null, '', `#${cur + 1}.${step}`); } else if (cur > 0) show(cur - 1, steps(cur - 1).length); }
 
 addEventListener('keydown', e => {
   if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
@@ -440,7 +473,7 @@ const [hs, hp] = location.hash.slice(1).split('.').map(Number);
 show((hs || 1) - 1, hp || 0);
 
 // print and PDF: every step shown, final numbers
-function preparePrint() { document.querySelectorAll('[data-count]').forEach(el => el.textContent = (+el.dataset.count).toLocaleString('en-US')); space(true); document.querySelectorAll('.vis').forEach(v => v.classList.add('go')); }
+function preparePrint() { slides.forEach(el => el.classList.add('play')); document.querySelectorAll('[data-count]').forEach(el => el.textContent = (+el.dataset.count).toLocaleString('en-US')); space(true); document.querySelectorAll('.vis').forEach(v => v.classList.add('go')); }
 addEventListener('beforeprint', preparePrint);
 window.preparePrint = preparePrint;
 </script>
