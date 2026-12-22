@@ -1,0 +1,143 @@
+{
+  "evaluation": "Track A HOG-SVM vs Track D Fine-Tuned DINOv2 \u2014 validation-only comparative evaluation",
+  "environment": {
+    "device": "CPU (both classifiers; no GPU timing comparison)",
+    "note": "inference time = model.forward on CPU; load time separate. Not compared CPU-vs-GPU."
+  },
+  "protocol_classifier_only": {
+    "eligible_set": "detections matched to GT at IoU>=0.5 (pipeline.matching one-to-one per image) AND valid non-UNKNOWN canonical-817 GT label",
+    "n_matched_pairs": 1565,
+    "n_matched_unknown_gt_excluded": 23,
+    "n_scorable_crops": 1542,
+    "n_missing_crop_files": 0,
+    "matching_counts": {
+      "tp": 1565,
+      "fp": 11117,
+      "fn": 892
+    },
+    "shared_class_only": {
+      "n": 1521,
+      "excluded_unshared": 21,
+      "hog_svm": {
+        "n": 1521,
+        "correct": 1184,
+        "top1": 0.7784352399737016,
+        "macro_p": 0.4383240092968943,
+        "macro_r": 0.44762362379830295,
+        "macro_f1": 0.42410253290263145,
+        "weighted_p": 0.7784352399737016,
+        "weighted_r": 0.7784352399737016,
+        "weighted_f1": 0.7709036145098012
+      },
+      "dino_ft": {
+        "n": 1521,
+        "correct": 1356,
+        "top1": 0.8915187376725838,
+        "macro_p": 0.670491071433065,
+        "macro_r": 0.664695085355649,
+        "macro_f1": 0.654986619301386,
+        "weighted_p": 0.8915187376725838,
+        "weighted_r": 0.8915187376725838,
+        "weighted_f1": 0.8851432735768181
+      }
+    }
+  },
+  "classifier_only_full": {
+    "hog_svm": {
+      "n": 1542,
+      "correct": 1184,
+      "top1": 0.767833981841764,
+      "macro_p": 0.39193409710275867,
+      "macro_r": 0.4078732633837818,
+      "macro_f1": 0.38322143556309873,
+      "weighted_p": 0.767833981841764,
+      "weighted_r": 0.767833981841764,
+      "weighted_f1": 0.7574641348909477,
+      "coverage_in_model_classes": 1.0,
+      "classes": 259
+    },
+    "dino_ft": {
+      "n": 1542,
+      "correct": 1356,
+      "top1": 0.8793774319066148,
+      "macro_p": 0.5919525293693361,
+      "macro_r": 0.5965910807085538,
+      "macro_f1": 0.5820685150848534,
+      "weighted_p": 0.8793774319066148,
+      "weighted_r": 0.8793774319066148,
+      "weighted_f1": 0.8706853497346587,
+      "coverage_in_model_classes": 1.0,
+      "classes": 244
+    },
+    "hog_svm_load_infer_seconds": {
+      "load": 0.06142740001087077,
+      "inference": 2.469765499990899
+    },
+    "dino_ft_load_infer_seconds": {
+      "load": 1.3000340999860782,
+      "inference": 139.72178429999622
+    }
+  },
+  "protocol_e2e": {
+    "pipeline": "pipeline.e2e.run_pipeline (existing integrated pipeline), frozen YOLO val detections, 10 val pages",
+    "n_detections": 12682,
+    "n_gt": 2457,
+    "correct_definition": "detection matched to GT IoU>=0.5 (one-to-one) AND predicted Gardiner == GT Gardiner"
+  },
+  "e2e": {
+    "hog-svm": {
+      "n_detections": 12682,
+      "n_classified": 12681,
+      "n_matched_to_gt": 1565,
+      "n_correct_e2e": 856,
+      "n_matched_but_wrong_or_unclassified": 709,
+      "n_unmatched_detections_fp": 11117,
+      "n_unmatched_gt_fn": 892,
+      "n_crop_or_status_errors": 1,
+      "n_no_prediction": 1,
+      "pipeline_wall_seconds": 68.08171570001286
+    },
+    "dino-ft": {
+      "n_detections": 12682,
+      "n_classified": 12681,
+      "n_matched_to_gt": 1565,
+      "n_correct_e2e": 1289,
+      "n_matched_but_wrong_or_unclassified": 276,
+      "n_unmatched_detections_fp": 11117,
+      "n_unmatched_gt_fn": 892,
+      "n_crop_or_status_errors": 1,
+      "n_no_prediction": 1,
+      "pipeline_wall_seconds": 881.7582682000066
+    }
+  },
+  "e2e_aggregate": {
+    "hog-svm": {
+      "precision": 0.06749724018293644,
+      "recall": 0.3483923483923484,
+      "f1": 0.1130854085474602,
+      "n_correct": 856,
+      "n_detections": 12682,
+      "n_gt": 2457
+    },
+    "dino-ft": {
+      "precision": 0.10164011985491248,
+      "recall": 0.5246235246235246,
+      "f1": 0.17028865843186472,
+      "n_correct": 1289,
+      "n_detections": 12682,
+      "n_gt": 2457
+    }
+  },
+  "checkpoints": {
+    "hog_svm": "models/classical/a_hog-svm_p1_seed0.joblib",
+    "dino_ft": "models/track-d-demo-model/track-d-demo-model/d_dinov2-small-ft_p1_seed0.pt",
+    "dino_backbone_revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056"
+  },
+  "fairness_notes": [
+    "Both models share an identical 751-class set (0 diff).",
+    "19 GT classes / 21 crops are in neither model's 751 (excluded from shared-only; they are guaranteed errors for both).",
+    "23 matched pairs have UNKNOWN GT label (counted, excluded from metrics, not silently discarded).",
+    "No GT labels used as classifier inputs; same crops for both; same matching; same averaging.",
+    "HOG temperature-softmax not claimed empirically calibrated; DINO softmax not a calibrated reject score; both always-predict (no rejection)."
+  ]
+}
