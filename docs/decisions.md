@@ -247,3 +247,11 @@ Assembled by the Track D member, because the Track B member, who owns the report
 - **Unverified.** The references to standard methods and libraries and to Gardiner's grammar were written from memory and are not yet checked against the publications. The affiliation line and the spelling of the names (taken from Git) are not confirmed.
 - **What it says that is not done.** Glyphnet is not implemented. The demo application and the glossary are not in the repository. Only one pipeline is scored end to end, with the contour sign finder and the frozen linear layer. The YOLO test numbers come from Track E's own evaluation files in `results/phase5/recovery/`.
 - **Depends on** the pull request with the fine-tuned DINOv2 and the confusion tables: the report reads its table and three figures from `results/figures/`.
+
+### 2026-12-22: One model file in Git, as an exception
+
+Decided by the Track D member, who owns the repository. **This is an exception to rule 6 of GUIDELINES.md (no model weights in Git)**, made so that the member who builds the demo can get the classifier without training it. This log has no link to a shared drive for weights.
+
+- **What.** `models/track-d-demo-model.zip` (79 MB), force-added past `.gitignore`. It holds the fine-tuned DINOv2 checkpoint of P1, seed 0 (`d_dinov2-small-ft_p1_seed0.pt`, the file written by `scripts/finetune_dinov2.py`), `class_mapping.json` (output number to Gardiner code, 751 classes), `preprocessing.json`, the project's `labels.json`, a README and `check.json` with the size and SHA-256 of the checkpoint.
+- **Checked.** Loaded with `FineTunedDinoClassifier`, the packaged checkpoint gives the label of `results/predictions/d_dinov2-small-ft_p1_seed0.csv` on 199 of 200 test crops drawn at random.
+- **Cost.** The repository grows from about 24 MB to about 100 MB, and the file stays in the history even if it is deleted later. No other weights are added, and the rule stands for everything else.
