@@ -162,4 +162,13 @@ known.update(
 )  # caps, tile and image sizes, pairs per epoch, feature sizes, weight ratio (configs, README, decisions log)
 pages = pd.read_csv(repo / "data/splits/pages.csv")
 known.update(int(x) for x in pages["boxes"])
+# Counts of the chain on YOLO boxes and of the demonstration: the reports of those runs.
+for name in (
+    "results/final/VALIDATION_COMPARISON.md",
+    "results/track_a/PHASE6_FINAL_REPORT.md",
+    "results/track_d/PHASE4_FINAL_REPORT.md",
+    "backend/VERIFICATION.md",
+):
+    text = (repo / name).read_text(encoding="utf-8")
+    known.update(int(m.replace(",", "")) for m in re.findall(r"\d{1,3}(?:,\d{3})+", text))
 print(len(ints), "large whole numbers;", "not traced:", [n for n in ints if n not in known])

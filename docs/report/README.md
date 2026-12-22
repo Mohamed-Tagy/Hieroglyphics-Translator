@@ -1,12 +1,15 @@
 # Team report
 
-`report.pdf` is the report of the project (15 pages, IEEE conference layout). `report.tex` is its source.
+`report.pdf` is the report of the project (16 pages, IEEE conference layout). `report.tex` is its source.
 
-**Status: draft for the team to check.** It was assembled by the Track D member on 21 December 2026, because the Track B member, who owns the report, is ill. Before it counts as final:
+**Status on 22 December 2026.** The report was assembled by the Track D member, because the Track B member, who owns the report, was ill. It covers every part the course asks for, and since 22 December also the chain as one function, the demo server, the phone app and the sign descriptions (Section III-F).
 
-- Tracks A, B, C and E read the paragraphs about their own model and correct them. They were written from the code, the configs and the decisions log, not by the members themselves.
+Still open:
+
+- Tracks A, B, C and E read the paragraphs about their own model and the demo and correct them. They were written from the code, the configs, the decisions log and the verification notes in `backend/`, not by the members themselves.
 - Everyone checks the spelling of their name on the first page, and the team checks the affiliation line.
-- The references to standard methods and libraries ([9] to [20]: HOG, scikit-learn, calibration, ResNet, ImageNet, AdamW, MobileNetV2, contrastive loss, Ultralytics, SAHI, COCO, PyTorch) and reference [1] (Gardiner's grammar) were written from memory. They are **unverified** until someone checks each against the publication. References [2] to [8], the papers the project is built on, follow the reading list in `docs/references/README.md`.
+
+References: [2] to [8], the papers the project is built on, follow the reading list in `docs/references/README.md`. References [1] and [9] to [21] (Gardiner's grammar, HOG, scikit-learn, calibration, ResNet, ImageNet, AdamW, MobileNetV2, contrastive loss, Ultralytics, SAHI, COCO, PyTorch, the Unicode file) were compared on 22 December 2026 with the record of the publisher, the proceedings or a library catalogue: authors, title, venue and year. One entry was corrected (the 1957 edition of Gardiner's grammar was published in London by Oxford University Press for the Griffith Institute). The papers themselves were not read again for this check.
 
 ## How to build it
 
@@ -42,3 +45,5 @@ It prints the decimals and the large whole numbers it could not find in a result
 `python docs/report/make_figures.py docs/report/figures` redraws the figures of the first five rows. It also writes PNG copies and wide versions that the report does not use; only the files named above are committed.
 
 The table of all tracks is `results/figures/all_tracks_table.tex`, written by `scripts/make_results_assets.py`.
+
+Fig. 6 (the demo) is drawn in `report.tex` itself. The counts of Section III-F and of the chain on YOLO boxes come from `backend/VERIFICATION.md`, `backend/handoff/sample_responses/` and `results/final/VALIDATION_COMPARISON.md` (Track E's validation run of the chain); `check_numbers.py` reads these reports and those in `results/track_a/` and `results/track_d/`.
