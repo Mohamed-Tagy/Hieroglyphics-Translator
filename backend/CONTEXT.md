@@ -1,6 +1,7 @@
 # Hieroglyph recognition demo | Windows to macOS
 
 **Status at planning handoff** The student selected Option A. At that point no HTTP service, container, real API responses or mobile app had been verified. The Windows implementation and test evidence are now recorded in [VERIFICATION.md](VERIFICATION.md). The defense walkthrough comes after the demo.
+**Status** Planning handoff only. No HTTP service, container, real API responses or mobile app have been verified by this package. The student selected Option A. The defense walkthrough comes after the demo.
 
 ## Start here
 
