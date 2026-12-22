@@ -1,0 +1,18 @@
+{
+  "split": "val",
+  "track": "d",
+  "data_tag": "data-v1",
+  "detector": "yolo26s-baseline",
+  "classifier": "dinov2-small-linear",
+  "classifier_kind": "linear",
+  "detections": {
+    "val": "results/predictions/det_yolo26s_unsliced-val.json"
+  },
+  "checkpoint": "models/transformer/d_dinov2-small-linear_p1_seed0.pt",
+  "min_score": 0.25,
+  "n_detections": 12682,
+  "n_below_min_score": 9929,
+  "n_off_page": 0,
+  "n_written": 2753,
+  "num_pages": 10
+}

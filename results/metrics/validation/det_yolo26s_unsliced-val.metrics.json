@@ -1,0 +1,355 @@
+{
+  "predictions_path": "D:\\Studies\\Computer-Vision\\Project\\Hieroglyphics-Translator\\results\\predictions\\det_yolo26s_unsliced-val.json",
+  "predictions_sha256": "07ec5f12155f2e133a683f09a9f81e4d54b396f8b196e547e431242729dee9be",
+  "split": "val",
+  "gt_path": "D:\\Studies\\Computer-Vision\\Project\\Hieroglyphics-Translator\\data\\splits\\pages_val.json",
+  "maxDets": [
+    100,
+    1000,
+    3000
+  ],
+  "ap_max_dets": 3000,
+  "AP_maxDets100": 0.085152,
+  "total_predictions": 12682,
+  "max_predictions_per_image": 2447,
+  "pages_at_max_dets_cap": 0,
+  "cap_warning": false,
+  "coco_metrics": {
+    "AP": 0.14756,
+    "AP50": 0.380177,
+    "AP75": 0.093344,
+    "AP_small": 0.075029,
+    "AP_medium": 0.20797,
+    "AP_large": 0.063574,
+    "AR_100": 0.114042,
+    "AR_1000": 0.280383,
+    "AR_3000": 0.29243,
+    "AR_small": 0.165501,
+    "AR_medium": 0.395171,
+    "AR_large": 0.292308
+  },
+  "macro_per_page_ap50": 0.436943,
+  "macro_per_page_ap50_note": "Unweighted arithmetic mean of per-page AP50 over pages with n_gt > 0 and a finite AP50 (10 pages). 0 zero-GT page(s) excluded: []. 0 page(s) with n_gt > 0 but no valid AP50 excluded.",
+  "macro_per_page_ap50_detail": {
+    "macro_per_page_ap50": 0.436943,
+    "n_pages_in_input": 10,
+    "n_pages_in_mean": 10,
+    "n_pages_excluded_zero_gt": 0,
+    "zero_gt_image_ids": [],
+    "n_pages_excluded_invalid_ap": 0,
+    "note": "Unweighted arithmetic mean of per-page AP50 over pages with n_gt > 0 and a finite AP50 (10 pages). 0 zero-GT page(s) excluded: []. 0 page(s) with n_gt > 0 but no valid AP50 excluded."
+  },
+  "n_pages_excluded_zero_gt": 0,
+  "without_largest_pages": {
+    "excluded_image_ids": [
+      3,
+      50
+    ],
+    "n_pages_remaining": 8,
+    "AP": 0.18263,
+    "AP50": 0.403329,
+    "AP75": 0.14128,
+    "n_gt_remaining": 1124,
+    "n_gt_excluded": 1333,
+    "macro_per_page_ap50": {
+      "macro_per_page_ap50": 0.432026,
+      "n_pages_in_input": 8,
+      "n_pages_in_mean": 8,
+      "n_pages_excluded_zero_gt": 0,
+      "zero_gt_image_ids": [],
+      "n_pages_excluded_invalid_ap": 0,
+      "note": "Unweighted arithmetic mean of per-page AP50 over pages with n_gt > 0 and a finite AP50 (8 pages). 0 zero-GT page(s) excluded: []. 0 page(s) with n_gt > 0 but no valid AP50 excluded."
+    },
+    "note": "Excluded from BOTH predictions and ground truth, same evaluator settings (maxDets=[100, 1000, 3000], statistics at maxdet index 2)."
+  },
+  "by_source": {
+    "meh": {
+      "n_pages": 9,
+      "n_gt": 2002,
+      "AP": 0.122487,
+      "AP50": 0.296385,
+      "AP_maxDets100": 0.081994
+    },
+    "unas": {
+      "n_pages": 1,
+      "n_gt": 455,
+      "AP": 0.267111,
+      "AP50": 0.738577,
+      "AP_maxDets100": 0.097762
+    }
+  },
+  "size_terciles": {
+    "p33": 594.0,
+    "p66": 1408.0,
+    "small": {
+      "n_gt": 517,
+      "AP": 0.04737,
+      "AP50": 0.152982
+    },
+    "medium": {
+      "n_gt": 896,
+      "AP": 0.104973,
+      "AP50": 0.287356
+    },
+    "large": {
+      "n_gt": 1044,
+      "AP": 0.234443,
+      "AP50": 0.576682
+    }
+  },
+  "per_page_diagnostic": [
+    {
+      "image_id": 3,
+      "file_name": "unas/unas_07.jpg",
+      "source": "unas",
+      "n_gt": 455,
+      "n_pred": 2447,
+      "AP50": 0.738577
+    },
+    {
+      "image_id": 15,
+      "file_name": "meh/meh_132.png",
+      "source": "meh",
+      "n_gt": 191,
+      "n_pred": 2085,
+      "AP50": 0.588689
+    },
+    {
+      "image_id": 20,
+      "file_name": "meh/meh_26.png",
+      "source": "meh",
+      "n_gt": 123,
+      "n_pred": 1562,
+      "AP50": 0.231179
+    },
+    {
+      "image_id": 22,
+      "file_name": "meh/meh_294.png",
+      "source": "meh",
+      "n_gt": 20,
+      "n_pred": 335,
+      "AP50": 0.306458
+    },
+    {
+      "image_id": 23,
+      "file_name": "meh/meh_295.png",
+      "source": "meh",
+      "n_gt": 260,
+      "n_pred": 820,
+      "AP50": 0.49083
+    },
+    {
+      "image_id": 27,
+      "file_name": "meh/meh_301.png",
+      "source": "meh",
+      "n_gt": 47,
+      "n_pred": 444,
+      "AP50": 0.780354
+    },
+    {
+      "image_id": 42,
+      "file_name": "meh/meh_68_2.png",
+      "source": "meh",
+      "n_gt": 282,
+      "n_pred": 1555,
+      "AP50": 0.682168
+    },
+    {
+      "image_id": 50,
+      "file_name": "meh/meh_77.png",
+      "source": "meh",
+      "n_gt": 878,
+      "n_pred": 1942,
+      "AP50": 0.17464
+    },
+    {
+      "image_id": 55,
+      "file_name": "meh/meh_89.png",
+      "source": "meh",
+      "n_gt": 164,
+      "n_pred": 880,
+      "AP50": 0.289551
+    },
+    {
+      "image_id": 57,
+      "file_name": "meh/meh_95.png",
+      "source": "meh",
+      "n_gt": 37,
+      "n_pred": 612,
+      "AP50": 0.08698
+    }
+  ],
+  "operating_points": [
+    {
+      "threshold": 0.05,
+      "tp": 1481,
+      "fp": 4952,
+      "fn": 976,
+      "precision": 0.230219,
+      "recall": 0.602768,
+      "f1": 0.333183
+    },
+    {
+      "threshold": 0.1,
+      "tp": 1401,
+      "fp": 3200,
+      "fn": 1056,
+      "precision": 0.304499,
+      "recall": 0.570208,
+      "f1": 0.396996
+    },
+    {
+      "threshold": 0.15,
+      "tp": 1318,
+      "fp": 2493,
+      "fn": 1139,
+      "precision": 0.345841,
+      "recall": 0.536427,
+      "f1": 0.420549
+    },
+    {
+      "threshold": 0.2,
+      "tp": 1237,
+      "fp": 1997,
+      "fn": 1220,
+      "precision": 0.382498,
+      "recall": 0.50346,
+      "f1": 0.434721
+    },
+    {
+      "threshold": 0.25,
+      "tp": 1160,
+      "fp": 1593,
+      "fn": 1297,
+      "precision": 0.421359,
+      "recall": 0.47212,
+      "f1": 0.445298
+    },
+    {
+      "threshold": 0.3,
+      "tp": 1052,
+      "fp": 1261,
+      "fn": 1405,
+      "precision": 0.454821,
+      "recall": 0.428164,
+      "f1": 0.44109
+    },
+    {
+      "threshold": 0.35,
+      "tp": 937,
+      "fp": 909,
+      "fn": 1520,
+      "precision": 0.507584,
+      "recall": 0.381359,
+      "f1": 0.43551
+    },
+    {
+      "threshold": 0.4,
+      "tp": 804,
+      "fp": 644,
+      "fn": 1653,
+      "precision": 0.555249,
+      "recall": 0.327228,
+      "f1": 0.41178
+    },
+    {
+      "threshold": 0.45,
+      "tp": 673,
+      "fp": 390,
+      "fn": 1784,
+      "precision": 0.633114,
+      "recall": 0.273911,
+      "f1": 0.382386
+    },
+    {
+      "threshold": 0.5,
+      "tp": 554,
+      "fp": 216,
+      "fn": 1903,
+      "precision": 0.719481,
+      "recall": 0.225478,
+      "f1": 0.343353
+    },
+    {
+      "threshold": 0.55,
+      "tp": 409,
+      "fp": 103,
+      "fn": 2048,
+      "precision": 0.798828,
+      "recall": 0.166463,
+      "f1": 0.275514
+    },
+    {
+      "threshold": 0.6,
+      "tp": 282,
+      "fp": 52,
+      "fn": 2175,
+      "precision": 0.844311,
+      "recall": 0.114774,
+      "f1": 0.202078
+    },
+    {
+      "threshold": 0.65,
+      "tp": 191,
+      "fp": 24,
+      "fn": 2266,
+      "precision": 0.888372,
+      "recall": 0.077737,
+      "f1": 0.142964
+    },
+    {
+      "threshold": 0.7,
+      "tp": 111,
+      "fp": 8,
+      "fn": 2346,
+      "precision": 0.932773,
+      "recall": 0.045177,
+      "f1": 0.08618
+    },
+    {
+      "threshold": 0.75,
+      "tp": 63,
+      "fp": 3,
+      "fn": 2394,
+      "precision": 0.954545,
+      "recall": 0.025641,
+      "f1": 0.049941
+    },
+    {
+      "threshold": 0.8,
+      "tp": 38,
+      "fp": 2,
+      "fn": 2419,
+      "precision": 0.95,
+      "recall": 0.015466,
+      "f1": 0.030437
+    },
+    {
+      "threshold": 0.85,
+      "tp": 16,
+      "fp": 0,
+      "fn": 2441,
+      "precision": 1.0,
+      "recall": 0.006512,
+      "f1": 0.01294
+    },
+    {
+      "threshold": 0.9,
+      "tp": 0,
+      "fp": 0,
+      "fn": 2457,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  ],
+  "f1_optimal_operating_point": {
+    "threshold": 0.25,
+    "tp": 1160,
+    "fp": 1593,
+    "fn": 1297,
+    "precision": 0.421359,
+    "recall": 0.47212,
+    "f1": 0.445298
+  }
+}

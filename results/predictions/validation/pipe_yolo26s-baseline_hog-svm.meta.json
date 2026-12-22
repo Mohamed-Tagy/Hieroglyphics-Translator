@@ -1,0 +1,18 @@
+{
+  "split": "val",
+  "track": "d",
+  "data_tag": "data-v1",
+  "detector": "yolo26s-baseline",
+  "classifier": "hog-svm",
+  "classifier_kind": "hog-svm",
+  "detections": {
+    "val": "results/predictions/det_yolo26s_unsliced-val.json"
+  },
+  "checkpoint": "models/classical/a_hog-svm_p1_seed0.joblib",
+  "min_score": 0.25,
+  "n_detections": 12682,
+  "n_below_min_score": 9929,
+  "n_off_page": 0,
+  "n_written": 2753,
+  "num_pages": 10
+}
