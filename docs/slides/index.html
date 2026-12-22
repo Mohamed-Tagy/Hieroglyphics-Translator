@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The sign finder · CSE 429</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Spectral+SC:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Egyptian+Hieroglyphs&display=swap" rel="stylesheet">
+<!--
+  One-file slide deck. Open in a browser. Keys: → / space next, ← back, N notes, F full screen.
+  Every number comes from docs/decisions.md, results/figures/all_tracks_table.md or docs/report/report.tex.
+-->
+<style>
+:root{
+  --paper:#efe8d8;--raised:#fbf8f1;--sunk:#e6ddc8;--ink:#1b1814;--ink2:#3a352d;--muted:#4e483f;
+  --rubric:#a3301e;--deep:#6e1d11;--wash:rgba(163,48,30,.2);--doubt:#5e5a52;--rule:#c9bfa9;--track:#e4ddcd;
+  --serif:Spectral,Georgia,serif;--sc:'Spectral SC',Spectral,Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --glyph:'Noto Sans Egyptian Hieroglyphs','Segoe UI Historic',serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#15120f;overflow:hidden}
+body{font-family:var(--serif);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+.slide{position:absolute;inset:0;background:var(--paper);padding:96px 128px 88px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.run{position:absolute;left:128px;right:128px;top:40px;display:flex;justify-content:space-between;font:500 22px/1 var(--sc);letter-spacing:.12em;color:var(--muted)}
+.foot{position:absolute;left:128px;right:128px;bottom:36px;display:flex;justify-content:space-between;font:400 20px/1 var(--serif);font-style:italic;color:var(--muted)}
+h1{margin:0;font-weight:300;font-size:132px;line-height:.9;letter-spacing:-.02em}
+h2{margin:0 0 40px;font-weight:300;font-size:76px;line-height:1;letter-spacing:-.01em}
+h2 i,h1 i{font-weight:300}
+.kicker{font:500 26px/1 var(--sc);letter-spacing:.14em;color:var(--rubric);margin-bottom:22px}
+p{margin:0}
+.lead{font-size:38px;line-height:1.4;font-weight:300;color:var(--ink2);max-width:1400px}
+.red{color:var(--rubric)}
+.mono{font-family:var(--mono)}
+.sc{font-family:var(--sc);letter-spacing:.12em}
+.g{font-family:var(--glyph);line-height:1}
+.rule{border-top:3px double var(--ink);padding-top:18px}
+.small{font-size:24px;line-height:1.4;color:var(--muted);font-style:italic}
+
+/* build steps: hidden until the step is reached */
+[data-step]{opacity:0;transform:translateY(18px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+[data-step].shown{opacity:1;transform:none}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:22px}
+.bar{display:grid;grid-template-columns:440px 1fr 110px;gap:24px;align-items:center;font-size:30px}
+.bar .t{height:30px;background:var(--track);position:relative}
+.bar .f{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);transition:width 1s var(--ease)}
+.bar .f.r{background:var(--rubric)}
+.bar .f.m{background:var(--doubt)}
+.bar .v{font:500 30px/1 var(--mono);text-align:right}
+.shown .f,.slide.on .bars.auto .f{width:var(--w)}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:20px}
+.stagebox{border:1px solid var(--ink);background:var(--raised);padding:28px;min-height:330px;display:flex;flex-direction:column;gap:14px;position:relative}
+.stagebox .n{font:500 24px/1 var(--mono);color:var(--muted)}
+.stagebox h3{margin:0;font-weight:400;font-size:40px}
+.stagebox p{font-size:26px;line-height:1.4;color:var(--ink2)}
+.stagebox.shown{border-color:var(--rubric);box-shadow:8px 8px 0 var(--sunk)}
+.stagebox:not(:last-child)::after{content:"→";position:absolute;right:-26px;top:50%;transform:translate(50%,-50%);font-size:34px;color:var(--rubric)}
+
+/* counters */
+.num{font:500 96px/1 var(--mono)}
+.stat{display:flex;flex-direction:column;gap:10px}
+.stat span:last-child{font-size:28px;font-style:italic;color:var(--muted)}
+
+/* embedding demo (Track C) */
+.space{position:relative;width:760px;height:560px;background:var(--raised);border:1px solid var(--ink)}
+.dot{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;display:grid;place-items:center;font-family:var(--glyph);font-size:48px;border:1px solid var(--ink);background:var(--paper);transition:left 1.4s var(--ease),top 1.4s var(--ease),border-color .6s}
+.dot.c1{color:var(--rubric)}
+.trained .dot{border-color:var(--rubric)}
+.proto{position:absolute;width:280px;height:280px;margin:-140px 0 0 -140px;border:2px dashed var(--rubric);border-radius:50%;opacity:0;transition:opacity .8s ease .9s}
+.trained .proto{opacity:1}
+
+/* phone mock */
+.phone{width:400px;height:820px;border:2px solid var(--ink);background:var(--paper);box-shadow:14px 14px 0 var(--sunk);display:flex;flex-direction:column;overflow:hidden}
+.phone .top{height:64px;border-bottom:1px solid var(--ink);display:flex;align-items:center;padding:0 20px;font:500 18px/1 var(--sc);letter-spacing:.12em}
+
+/* notes */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#1b1814;color:#efe8d8;font:400 18px/1.5 var(--serif);padding:16px 24px;display:none;z-index:5}
+#notes.on{display:block}
+#count{position:fixed;right:14px;bottom:10px;color:#8a8275;font:400 13px/1 var(--mono);z-index:6}
+
+@media (prefers-reduced-motion: reduce){
+  [data-step]{transform:none!important;transition:opacity .3s ease}
+  .bar .f{transition:none}
+  .dot{transition:opacity .3s ease}
+  .proto{transition:opacity .3s ease}
+}
+
+.pnote{display:none}
+@media print{
+  @page{size:1920px 1320px;margin:0}
+  html,body{overflow:visible;background:#fff;height:auto}
+  #stage{position:static;transform:none!important;width:1920px;height:auto}
+  .slide{position:relative;inset:auto;height:1080px;opacity:1!important;visibility:visible!important;transition:none}
+  [data-step]{opacity:1!important;transform:none!important;transition:none!important}
+  .bar .f{width:var(--w)!important;transition:none!important}
+  .dot,.proto{transition:none!important}
+  .pnote{display:block;height:240px;padding:28px 128px;background:#fff;color:#1b1814;font:400 26px/1.45 var(--serif);border-top:3px double #1b1814;break-after:page;page-break-after:always}
+  .pnote b{font:500 20px/1 var(--sc);letter-spacing:.12em;color:#a3301e;display:block;margin-bottom:10px}
+  #notes,#count{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 Title -->
+<section class="slide" data-notes="Introduce the team and the one-line goal: find every hieroglyph in a picture and name it by its Gardiner code. Say early that it identifies signs and does not translate.">
+  <div class="run"><span>cse 429 · computer vision and pattern recognition</span><span>fall 2026</span></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:40px">
+    <div class="kicker">pyramid of unas · mmm · meh</div>
+    <h1>The sign <i>finder</i></h1>
+    <p class="lead">Finding Egyptian hieroglyphs in a picture and naming each one by its Gardiner code. <span class="red">It identifies signs. It does not translate them.</span></p>
+    <div class="g" style="font-size:120px;display:flex;gap:44px;color:var(--ink)">
+      <span data-step>𓅓</span><span data-step>𓇋</span><span data-step>𓈖</span><span data-step>𓋴</span><span data-step class="red">𓂋</span>
+    </div>
+  </div>
+  <div class="foot"><span>S. E. Elsayed (A) · H. Mohamed (B) · K. I. Shaheen (C) · M. Tagy (D) · Y. Sanafawy (E)</span><span>Instructor: Dr. Ahmed Gomaa</span></div>
+</section>
+
+<!-- 2 Task -->
+<section class="slide" data-notes="Walk through the four steps. Each lights up on a click. The glossary text is copied unchanged from Unicode's Unikemet file; nothing is generated.">
+  <div class="run"><span>the task</span><span>02</span></div>
+  <div class="kicker">picture in, named signs out</div>
+  <h2>Four steps from a photo <i>to a sign list</i></h2>
+  <div class="pipe">
+    <div class="stagebox" data-step><span class="n">1</span><h3>Picture</h3><p>A photo of a page or a wall, carved or painted.</p></div>
+    <div class="stagebox" data-step><span class="n">2</span><h3>Find the signs</h3><p>A detector puts a box around every sign. Contours (A) or YOLO (E).</p></div>
+    <div class="stagebox" data-step><span class="n">3</span><h3>Name each sign</h3><p>A classifier gives each box a Gardiner code, for example <span class="mono">G17</span>.</p></div>
+    <div class="stagebox" data-step><span class="n">4</span><h3>Look it up</h3><p><span class="g" style="font-size:44px">𓅓</span> <span class="mono">G17</span> · <i>An owl.</i> · sound <i>m</i><br><span class="small">Unicode Unikemet 16.0.0, unchanged</span></p></div>
+  </div>
+  <div class="foot"><span>The original proposal's translation and Tour Guide Mode were cut to this glossary (decisions log, 15 Dec).</span><span></span></div>
+</section>
+
+<!-- 3 Data -->
+<section class="slide" data-notes="Three public sources merged into one dataset with one set of splits for every track. Splits are by whole document, never by single sign, so the same page never appears in both train and test.">
+  <div class="run"><span>the data</span><span>03</span></div>
+  <div class="kicker">one unified dataset · data-v1</div>
+  <h2>Three sources, <i>one set of splits</i></h2>
+  <div style="display:flex;gap:96px;margin-bottom:56px">
+    <div class="stat"><span class="num" data-count="36245">0</span><span>signs</span></div>
+    <div class="stat"><span class="num" data-count="817">0</span><span>classes (Gardiner codes)</span></div>
+    <div class="stat"><span class="num" data-count="66">0</span><span>full pages for the detector</span></div>
+  </div>
+  <div class="bars auto">
+    <div class="bar"><span>Pyramid of Unas</span><span class="t"><span class="f r" style="--w:21%"></span></span><span class="v">4,210</span></div>
+    <div class="bar"><span>MMM, several writing styles</span><span class="t"><span class="f" style="--w:59.8%"></span></span><span class="v">11,985</span></div>
+    <div class="bar"><span>MEH</span><span class="t"><span class="f m" style="--w:100%"></span></span><span class="v">20,050</span></div>
+  </div>
+  <p class="small" style="margin-top:40px" data-step>Split by whole document, never by single sign. 414 signs are UNKNOWN and are never scored.</p>
+  <div class="foot"><span>Bars are to scale with MEH. Source: data/splits/summary.json, decisions log 16 Dec.</span><span></span></div>
+</section>
+
+<!-- 4 Tests -->
+<section class="slide" data-notes="P1 is the normal test. P3 is the hard one: train only on drawn and printed styles, test on photographed carved stone. The rare-sign question is answered inside P1 by grouping classes by how many training examples they have.">
+  <div class="run"><span>how we score</span><span>04</span></div>
+  <div class="kicker">one scoring script for every track</div>
+  <h2>Three questions <i>for every model</i></h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px">
+    <div class="rule" data-step><div class="sc" style="font-size:26px;color:var(--rubric)">p1 · standard</div><p style="font-size:34px;margin-top:14px">How well does it name signs from documents it has never seen?</p><p class="small" style="margin-top:12px">7,224 test signs</p></div>
+    <div class="rule" data-step><div class="sc" style="font-size:26px;color:var(--rubric)">p3 · new style</div><p style="font-size:34px;margin-top:14px">Trained on drawn and printed signs, can it read carved stone?</p><p class="small" style="margin-top:12px">1,214 test signs (MMM styles BAH, STN)</p></div>
+    <div class="rule" data-step><div class="sc" style="font-size:26px;color:var(--rubric)">rare signs</div><p style="font-size:34px;margin-top:14px">What about a sign seen only once in training?</p><p class="small" style="margin-top:12px">32 test signs whose class has one example</p></div>
+  </div>
+  <p class="lead" style="margin-top:56px;font-size:32px" data-step><b style="font-weight:600">Top-1</b>: share of signs named right. <b style="font-weight:600">Macro-F1</b>: the average over classes, so rare signs count as much as common ones.</p>
+  <div class="foot"><span>Settings are chosen on the validation split only.</span><span></span></div>
+</section>
+
+<!-- 5 Four families -->
+<section class="slide" data-notes="One sentence per family. Everyone should be able to explain all four at the poster.">
+  <div class="run"><span>the classifiers</span><span>05</span></div>
+  <div class="kicker">one model family per track</div>
+  <h2>Four ways <i>to name a sign</i></h2>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:36px 64px">
+    <div class="rule" data-step><span class="sc" style="font-size:24px;color:var(--muted)">a · classical</span><h3 style="margin:8px 0;font-weight:400;font-size:44px">HOG + SVM</h3><p style="font-size:28px;line-height:1.4;color:var(--ink2)">Measure which way the edges run in each part of the crop, then a linear SVM separates the classes. No deep learning.</p></div>
+    <div class="rule" data-step><span class="sc" style="font-size:24px;color:var(--muted)">b · cnn</span><h3 style="margin:8px 0;font-weight:400;font-size:44px">ResNet-50, fine-tuned</h3><p style="font-size:28px;line-height:1.4;color:var(--ink2)">Start from ImageNet weights, replace the last layer, train all 25 million weights on our signs.</p></div>
+    <div class="rule" data-step><span class="sc" style="font-size:24px;color:var(--rubric)">c · metric learning</span><h3 style="margin:8px 0;font-weight:400;font-size:44px">Siamese MobileNetV2</h3><p style="font-size:28px;line-height:1.4;color:var(--ink2)">Learn a space where the same sign lands close together, then name a crop by its nearest class average.</p></div>
+    <div class="rule" data-step><span class="sc" style="font-size:24px;color:var(--muted)">d · transformer</span><h3 style="margin:8px 0;font-weight:400;font-size:44px">DINOv2</h3><p style="font-size:28px;line-height:1.4;color:var(--ink2)">A vision transformer pretrained without labels. Used frozen with a trained layer, then fully fine-tuned.</p></div>
+  </div>
+  <div class="foot"><span>Glyphnet, a second CNN in the plan, was not implemented.</span><span></span></div>
+</section>
+
+<!-- 6 Track C -->
+<section class="slide" data-notes="Click once: training pulls copies of the same sign together and pushes different signs apart, past a margin of 0.5 on cosine similarity. The dashed circles are class prototypes: the average embedding of each class. A new sign gets the class of the nearest prototype. The dots are an illustration, not real embeddings.">
+  <div class="run"><span>track c · metric learning</span><span>06</span></div>
+  <div class="kicker">learn a space, not a list of classes</div>
+  <div style="display:flex;gap:80px;align-items:flex-start">
+    <div style="flex:1;display:flex;flex-direction:column;gap:28px">
+      <h2 style="margin:0">Pull the same sign <i>together</i></h2>
+      <p style="font-size:30px;line-height:1.45;color:var(--ink2)">Pairs of crops, half the same sign and half different. A contrastive loss pulls a same-sign pair towards similarity 1 and pushes a different pair below 0.5. Each crop becomes 256 numbers.</p>
+      <div class="rule" data-step style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:56px">
+          <div class="stat"><span class="num" style="font-size:72px">0.686</span><span>top-1, P1</span></div>
+          <div class="stat"><span class="num" style="font-size:72px">0.415</span><span>macro-F1, P1</span></div>
+        </div>
+        <p class="small">One prototype per class and style, mean of 3 seeds.</p>
+      </div>
+      <p data-step style="font-size:28px;line-height:1.45">Training removes most of the style problem: one prototype per class costs D <span class="mono">0.106</span> macro-F1, but costs C only <span class="mono">0.010</span>.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="space" id="space">
+        <div class="proto" style="left:210px;top:190px"></div><div class="proto" style="left:550px;top:370px"></div>
+        <div class="dot c1" data-a="120,420" data-b="150,150">𓅓</div>
+        <div class="dot c1" data-a="610,120" data-b="270,160">𓅓</div>
+        <div class="dot c1" data-a="420,470" data-b="210,255">𓅓</div>
+        <div class="dot" data-a="260,140" data-b="490,330">𓈖</div>
+        <div class="dot" data-a="680,460" data-b="610,340">𓈖</div>
+        <div class="dot" data-a="300,320" data-b="550,435">𓈖</div>
+      </div>
+      <span class="small" id="spacecap">Before training: the same sign is scattered.</span>
+    </div>
+  </div>
+  <div class="foot"><span>Illustration, not real embeddings. Numbers: results/figures/all_tracks_table.md.</span><span></span></div>
+</section>
+
+<!-- 7 P1 results -->
+<section class="slide" data-notes="Fine-tuned networks lead. The frozen DINOv2 with a trained layer only equals HOG + SVM; fine-tuning the same network makes it the best model. The most-frequent-class baseline shows how far above chance everything is.">
+  <div class="run"><span>results · p1</span><span>07</span></div>
+  <div class="kicker">top-1 on the standard split, 7,224 test signs</div>
+  <h2>Fine-tuning <i>wins</i></h2>
+  <div class="bars" data-step>
+    <div class="bar"><span>DINOv2, fine-tuned (D)</span><span class="t"><span class="f r" style="--w:86.3%"></span></span><span class="v">0.863</span></div>
+    <div class="bar"><span>ResNet-50, fine-tuned (B)</span><span class="t"><span class="f" style="--w:81.5%"></span></span><span class="v">0.815</span></div>
+    <div class="bar"><span>HOG + SVM (A)</span><span class="t"><span class="f" style="--w:74.7%"></span></span><span class="v">0.747</span></div>
+    <div class="bar"><span>DINOv2 frozen + layer (D)</span><span class="t"><span class="f" style="--w:74.3%"></span></span><span class="v">0.743</span></div>
+    <div class="bar"><span>Siamese MobileNetV2 (C)</span><span class="t"><span class="f" style="--w:68.6%"></span></span><span class="v">0.686</span></div>
+    <div class="bar"><span>Most frequent class</span><span class="t"><span class="f m" style="--w:8.5%"></span></span><span class="v">0.085</span></div>
+  </div>
+  <p class="small" style="margin-top:36px" data-step>Macro-F1 in the same order: 0.738, 0.669, 0.603, 0.572, 0.415, 0.000. Three seeds where the table has them.</p>
+  <div class="foot"><span>Source: results/figures/all_tracks_table.md</span><span></span></div>
+</section>
+
+<!-- 8 P3 -->
+<section class="slide" data-notes="Every model drops sharply on carved stone it has never seen. The best model keeps about two thirds of its accuracy, every other model less than half.">
+  <div class="run"><span>results · p3</span><span>08</span></div>
+  <div class="kicker">trained on drawn and printed signs, tested on carved stone</div>
+  <h2>A new style <i>costs everyone</i></h2>
+  <div id="slope" style="display:flex;flex-direction:column;gap:26px;margin-top:10px">
+    <!-- rows filled by script: P1 then P3 top-1 -->
+  </div>
+  <p class="lead" style="margin-top:40px;font-size:32px" data-step>Best model: <span class="mono">0.863 → 0.588</span>. Every other model keeps less than half its P1 accuracy.</p>
+  <div class="foot"><span>Top-1, P1 (grey) and P3 (red). Source: results/figures/all_tracks_table.md</span><span></span></div>
+</section>
+
+<!-- 9 Rare signs -->
+<section class="slide" data-notes="On classes with a single training example nothing works well. This is the one group where metric learning is ahead, but it rests on 32 signs.">
+  <div class="run"><span>results · rare signs</span><span>09</span></div>
+  <div class="kicker">classes with one training example · 32 test signs</div>
+  <h2>One example <i>is not enough</i></h2>
+  <div class="bars" data-step>
+    <div class="bar" style="grid-template-columns:440px 1fr 210px"><span>Siamese models (C)</span><span class="t"><span class="f r" style="--w:16.7%"></span></span><span class="v" style="font-size:26px">0.115–0.167</span></div>
+    <div class="bar" style="grid-template-columns:440px 1fr 210px"><span>ResNet-50, fine-tuned (B)</span><span class="t"><span class="f" style="--w:8.3%"></span></span><span class="v">0.083</span></div>
+    <div class="bar" style="grid-template-columns:440px 1fr 210px"><span>DINOv2, fine-tuned (D)</span><span class="t"><span class="f" style="--w:8.3%"></span></span><span class="v">0.083</span></div>
+  </div>
+  <p class="lead" style="margin-top:56px;font-size:32px" data-step>Metric learning leads only here, and only on 32 signs. It trails on common signs: pairs were drawn evenly over crops, so frequent classes dominate training <span class="small">(likely reason, not tested)</span>.</p>
+  <div class="foot"><span>Top-1. Source: decisions log, 21 Dec.</span><span></span></div>
+</section>
+
+<!-- 10 Detector -->
+<section class="slide" data-notes="A trained YOLO detector finds far more signs than contours, but at its working threshold it still misses more than half, and small signs are the problem.">
+  <div class="run"><span>finding the signs</span><span>10</span></div>
+  <div class="kicker">detection on 15 test pages · AP50</div>
+  <h2>A trained detector <i>finds far more</i></h2>
+  <div style="display:flex;gap:96px">
+    <div style="flex:1" class="bars" data-step>
+      <div class="bar" style="grid-template-columns:320px 1fr 110px"><span>YOLO26s (E)</span><span class="t"><span class="f r" style="--w:56.1%"></span></span><span class="v">0.561</span></div>
+      <div class="bar" style="grid-template-columns:320px 1fr 110px"><span>Contours (A)</span><span class="t"><span class="f" style="--w:21.5%"></span></span><span class="v">0.215</span></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:64px" data-step>
+    <div class="rule"><div class="sc" style="font-size:24px;color:var(--muted)">smallest third</div><span class="num" style="font-size:72px">0.333</span></div>
+    <div class="rule"><div class="sc" style="font-size:24px;color:var(--muted)">middle third</div><span class="num" style="font-size:72px">0.682</span></div>
+    <div class="rule"><div class="sc" style="font-size:24px;color:var(--muted)">largest third</div><span class="num" style="font-size:72px">0.729</span></div>
+  </div>
+  <p class="small" style="margin-top:28px" data-step>At its working threshold YOLO has precision 0.779 and recall 0.449: what it marks is usually a sign, but it misses more than half.</p>
+  <div class="foot"><span>Source: docs/report (detector table, Track E's evaluation files)</span><span></span></div>
+</section>
+
+<!-- 11 Pipeline -->
+<section class="slide" data-notes="One chain was scored end to end: contour boxes named by the frozen DINOv2 layer. Recall is the product of the two steps. The classifier is fine; finding the signs is the weak step.">
+  <div class="run"><span>the whole chain</span><span>11</span></div>
+  <div class="kicker">contour boxes, named by DINOv2 with a trained layer · 15 test pages</div>
+  <h2>The detector <i>limits the system</i></h2>
+  <div style="display:flex;align-items:center;gap:48px;margin-top:20px">
+    <div class="stat" data-step><span class="num">28%</span><span>of true signs are found</span></div>
+    <span style="font-size:72px;color:var(--muted)" data-step>×</span>
+    <div class="stat" data-step><span class="num">75%</span><span>of found signs are named right</span></div>
+    <span style="font-size:72px;color:var(--muted)" data-step>=</span>
+    <div class="stat" data-step><span class="num red">21%</span><span>recall of the whole chain</span></div>
+  </div>
+  <p class="lead" style="margin-top:72px;font-size:34px" data-step>End-to-end F1 <span class="mono">0.261</span> (Unas 0.491, MEH 0.216). A chain with YOLO and a fine-tuned classifier was not scored in time.</p>
+  <div class="foot"><span>Exact values: found 0.284, named right 0.746, recall 0.212. Source: docs/report, pipeline table.</span><span></span></div>
+</section>
+
+<!-- 12 Demo -->
+<section class="slide" data-notes="The demo is a phone app talking to a server on a laptop over Wi-Fi. Show it live if the server is up. The numbers on the mock come from a recorded run on validation page unas_07.">
+  <div class="run"><span>the demo</span><span>12</span></div>
+  <div style="display:flex;gap:96px;align-items:center;flex:1">
+    <div style="flex:1;display:flex;flex-direction:column;gap:30px">
+      <div class="kicker" style="margin:0">kemet · phone app + laptop server</div>
+      <h2 style="margin:0">Point a phone <i>at a wall</i></h2>
+      <p style="font-size:30px;line-height:1.45;color:var(--ink2)" data-step>The phone sends the photo over Wi-Fi to a server on a laptop. The server finds the signs, names each one and returns the boxes with their glossary text.</p>
+      <p style="font-size:30px;line-height:1.45;color:var(--ink2)" data-step>Readers A (HOG + SVM) and D (DINOv2, fine-tuned) are served today. One page with contour boxes took 22 to 40 seconds on a laptop CPU.</p>
+      <p class="red" style="font-size:30px" data-step>Gardiner sign identification only. No sentence translation.</p>
+    </div>
+    <div class="phone" data-step>
+      <div class="top">unas_07 · 213 boxes</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);padding:14px 20px;border-bottom:1px solid var(--rule)">
+        <div><div class="mono" style="font-size:26px;font-weight:500">213</div><div class="small" style="font-size:15px">boxes</div></div>
+        <div><div class="mono" style="font-size:26px;font-weight:500">213</div><div class="small" style="font-size:15px">named</div></div>
+        <div><div class="mono" style="font-size:26px;font-weight:500">25.7 s</div><div class="small" style="font-size:15px">on the server</div></div>
+      </div>
+      <div style="flex:1;background:var(--sunk)"></div>
+      <div style="background:var(--raised);border-top:1px solid var(--ink);padding:20px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:18px;align-items:center"><span class="g" style="font-size:64px">𓋴</span><span class="mono" style="font-size:34px;font-weight:500">S29</span></div>
+        <div style="font-size:19px"><i>A folded piece of cloth.</i> Phonemogram, sound <i>s</i>.</div>
+        <div class="mono" style="font-size:16px;color:var(--muted)">Reader D 0.901 · box 0.849</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Mock built from backend/handoff/sample_responses (validation page unas_07).</span><span></span></div>
+</section>
+
+<!-- 13 Takeaways -->
+<section class="slide" data-notes="Three findings, then the honest limits.">
+  <div class="run"><span>what we learned</span><span>13</span></div>
+  <div class="kicker">findings</div>
+  <h2>What held, <i>and what did not</i></h2>
+  <div style="display:flex;flex-direction:column;gap:30px">
+    <p data-step style="font-size:36px;line-height:1.4"><span class="mono red">1</span>&nbsp; Adapting the network matters more than the network: frozen DINOv2 equals HOG (0.743 and 0.747); fine-tuned, it is the best model (0.863).</p>
+    <p data-step style="font-size:36px;line-height:1.4"><span class="mono red">2</span>&nbsp; Rare signs and a new writing style are not solved by any model. Metric learning helps a little on the rarest signs only.</p>
+    <p data-step style="font-size:36px;line-height:1.4"><span class="mono red">3</span>&nbsp; Finding the signs, not naming them, limits the whole system.</p>
+  </div>
+  <p class="small" style="margin-top:48px" data-step>Limits: Glyphnet not built; one chain scored end to end; settings chosen with one seed; detection scores rest on 15 test pages.</p>
+  <div class="foot"><span>Source: docs/report, conclusions and limits.</span><span></span></div>
+</section>
+
+<!-- 14 Thanks -->
+<section class="slide" data-notes="Invite questions. Every member can explain every model.">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:36px">
+    <div class="g" style="font-size:140px;color:var(--rubric)" data-step>𓅓</div>
+    <h1>Thank <i>you</i></h1>
+    <p class="lead">Code, results and the report: github.com/Mohamed-Tagy/Hieroglyphics-Translator</p>
+  </div>
+  <div class="foot"><span>Questions</span><span>CSE 429 · Fall 2026</span></div>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="count"></div>
+
+<script>
+// ponytail: tiny hand-rolled deck runner; no framework needed for 14 slides
+const slides = [...document.querySelectorAll('.slide')];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = 0, step = 0;
+
+// P3 slope rows: [name, P1, P3]
+const slope = [['DINOv2, fine-tuned (D)', .863, .588], ['ResNet-50, fine-tuned (B)', .815, .368], ['DINOv2 frozen + layer (D)', .743, .303],
+               ['HOG + SVM (A)', .747, .290], ['Siamese MobileNetV2 (C)', .686, .220]];
+document.getElementById('slope').innerHTML = slope.map(([n, a, b]) =>
+  `<div class="bar"><span>${n}</span><span class="t"><span class="f m" style="--w:${a * 100}%;opacity:.45"></span><span class="f r" style="--w:${b * 100}%"></span></span>` +
+  `<span class="v">${b.toFixed(3)}</span></div>`).join('');
+document.getElementById('slope').setAttribute('data-step', '');
+
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  document.getElementById('stage').style.transform = `scale(${s}) translate(-50%,-50%)`;
+}
+function steps(i) { return [...slides[i].querySelectorAll('[data-step]')]; }
+
+function countUp(el) {
+  const end = +el.dataset.count, fmt = n => Math.round(n).toLocaleString('en-US');
+  if (reduce) { el.textContent = fmt(end); return; }
+  const t0 = performance.now(), dur = 1200;
+  const tick = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = fmt(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+function space(trained) {
+  const box = document.getElementById('space');
+  box.classList.toggle('trained', trained);
+  box.querySelectorAll('.dot').forEach(d => { const [x, y] = d.dataset[trained ? 'b' : 'a'].split(','); d.style.left = x + 'px'; d.style.top = y + 'px'; });
+  document.getElementById('spacecap').textContent = trained ? 'After training: each sign clusters around its prototype (dashed).' : 'Before training: the same sign is scattered.';
+}
+
+function show(i, s) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  const all = steps(cur);
+  step = Math.max(0, Math.min(all.length, s));
+  slides.forEach((el, k) => el.classList.toggle('on', k === cur));
+  all.forEach((el, k) => el.classList.toggle('shown', k < step));
+  slides[cur].querySelectorAll('[data-count]').forEach(countUp);
+  if (slides[cur].querySelector('#space')) space(step > 0);
+  document.getElementById('notes').textContent = slides[cur].dataset.notes || '';
+  document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
+  history.replaceState(null, '', `#${cur + 1}.${step}`);
+}
+function next() { const n = steps(cur).length; if (step < n) { step++; steps(cur).forEach((el, k) => el.classList.toggle('shown', k < step)); if (slides[cur].querySelector('#space')) space(step > 0); history.replaceState(null, '', `#${cur + 1}.${step}`); } else if (cur < slides.length - 1) show(cur + 1, 0); }
+function prev() { if (step > 0) { step--; steps(cur).forEach((el, k) => el.classList.toggle('shown', k < step)); if (slides[cur].querySelector('#space')) space(step > 0); history.replaceState(null, '', `#${cur + 1}.${step}`); } else if (cur > 0) show(cur - 1, steps(cur - 1).length); }
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') show(0, 0);
+  else if (e.key === 'End') show(slides.length - 1, 0);
+  else if (e.key === 'n' || e.key === 'N') document.getElementById('notes').classList.toggle('on');
+  else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+addEventListener('click', e => { if (e.target.closest('#notes')) return; (e.clientX < innerWidth / 4 ? prev : next)(); });
+addEventListener('resize', fit);
+fit();
+const [hs, hp] = location.hash.slice(1).split('.').map(Number);
+show((hs || 1) - 1, hp || 0);
+
+// print and PDF: every step shown, final numbers, notes under each slide
+slides.forEach((el, i) => { const n = document.createElement('div'); n.className = 'pnote'; n.innerHTML = `<b>slide ${i + 1} · speaker notes</b>${el.dataset.notes || ''}`; el.after(n); });
+function preparePrint() { document.querySelectorAll('[data-count]').forEach(el => el.textContent = (+el.dataset.count).toLocaleString('en-US')); space(true); }
+addEventListener('beforeprint', preparePrint);
+window.preparePrint = preparePrint;
+</script>
+</body>
+</html>
