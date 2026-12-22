@@ -7,14 +7,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/network/api_client.dart';
 import 'core/network/api_config.dart';
+import 'core/platform/device_settings.dart';
 import 'core/theme/kemet_theme.dart';
 import 'features/connection/view/connection_view.dart';
 import 'features/connection/view_model/connection_view_model.dart';
 import 'features/home/view/home_view.dart';
 import 'features/onboarding/view/onboarding_view.dart';
 import 'features/recognition/model/recognition.dart';
+import 'features/recognition/model/recovery.dart';
 import 'features/recognition/view/camera_view.dart';
 import 'features/recognition/view/recognition_view.dart';
+import 'features/recognition/view/recovery_view.dart';
 import 'features/recognition/view_model/recognition_view_model.dart';
 
 Future<void> main() async {
@@ -33,7 +36,10 @@ class KemetApp extends StatefulWidget {
 class _KemetAppState extends State<KemetApp> {
   late final _api = ApiClient(widget.config);
   late final _connection = ConnectionViewModel(widget.config, _api);
-  late final _recognition = RecognitionViewModel(_api);
+  late final _recognition = RecognitionViewModel(
+    _api,
+    refreshCapabilities: () => _connection.testConnection(_connection.address),
+  );
   late bool _onboardingComplete = widget.config.onboardingComplete;
 
   @override
@@ -109,7 +115,7 @@ class _KemetHomeState extends State<_KemetHome> {
       );
       if (capture == null || !mounted) return false;
       widget.recognition.setMode(capture.mode);
-      return await _setImage(capture.bytes, 'Camera');
+      return await _setImage(capture.bytes, capture.source);
     } finally {
       _picking = false;
     }
@@ -128,7 +134,21 @@ class _KemetHomeState extends State<_KemetHome> {
       if (file == null || !mounted) return false;
       return await _setImage(await file.readAsBytes(), 'Gallery');
     } on PlatformException {
-      _error('Unable to open photos. Check gallery permissions.');
+      if (!mounted) return false;
+      final useCamera = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (recoveryContext) => RecoveryView(
+            kind: RecoveryKind.galleryPermission,
+            onPrimary: () => openDeviceSettings(recoveryContext),
+            onSecondary: () => Navigator.pop(recoveryContext, true),
+          ),
+        ),
+      );
+      if (useCamera == true && mounted) {
+        _picking = false;
+        return await _camera();
+      }
       return false;
     } finally {
       _picking = false;
@@ -137,8 +157,21 @@ class _KemetHomeState extends State<_KemetHome> {
 
   Future<bool> _setImage(Uint8List bytes, String source) async {
     final success = await widget.recognition.setImage(bytes, source);
-    if (!success) _error(widget.recognition.error ?? 'Unable to open image.');
-    return success;
+    if (success || !mounted) return success;
+    final retry = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (recoveryContext) => RecoveryView(
+          kind: widget.recognition.failure?.kind ?? RecoveryKind.invalidImage,
+          onPrimary: () => Navigator.pop(recoveryContext, true),
+        ),
+      ),
+    );
+    if (retry == true && mounted) {
+      _picking = false;
+      return await _gallery();
+    }
+    return false;
   }
 
   Future<void> _example(

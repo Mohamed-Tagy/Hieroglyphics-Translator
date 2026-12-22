@@ -5,7 +5,7 @@ abstract final class KemetColors {
   static const ink = Color(0xFF1C2326);
   static const muted = Color(0xFF626B6D);
   static const nile = Color(0xFF285C59);
-  static const gold = Color(0xFFB58A47);
+  static const gold = Color(0xFFB58C50);
   static const warm = Color(0xFFF5F2EB);
   static const border = Color(0xFFE8E5DF);
   static const control = Color(0xFFF0EEE9);
@@ -30,7 +30,8 @@ ThemeData kemetTheme() => ThemeData(
     titleTextStyle: TextStyle(
       color: KemetColors.ink,
       fontFamily: 'Manrope',
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w400,
+      fontVariations: [FontVariation('wght', 600)],
       fontSize: 17,
     ),
   ),

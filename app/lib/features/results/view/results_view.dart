@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/kemet_theme.dart';
 import '../../../core/widgets/kemet_widgets.dart';
 import '../../recognition/model/recognition.dart';
+import '../../recognition/model/recovery.dart';
 import '../../recognition/view_model/recognition_view_model.dart';
 
 Rect signRect(Detection row, ImageSize size) {
@@ -78,11 +79,13 @@ class ResultImage extends StatelessWidget {
     required this.result,
     required this.showBoxes,
     required this.onSelect,
+    this.transformationController,
   });
   final RecognitionImage image;
   final RecognitionResult result;
   final bool showBoxes;
   final ValueChanged<Detection> onSelect;
+  final TransformationController? transformationController;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -104,6 +107,7 @@ class ResultImage extends StatelessWidget {
               (constraints.maxHeight - height) / 2,
             );
             return InteractiveViewer(
+              transformationController: transformationController,
               minScale: 1,
               maxScale: 5,
               child: Stack(
@@ -266,7 +270,15 @@ class ResultsView extends StatelessWidget {
               const SizedBox(height: 8),
               if (result.detections.isNotEmpty)
                 SizedBox(
-                  height: 108,
+                  height:
+                      65 +
+                      MediaQuery.textScalerOf(context).scale(17) * 1.2 +
+                      MediaQuery.textScalerOf(context).scale(12) *
+                          (result.detections.any(
+                                (row) => row.classifierScore == null,
+                              )
+                              ? 2.8
+                              : 1.6),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: result.detections.length,
@@ -513,7 +525,7 @@ class ComparisonView extends StatefulWidget {
 
 class _ComparisonViewState extends State<ComparisonView> {
   final _results = <String, RecognitionResult>{};
-  final _errors = <String, String>{};
+  final _errors = <String, RecognitionFailure>{};
   final _token = CancelToken();
   bool _busy = true;
 
@@ -530,21 +542,28 @@ class _ComparisonViewState extends State<ComparisonView> {
           .where((item) => item.id == id)
           .firstOrNull;
       if (option?.available != true) {
-        setState(() => _errors[id] = option?.reason ?? 'Model unavailable');
+        setState(
+          () => _errors[id] = RecognitionFailure(
+            RecoveryKind.modelUnavailable,
+            option?.reason ?? 'Model unavailable',
+          ),
+        );
         continue;
       }
       try {
         final result = await widget.model.compare(id, _token);
-        if (mounted) setState(() => _results[id] = result);
+        if (mounted && !_token.isCancelled) {
+          setState(() => _results[id] = result);
+        }
       } catch (error) {
-        if (mounted) {
+        if (mounted && !_token.isCancelled) {
           setState(
-            () => _errors[id] = RecognitionViewModel.errorMessage(error),
+            () => _errors[id] = RecognitionViewModel.classifyFailure(error),
           );
         }
       }
     }
-    if (mounted) setState(() => _busy = false);
+    if (mounted && !_token.isCancelled) setState(() => _busy = false);
   }
 
   @override
@@ -620,7 +639,7 @@ class _ComparisonViewState extends State<ComparisonView> {
                     ],
                   )
                 else if (_errors[id] case final error?)
-                  Text(error)
+                  Text(error.message)
                 else
                   const LinearProgressIndicator(),
               ],

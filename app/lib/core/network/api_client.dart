@@ -9,7 +9,8 @@ class ApiClient {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          options.baseUrl = _config.baseUrl;
+          options.baseUrl =
+              options.extra['serverAddress'] as String? ?? _config.baseUrl;
           handler.next(options);
         },
       ),
@@ -24,13 +25,20 @@ class ApiClient {
     ),
   );
 
-  Future<ServerStatus> checkConnection() async {
+  Future<ServerStatus> checkConnection({String? address}) async {
+    final extra = <String, dynamic>{'serverAddress': address};
     final healthResponse = await _dio.get<Map<String, dynamic>>(
       '/health',
-      options: Options(validateStatus: (code) => code == 200 || code == 503),
+      options: Options(
+        validateStatus: (code) => code == 200 || code == 503,
+        extra: extra,
+      ),
     );
     final health = ServerHealth.fromJson(healthResponse.data!);
-    final modelsResponse = await _dio.get<Map<String, dynamic>>('/models');
+    final modelsResponse = await _dio.get<Map<String, dynamic>>(
+      '/models',
+      options: Options(extra: extra),
+    );
     return ServerStatus(health, ModelCatalog.fromJson(modelsResponse.data!));
   }
 
@@ -41,6 +49,8 @@ class ApiClient {
     String? detector,
     required CancelToken cancelToken,
     Duration timeout = const Duration(minutes: 3),
+    void Function(int, int)? onSendProgress,
+    void Function(int, int)? onReceiveProgress,
   }) async {
     final form = FormData.fromMap({
       'image': MultipartFile.fromBytes(
@@ -55,6 +65,8 @@ class ApiClient {
       mode == RecognitionMode.page ? '/predict/page' : '/predict/crop',
       data: form,
       cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
       options: Options(receiveTimeout: timeout, sendTimeout: timeout),
     );
     return RecognitionResult.fromJson(response.data!);

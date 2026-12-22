@@ -38,8 +38,36 @@ class _ConnectionViewState extends State<ConnectionView> {
     builder: (context, _) {
       final model = widget.viewModel;
       final recognition = widget.recognition;
-      final status = model.status;
-      final connected = status?.health.cropReady ?? false;
+      final active = model.isActiveAddress(_controller.text);
+      final check = model.checkFor(_controller.text);
+      final status = check?.status;
+      final failure = check?.failure;
+      final checking = check?.checking ?? false;
+      final stateLabel = checking
+          ? 'Connecting'
+          : switch (failure) {
+              ConnectionFailure.invalidAddress => 'Invalid address',
+              ConnectionFailure.timeout => 'Timeout',
+              ConnectionFailure.disconnected => 'Disconnected',
+              null => switch (status?.health.status) {
+                HealthStatus.degraded => 'Limited availability',
+                HealthStatus.unavailable => 'Unavailable',
+                HealthStatus.ready => 'Connected',
+                null => 'Untested',
+              },
+            };
+      final connected = failure == null && (status?.health.cropReady ?? false);
+      final description = checking
+          ? 'Checking server health and model availability.'
+          : check?.error ??
+                switch (status?.health.status) {
+                  HealthStatus.degraded => 'Server reachable. Some recognition options are unavailable.',
+                  HealthStatus.unavailable =>
+                    'Server reachable. Recognition models are unavailable.',
+                  HealthStatus.ready => 'The server is reachable.',
+                  null =>
+                    'Test this address to check recognition availability.',
+                };
       return ListView(
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
         children: [
@@ -53,12 +81,15 @@ class _ConnectionViewState extends State<ConnectionView> {
           const SizedBox(height: 12),
           Row(
             children: [
-              heading('Server Connection', size: 17),
-              const Spacer(),
+              Expanded(child: heading('Server Connection', size: 17)),
+              const SizedBox(width: 6),
               ConnectionPill(
                 connected: connected,
-                checking: model.isChecking,
-                degraded: status?.health.status == HealthStatus.degraded,
+                checking: checking,
+                degraded:
+                    failure == null &&
+                    status?.health.status == HealthStatus.degraded,
+                label: stateLabel,
               ),
             ],
           ),
@@ -73,11 +104,15 @@ class _ConnectionViewState extends State<ConnectionView> {
               labelText: 'Server URL',
               hintText: 'http://192.168.1.10:8000',
             ),
-            onSubmitted: model.saveAndCheck,
+            onSubmitted: model.testConnection,
           ),
           const SizedBox(height: 8),
+          caption(description),
+          const SizedBox(height: 4),
           caption(
-            'Connect your phone and recognition server to the same Wi-Fi network.',
+            active
+                ? 'Active server: ${model.address}'
+                : '${status != null ? 'Tested, unsaved address' : 'Unsaved address'}. Active server: ${model.address}',
           ),
           const SizedBox(height: 8),
           Row(
@@ -88,31 +123,21 @@ class _ConnectionViewState extends State<ConnectionView> {
                   secondary: true,
                   onPressed: model.isChecking
                       ? null
-                      : () => model.saveAndCheck(_controller.text),
+                      : () => model.testConnection(_controller.text),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: KemetButton(
                   'Save',
-                  secondary: true,
-                  onPressed:
-                      model.isChecking ||
-                          _controller.text.trim() == model.address
+                  onPressed: model.isChecking || active
                       ? null
                       : () => model.saveAndCheck(_controller.text),
                 ),
               ),
             ],
           ),
-          if (model.isChecking) const LinearProgressIndicator(),
-          if (model.error case final error?) ...[
-            const SizedBox(height: 8),
-            Text(
-              error,
-              style: const TextStyle(color: KemetColors.red, fontSize: 12),
-            ),
-          ],
+          if (checking) const LinearProgressIndicator(),
           if (status != null) ...[
             const SizedBox(height: 8),
             caption(

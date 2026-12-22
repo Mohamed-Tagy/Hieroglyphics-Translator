@@ -4,13 +4,17 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/kemet_theme.dart';
+import '../../../core/platform/device_settings.dart';
 import '../../../core/widgets/kemet_widgets.dart';
 import '../model/recognition.dart';
+import '../model/recovery.dart';
+import 'recovery_view.dart';
 
 class CameraCapture {
-  const CameraCapture(this.bytes, this.mode);
+  const CameraCapture(this.bytes, this.mode, {this.source = 'Camera'});
   final Uint8List bytes;
   final RecognitionMode mode;
+  final String source;
 }
 
 class CameraView extends StatefulWidget {
@@ -29,6 +33,7 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   bool _flash = false;
   bool _capturing = false;
   String? _error;
+  RecoveryKind? _permissionError;
   int _generation = 0;
 
   @override
@@ -42,7 +47,12 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     final generation = ++_generation;
     final previous = _controller;
     _controller = null;
-    if (mounted) setState(() => _error = null);
+    if (mounted) {
+      setState(() {
+        _error = null;
+        _permissionError = null;
+      });
+    }
     await previous?.dispose();
     if (!mounted || generation != _generation) return;
     CameraController? next;
@@ -70,11 +80,13 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     } on CameraException catch (exception) {
       await next?.dispose();
       if (mounted && generation == _generation) {
-        setState(
-          () => _error = exception.code.contains('Access')
-              ? 'Allow camera access in your device settings.'
-              : 'Camera unavailable. Choose an image from your gallery.',
-        );
+        setState(() {
+          if (exception.code.toLowerCase().contains('access')) {
+            _permissionError = RecoveryKind.cameraPermission;
+          } else {
+            _error = 'Camera unavailable. Choose an image from your gallery.';
+          }
+        });
       }
     }
   }
@@ -119,10 +131,12 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
       );
       if (photo == null) return;
       final bytes = await photo.readAsBytes();
-      if (mounted) Navigator.pop(context, CameraCapture(bytes, _mode));
+      if (mounted) {
+        Navigator.pop(context, CameraCapture(bytes, _mode, source: 'Gallery'));
+      }
     } on PlatformException {
       if (mounted) {
-        setState(() => _error = 'Allow photo access in your device settings.');
+        setState(() => _permissionError = RecoveryKind.galleryPermission);
       }
     }
   }
@@ -162,6 +176,15 @@ class _CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
+    if (_permissionError case final kind?) {
+      return RecoveryView(
+        kind: kind,
+        onPrimary: () => openDeviceSettings(context),
+        onSecondary: kind == RecoveryKind.cameraPermission
+            ? _gallery
+            : _initialize,
+      );
+    }
     return Scaffold(
       backgroundColor: KemetColors.camera,
       body: Stack(
