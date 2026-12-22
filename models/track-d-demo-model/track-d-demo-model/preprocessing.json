@@ -1,0 +1,32 @@
+{
+ "network": "facebook/dinov2-small",
+ "network_revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+ "colour": "RGB",
+ "resize_mode": "pad",
+ "resize_mode_meaning": "pad the crop to a square with the median colour of its outer ring of pixels, then resize",
+ "image_size": 224,
+ "resampling": "bicubic",
+ "scale": "divide pixel values by 255",
+ "normalise_mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "normalise_std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "head": "summary (CLS) token of the last layer, scaled to length 1, then one linear layer",
+ "outputs": 751,
+ "output_to_code": "class_mapping.json",
+ "score": "softmax probability of the answer",
+ "half_precision_on_gpu": true,
+ "trained": {
+  "protocol": "p1",
+  "seed": 0,
+  "epoch": 15,
+  "date": "2026-12-21",
+  "data_tag": "data-v1"
+ }
+}

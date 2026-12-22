@@ -1,0 +1,16 @@
+{
+  "run_name": "yolo26s_a2_i640_nbs4_seed2",
+  "seed": 2,
+  "weights_path": "C:\\Users\\youse\\Downloads\\CV Hiro\\Hieroglyphics-Translator\\models\\yolo26s.pt",
+  "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+  "config": "C:\\Users\\youse\\Downloads\\CV Hiro\\Hieroglyphics-Translator\\configs\\detection\\yolo26s_a2.yaml",
+  "imgsz": 640,
+  "epochs_requested": 50,
+  "nbs": 4,
+  "batch": 1,
+  "patience": 50,
+  "driver_exit": 0,
+  "wall_sec": 486.7,
+  "started_utc": "2026-12-20T00:43:37.014164+00:00",
+  "results_csv_rows": 50
+}

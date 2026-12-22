@@ -25,6 +25,10 @@ from hieroglyph.classification.classical.features import (
     prepare_grayscale_pil,
     preprocess_crop_canvas,
 )
+from hieroglyph.classification.classical.classical_hog_adapter import (
+    ClassicalHOGAdapter,
+    DEFAULT_CHECKPOINT as HOG_ADAPTER_DEFAULT_CHECKPOINT,
+)
 from hieroglyph.classification.classical.hog_svm import (
     HogSvmClassifier,
     compute_ovr_sample_weights,
@@ -33,6 +37,7 @@ from hieroglyph.classification.classical.hog_svm import (
 
 __all__ = [
     "ClassicalClassifier",
+    "ClassicalHOGAdapter",
     "HogFeatureConfig",
     "HogSvmClassifier",
     "MostFrequentClassifier",

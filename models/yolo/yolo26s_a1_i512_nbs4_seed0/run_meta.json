@@ -1,0 +1,36 @@
+{
+  "run_name": "yolo26s_a1_i512_nbs4_seed0",
+  "probe": false,
+  "weights_path": "C:\\Users\\youse\\Downloads\\CV Hiro\\Hieroglyphics-Translator\\models\\yolo26s.pt",
+  "config": "configs\\detection\\yolo26s_a1.yaml",
+  "imgsz": 512,
+  "epochs_requested": 50,
+  "nbs": 4,
+  "batch": 1,
+  "patience": 50,
+  "optimizer_cfg": "auto",
+  "lr0_cfg": 0.01,
+  "lrf_cfg": 0.01,
+  "started_utc": "2026-12-19T23:12:28.069560+00:00",
+  "exit_code": 0,
+  "results_csv_rows": 50,
+  "runtime": {
+    "runtime_lr_pg0_first": 0.000650407,
+    "runtime_lr_pg0_peak": 0.00190518,
+    "runtime_lr_pg0_last": 5.96e-05,
+    "epochs_logged": 50
+  },
+  "best_pt_exists": true,
+  "last_pt_exists": true,
+  "versions": {
+    "ultralytics": "8.4.245",
+    "python": "3.13.5",
+    "torch": "2.14.0+cu132",
+    "cuda": "NOT RECORDED"
+  },
+  "git": {
+    "commit": "10fa56ce3717d70db4a386165db982759b2f8f03",
+    "dirty": true,
+    "branch": "e/yolo-detector"
+  }
+}
