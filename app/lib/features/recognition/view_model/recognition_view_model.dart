@@ -5,25 +5,36 @@ import 'package:image/image.dart' as img;
 import '../../../core/network/api_client.dart';
 import '../../connection/model/server_status.dart';
 import '../model/recognition.dart';
+import '../model/recovery.dart';
 
 Uint8List normalizeImage(Uint8List bytes) {
   final decoded = img.decodeImage(bytes);
   if (decoded == null) {
-    throw const FormatException('Choose a JPEG or PNG image.');
+    throw const RecognitionFailure(
+      RecoveryKind.invalidImage,
+      'Choose a JPEG or PNG image.',
+    );
   }
   final oriented = img.bakeOrientation(decoded);
   if (oriented.width * oriented.height > 16000000) {
-    throw const FormatException('Choose an image smaller than 16 megapixels.');
+    throw const RecognitionFailure(
+      RecoveryKind.imageTooLarge,
+      'Choose an image smaller than 16 megapixels.',
+    );
   }
   final result = img.encodeJpg(oriented, quality: 92);
   if (result.length > 10 * 1024 * 1024) {
-    throw const FormatException('Choose an image under 10 MiB.');
+    throw const RecognitionFailure(
+      RecoveryKind.imageTooLarge,
+      'Choose an image under 10 MiB.',
+    );
   }
   return result;
 }
 
 class RecognitionViewModel extends ChangeNotifier {
-  RecognitionViewModel(this._api);
+  RecognitionViewModel(this._api, {this.refreshCapabilities});
+  final Future<void> Function()? refreshCapabilities;
   final ApiClient _api;
   RecognitionMode mode = RecognitionMode.page;
   String? classifier;
@@ -34,6 +45,8 @@ class RecognitionViewModel extends ChangeNotifier {
   bool boxesVisible = true;
   bool busy = false;
   String? error;
+  RecognitionFailure? failure;
+  ProcessingPhase phase = ProcessingPhase.uploading;
   CancelToken? _request;
   bool _disposed = false;
 
@@ -50,6 +63,30 @@ class RecognitionViewModel extends ChangeNotifier {
     final available = options.where((option) => option.available).toList();
     if (available.any((option) => option.id == preferred)) return preferred;
     return available.firstOrNull?.id;
+  }
+
+  String? get availabilityReason {
+    if (catalog == null) return 'Connect to the recognition server.';
+    if (!(catalog!.classifiers.any(
+      (option) => option.id == classifier && option.available,
+    ))) {
+      return catalog!.classifiers
+              .where((option) => option.id == classifier)
+              .firstOrNull
+              ?.reason ??
+          'Choose an available recognition model.';
+    }
+    if (mode == RecognitionMode.page &&
+        !catalog!.detectors.any(
+          (option) => option.id == detector && option.available,
+        )) {
+      return catalog!.detectors
+              .where((option) => option.id == detector)
+              .firstOrNull
+              ?.reason ??
+          'Choose an available detection method.';
+    }
+    return null;
   }
 
   bool get canAnalyze =>
@@ -84,13 +121,18 @@ class RecognitionViewModel extends ChangeNotifier {
       image = RecognitionImage(normalized, source: source);
       result = null;
       error = null;
+      failure = null;
       notifyListeners();
       return true;
     } catch (exception) {
       if (!_disposed) {
-        error = exception is FormatException
-            ? exception.message
-            : 'This image could not be opened.';
+        failure = exception is RecognitionFailure
+            ? exception
+            : const RecognitionFailure(
+                RecoveryKind.invalidImage,
+                'This image could not be opened.',
+              );
+        error = failure!.message;
         notifyListeners();
       }
       return false;
@@ -98,15 +140,24 @@ class RecognitionViewModel extends ChangeNotifier {
   }
 
   Future<RecognitionResult?> analyze() async {
+    if (busy || _disposed) return null;
     if (!canAnalyze) {
-      error = 'Connect to the server and select available recognition models.';
+      failure = RecognitionFailure(
+        catalog == null
+            ? RecoveryKind.disconnected
+            : RecoveryKind.modelUnavailable,
+        'Connect to the server and select available recognition models.',
+      );
+      error = failure!.message;
       notifyListeners();
       return null;
     }
     final token = CancelToken();
     _request = token;
     busy = true;
+    phase = ProcessingPhase.uploading;
     error = null;
+    failure = null;
     result = null;
     notifyListeners();
     try {
@@ -116,13 +167,40 @@ class RecognitionViewModel extends ChangeNotifier {
         classifier: classifier!,
         detector: detector,
         cancelToken: token,
+        onSendProgress: (sent, total) {
+          if (_request == token && !_disposed && total > 0 && sent >= total) {
+            phase = ProcessingPhase.analyzing;
+            notifyListeners();
+          }
+        },
+        onReceiveProgress: (received, total) {
+          if (_request == token &&
+              !_disposed &&
+              received > 0 &&
+              phase != ProcessingPhase.preparing) {
+            phase = ProcessingPhase.preparing;
+            notifyListeners();
+          }
+        },
       );
       if (_request != token || _disposed) return null;
       result = value;
       return value;
     } catch (exception) {
       if (_request == token && !token.isCancelled) {
-        error = errorMessage(exception);
+        failure = classifyFailure(exception);
+        error = failure!.message;
+        if (failure!.kind == RecoveryKind.modelUnavailable) {
+          if (refreshCapabilities == null) {
+            updateCatalog(null);
+          } else {
+            try {
+              await refreshCapabilities!();
+            } catch (_) {
+              if (!_disposed) updateCatalog(null);
+            }
+          }
+        }
       }
       return null;
     } finally {
@@ -146,26 +224,68 @@ class RecognitionViewModel extends ChangeNotifier {
     _request?.cancel();
     _request = null;
     busy = false;
+    failure = null;
+    error = null;
     if (!_disposed) notifyListeners();
   }
 
-  static String errorMessage(Object exception) {
+  static String errorMessage(Object exception) =>
+      classifyFailure(exception).message;
+
+  static RecognitionFailure classifyFailure(Object exception) {
+    if (exception is RecognitionFailure) return exception;
     if (exception is DioException) {
       final data = exception.response?.data;
-      if (data is Map && data['error'] is Map) {
-        final message = (data['error'] as Map)['message'];
-        if (message is String) return message;
-      }
-      if (exception.type == DioExceptionType.receiveTimeout ||
-          exception.type == DioExceptionType.connectionTimeout) {
-        return 'The server took too long to respond. Please try again.';
-      }
-      if (exception.response?.statusCode == 429) {
-        return 'The server is busy. Please try again.';
-      }
-      return 'Could not reach the recognition server. Check your connection.';
+      final details = data is Map && data['error'] is Map
+          ? data['error'] as Map
+          : null;
+      final code = details?['code'];
+      final detailMessage = details?['message'];
+      final message = detailMessage is String ? detailMessage : null;
+      final status = exception.response?.statusCode;
+      final kind = switch (code) {
+        'invalid_image' || 'unsupported_format' => RecoveryKind.invalidImage,
+        'image_too_large' => RecoveryKind.imageTooLarge,
+        'model_unavailable' => RecoveryKind.modelUnavailable,
+        'busy' => RecoveryKind.busy,
+        _ => switch (status) {
+          400 || 415 => RecoveryKind.invalidImage,
+          413 => RecoveryKind.imageTooLarge,
+          429 => RecoveryKind.busy,
+          503 => RecoveryKind.modelUnavailable,
+          _ => switch (exception.type) {
+            DioExceptionType.receiveTimeout ||
+            DioExceptionType.connectionTimeout ||
+            DioExceptionType.sendTimeout => RecoveryKind.timeout,
+            DioExceptionType.connectionError => RecoveryKind.disconnected,
+            _ =>
+              status == null
+                  ? RecoveryKind.disconnected
+                  : RecoveryKind.inferenceFailure,
+          },
+        },
+      };
+      return RecognitionFailure(
+        kind,
+        message ??
+            switch (kind) {
+              RecoveryKind.timeout =>
+                'The server took too long to respond. Please try again.',
+              RecoveryKind.busy => 'The server is busy. Please try again.',
+              RecoveryKind.disconnected => 'Could not reach the recognition server. Check your connection.',
+              RecoveryKind.modelUnavailable =>
+                'The selected model is unavailable.',
+              RecoveryKind.invalidImage => 'Choose a valid JPEG or PNG image.',
+              RecoveryKind.imageTooLarge => 'Choose a smaller image.',
+              _ => 'The recognition request failed. Please try again.',
+            },
+        code: code is String ? code : null,
+      );
     }
-    return 'The recognition response could not be read. Please try again.';
+    return const RecognitionFailure(
+      RecoveryKind.inferenceFailure,
+      'The recognition response could not be read. Please try again.',
+    );
   }
 
   @override

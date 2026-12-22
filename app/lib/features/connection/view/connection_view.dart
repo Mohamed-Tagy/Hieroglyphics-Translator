@@ -38,8 +38,20 @@ class _ConnectionViewState extends State<ConnectionView> {
     builder: (context, _) {
       final model = widget.viewModel;
       final recognition = widget.recognition;
-      final status = model.status;
-      final connected = status?.health.cropReady ?? false;
+      final status = model.testedStatus ?? model.status;
+      final failure = model.failure;
+      final stateLabel = model.isChecking
+          ? 'Connecting'
+          : switch (failure) {
+              ConnectionFailure.invalidAddress => 'Invalid address',
+              ConnectionFailure.timeout => 'Timeout',
+              ConnectionFailure.disconnected => 'Disconnected',
+              null =>
+                status?.health.status == HealthStatus.degraded
+                    ? 'Limited availability'
+                    : null,
+            };
+      final connected = failure == null && (status?.health.cropReady ?? false);
       return ListView(
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
         children: [
@@ -53,12 +65,15 @@ class _ConnectionViewState extends State<ConnectionView> {
           const SizedBox(height: 12),
           Row(
             children: [
-              heading('Server Connection', size: 17),
-              const Spacer(),
+              Expanded(child: heading('Server Connection', size: 17)),
+              const SizedBox(width: 6),
               ConnectionPill(
                 connected: connected,
                 checking: model.isChecking,
-                degraded: status?.health.status == HealthStatus.degraded,
+                degraded:
+                    failure == null &&
+                    status?.health.status == HealthStatus.degraded,
+                label: stateLabel,
               ),
             ],
           ),
@@ -73,11 +88,18 @@ class _ConnectionViewState extends State<ConnectionView> {
               labelText: 'Server URL',
               hintText: 'http://192.168.1.10:8000',
             ),
-            onSubmitted: model.saveAndCheck,
+            onSubmitted: model.testConnection,
           ),
           const SizedBox(height: 8),
           caption(
-            'Connect your phone and recognition server to the same Wi-Fi network.',
+            model.isChecking
+                ? 'Checking server health and model availability.'
+                : model.error ??
+                      (status?.health.status == HealthStatus.degraded
+                          ? 'Server reachable. Some recognition options are unavailable.'
+                          : connected
+                          ? 'The server is reachable. Save to keep this address.'
+                          : 'Connect your phone and recognition server to the same Wi-Fi network.'),
           ),
           const SizedBox(height: 8),
           Row(
@@ -88,14 +110,13 @@ class _ConnectionViewState extends State<ConnectionView> {
                   secondary: true,
                   onPressed: model.isChecking
                       ? null
-                      : () => model.saveAndCheck(_controller.text),
+                      : () => model.testConnection(_controller.text),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: KemetButton(
                   'Save',
-                  secondary: true,
                   onPressed:
                       model.isChecking ||
                           _controller.text.trim() == model.address
@@ -106,13 +127,6 @@ class _ConnectionViewState extends State<ConnectionView> {
             ],
           ),
           if (model.isChecking) const LinearProgressIndicator(),
-          if (model.error case final error?) ...[
-            const SizedBox(height: 8),
-            Text(
-              error,
-              style: const TextStyle(color: KemetColors.red, fontSize: 12),
-            ),
-          ],
           if (status != null) ...[
             const SizedBox(height: 8),
             caption(

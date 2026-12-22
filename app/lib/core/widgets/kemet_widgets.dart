@@ -39,7 +39,8 @@ class KemetBrand extends StatelessWidget {
       Text(
         'KEMET',
         style: TextStyle(
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w400,
+          fontVariations: const [FontVariation('wght', 600)],
           fontSize: 15,
           letterSpacing: 3,
           color: dark ? Colors.white : KemetColors.ink,
@@ -69,7 +70,8 @@ Widget heading(
   style: TextStyle(
     fontFamily: 'Manrope',
     fontSize: size,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w400,
+    fontVariations: const [FontVariation('wght', 600)],
     height: 1.13,
     letterSpacing: size >= 30 ? -1.2 : -.35,
     color: color,
@@ -103,6 +105,7 @@ class KemetButton extends StatelessWidget {
         foregroundColor: secondary ? KemetColors.ink : Colors.white,
         disabledBackgroundColor: KemetColors.control,
         disabledForegroundColor: KemetColors.muted,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: secondary
@@ -112,7 +115,8 @@ class KemetButton extends StatelessWidget {
         textStyle: const TextStyle(
           fontFamily: 'Inter',
           fontSize: 15,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w400,
+          fontVariations: [FontVariation('wght', 600)],
         ),
       ),
       child: Text(label, textAlign: TextAlign.center),
@@ -168,8 +172,10 @@ class ConnectionPill extends StatelessWidget {
     required this.connected,
     required this.checking,
     this.degraded = false,
+    this.label,
   });
   final bool connected, checking, degraded;
+  final String? label;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -195,13 +201,14 @@ class ConnectionPill extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          checking
-              ? 'Connecting'
-              : degraded
-              ? 'Limited'
-              : connected
-              ? 'Connected'
-              : 'Disconnected',
+          label ??
+              (checking
+                  ? 'Connecting'
+                  : degraded
+                  ? 'Limited'
+                  : connected
+                  ? 'Connected'
+                  : 'Disconnected'),
           style: const TextStyle(fontSize: 12),
         ),
       ],
@@ -238,6 +245,9 @@ class KemetPhoto extends StatelessWidget {
   );
 }
 
+double screenBottomPadding(BuildContext context) =>
+    (24.0 - MediaQuery.paddingOf(context).bottom).clamp(0.0, 24.0);
+
 class ScreenBody extends StatelessWidget {
   const ScreenBody({super.key, required this.children, this.actions});
   final List<Widget> children;
@@ -247,7 +257,7 @@ class ScreenBody extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     top: false,
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+      padding: EdgeInsets.fromLTRB(24, 8, 24, screenBottomPadding(context)),
       child: Column(
         children: [
           Expanded(child: ListView(children: children)),

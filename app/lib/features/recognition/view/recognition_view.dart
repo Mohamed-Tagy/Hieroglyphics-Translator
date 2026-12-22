@@ -5,6 +5,8 @@ import '../../../core/widgets/kemet_widgets.dart';
 import '../../connection/model/server_status.dart';
 import '../../results/view/results_view.dart';
 import '../model/recognition.dart';
+import '../model/recovery.dart';
+import 'recovery_view.dart';
 import '../view_model/recognition_view_model.dart';
 
 class RecognitionView extends StatefulWidget {
@@ -28,42 +30,77 @@ class _RecognitionViewState extends State<RecognitionView> {
   Future<void> _analyze() async {
     final model = widget.model;
     if (!model.canAnalyze) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Connect to the server and choose available models to analyze.',
-          ),
-        ),
+      await _recover(
+        model.catalog == null
+            ? RecoveryKind.disconnected
+            : RecoveryKind.modelUnavailable,
       );
       return;
     }
     final result = await model.analyze();
-    if (!mounted || result == null) return;
+    if (!mounted) return;
+    if (result == null) {
+      if (model.failure case final failure?) await _recover(failure.kind);
+      return;
+    }
     if (result.isPage &&
         result.totalDetections == 0 &&
         result.totalErrors == 0) {
-      await Navigator.push(
+      await _recover(RecoveryKind.noDetections);
+      return;
+    }
+    if (result.isPage &&
+        (result.totalErrors > 0 ||
+            result.totalClassified < result.totalDetections)) {
+      final showPartial = await Navigator.push<bool>(
         context,
         MaterialPageRoute(
-          builder: (_) => ErrorView(
-            title: 'No signs detected',
-            message:
-                'Try a closer photo with clearer lighting and less background.',
-            onRetry: () {
-              Navigator.pop(context);
-              widget.onDone();
-            },
-            retryLabel: 'Try Another Image',
+          builder: (recoveryContext) => RecoveryView(
+            kind: RecoveryKind.partialRecognition,
+            onPrimary: () => Navigator.pop(recoveryContext, true),
+            onSecondary: widget.onDone,
           ),
         ),
       );
-      return;
+      if (!mounted || showPartial != true) return;
     }
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) =>
             ResultsView(model: model, result: result, onDone: widget.onDone),
+      ),
+    );
+  }
+
+  Future<void> _recover(RecoveryKind kind) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (recoveryContext) => RecoveryView(
+          kind: kind,
+          onPrimary: () async {
+            Navigator.pop(recoveryContext);
+            if (!mounted) return;
+            switch (kind) {
+              case RecoveryKind.noDetections:
+                widget.onDone();
+              case RecoveryKind.disconnected || RecoveryKind.timeout:
+                widget.onSettings();
+              case RecoveryKind.invalidImage || RecoveryKind.imageTooLarge:
+                await widget.onReplace();
+              case RecoveryKind.modelUnavailable:
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ModelSelectionView(model: widget.model),
+                  ),
+                );
+              default:
+                await _analyze();
+            }
+          },
+        ),
       ),
     );
   }
@@ -81,10 +118,11 @@ class _RecognitionViewState extends State<RecognitionView> {
           actions: [
             KemetButton(
               model.error == null ? 'Analyze Image' : 'Retry Analysis',
-              onPressed: model.canAnalyze ? _analyze : null,
+              onPressed: image != null ? _analyze : null,
             ),
           ],
           children: [
+            const SizedBox(height: 8),
             if (image != null)
               ClipRRect(
                 borderRadius: BorderRadius.circular(24),
@@ -191,6 +229,13 @@ class _RecognitionViewState extends State<RecognitionView> {
             caption(
               'Your photo is sent to the recognition server on your local network.',
             ),
+            if (model.availabilityReason case final reason?) ...[
+              const SizedBox(height: 10),
+              Text(
+                reason,
+                style: const TextStyle(color: KemetColors.red, fontSize: 12),
+              ),
+            ],
             if (model.catalog == null) ...[
               const SizedBox(height: 12),
               KemetButton(
@@ -225,16 +270,28 @@ class _ModelSelectionViewState extends State<ModelSelectionView> {
   Widget build(BuildContext context) {
     final model = widget.model;
     final catalog = model.catalog;
+    final canApply =
+        (catalog?.classifiers.any(
+              (option) => option.id == classifier && option.available,
+            ) ??
+            false) &&
+        (model.mode == RecognitionMode.crop ||
+            (catalog?.detectors.any(
+                  (option) => option.id == detector && option.available,
+                ) ??
+                false));
     return Scaffold(
       appBar: AppBar(title: const Text('Recognition Settings')),
       body: ScreenBody(
         actions: [
           KemetButton(
             'Apply Settings',
-            onPressed: () {
-              model.selectModels(classifier, detector);
-              Navigator.pop(context);
-            },
+            onPressed: !canApply
+                ? null
+                : () {
+                    model.selectModels(classifier, detector);
+                    Navigator.pop(context);
+                  },
           ),
         ],
         children: [
@@ -376,115 +433,107 @@ class ProcessingView extends StatelessWidget {
   final RecognitionViewModel model;
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: false,
-    child: Scaffold(
-      backgroundColor: KemetColors.camera,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  glyphIcon(KemetAssets.onboardingLogo, size: 32),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'KEMET  /  RECOGNITION',
-                    style: TextStyle(
-                      color: Color(0xFFE3D4B9),
-                      fontSize: 11,
-                      letterSpacing: 1.5,
+  Widget build(BuildContext context) {
+    final (title, description) = switch (model.phase) {
+      ProcessingPhase.uploading => (
+        'Uploading your image',
+        'Sending the image over your local network.',
+      ),
+      ProcessingPhase.analyzing => (
+        'Analyzing your image',
+        'Identifying individual hieroglyphic signs.',
+      ),
+      ProcessingPhase.preparing => (
+        'Preparing the result',
+        'Getting your recognition result ready to view.',
+      ),
+    };
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: KemetColors.camera,
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              24,
+              12,
+              24,
+              screenBottomPadding(context),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    glyphIcon(KemetAssets.onboardingLogo, size: 32),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text(
+                        'KEMET  /  RECOGNITION',
+                        style: TextStyle(
+                          color: Color(0xFFE3D4B9),
+                          fontSize: 11,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxHeight: 336),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(24),
+                              child: SizedBox(
+                                width: double.infinity,
+                                height: 336,
+                                child: Opacity(
+                                  opacity: .82,
+                                  child: Image.memory(
+                                    model.image!.bytes,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Color(0xFFE3D4B9),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        heading(title, color: Colors.white),
+                        const SizedBox(height: 8),
+                        Text(
+                          description,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-              const Spacer(),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: Image.memory(
-                  model.image!.bytes,
-                  height: 336,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
                 ),
-              ),
-              const SizedBox(height: 14),
-              const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Color(0xFFE3D4B9),
-                ),
-              ),
-              const SizedBox(height: 14),
-              heading('Analyzing your image', color: Colors.white),
-              const SizedBox(height: 8),
-              const Text(
-                'Identifying individual hieroglyphic signs.',
-                style: TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              const Spacer(),
-              KemetButton('Cancel', secondary: true, onPressed: model.cancel),
-            ],
+                const SizedBox(height: 12),
+                KemetButton('Cancel', secondary: true, onPressed: model.cancel),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
-
-class ErrorView extends StatelessWidget {
-  const ErrorView({
-    super.key,
-    required this.title,
-    required this.message,
-    required this.onRetry,
-    this.retryLabel = 'Retry',
-  });
-  final String title, message, retryLabel;
-  final VoidCallback onRetry;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('KEMET')),
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Spacer(),
-            Container(
-              width: 104,
-              height: 104,
-              decoration: BoxDecoration(
-                color: KemetColors.warm,
-                borderRadius: BorderRadius.circular(28),
-              ),
-              alignment: Alignment.center,
-              child: glyphIcon('6640dcd1783cb46e.svg', size: 48),
-            ),
-            const SizedBox(height: 18),
-            eyebrow('Image review'),
-            const SizedBox(height: 12),
-            heading(title, size: 29),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              style: const TextStyle(color: KemetColors.muted, fontSize: 15),
-            ),
-            const Spacer(),
-            KemetButton(retryLabel, onPressed: onRetry),
-            const SizedBox(height: 8),
-            KemetButton(
-              'Back',
-              secondary: true,
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
+    );
+  }
 }

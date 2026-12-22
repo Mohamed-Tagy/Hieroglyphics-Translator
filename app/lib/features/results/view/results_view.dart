@@ -78,11 +78,13 @@ class ResultImage extends StatelessWidget {
     required this.result,
     required this.showBoxes,
     required this.onSelect,
+    this.transformationController,
   });
   final RecognitionImage image;
   final RecognitionResult result;
   final bool showBoxes;
   final ValueChanged<Detection> onSelect;
+  final TransformationController? transformationController;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -104,6 +106,7 @@ class ResultImage extends StatelessWidget {
               (constraints.maxHeight - height) / 2,
             );
             return InteractiveViewer(
+              transformationController: transformationController,
               minScale: 1,
               maxScale: 5,
               child: Stack(
@@ -266,7 +269,15 @@ class ResultsView extends StatelessWidget {
               const SizedBox(height: 8),
               if (result.detections.isNotEmpty)
                 SizedBox(
-                  height: 108,
+                  height:
+                      65 +
+                      MediaQuery.textScalerOf(context).scale(17) * 1.2 +
+                      MediaQuery.textScalerOf(context).scale(12) *
+                          (result.detections.any(
+                                (row) => row.classifierScore == null,
+                              )
+                              ? 2.8
+                              : 1.6),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: result.detections.length,
