@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "invalid_request",
+    "message": "Check required fields, model IDs and threshold."
+  }
+}

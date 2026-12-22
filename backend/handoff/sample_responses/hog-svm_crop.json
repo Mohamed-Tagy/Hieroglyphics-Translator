@@ -1,0 +1,20 @@
+{
+  "image_size": {
+    "width": 23,
+    "height": 77
+  },
+  "classifier": "hog-svm",
+  "latency_ms": 4.956799995852634,
+  "disclaimer": "Gardiner sign identification only. No sentence translation.",
+  "predicted_label": "M17",
+  "classifier_score": 0.999485,
+  "glossary": {
+    "label": "M17",
+    "codepoint": "U+131CB",
+    "description": "A flowering reed.",
+    "function": "Phonemogram",
+    "sound": "\ua7bd",
+    "source": "Unikemet 16.0.0"
+  },
+  "top5": null
+}
