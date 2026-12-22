@@ -1,0 +1,115 @@
+{
+  "_notice": "SYNTHETIC UI FIXTURES ONLY. These values are not model outputs or measurements. Each named object is a separate response.",
+  "health": {
+    "status": "degraded",
+    "crop_ready": true,
+    "page_ready": true
+  },
+  "models": {
+    "classifiers": [
+      {
+        "id": "hog-svm",
+        "available": true,
+        "reason": null,
+        "device": "cpu",
+        "top5_available": false,
+        "default_threshold": null
+      },
+      {
+        "id": "dino-ft",
+        "available": false,
+        "reason": "Unavailable in this synthetic scenario",
+        "device": null,
+        "top5_available": false,
+        "default_threshold": null
+      }
+    ],
+    "detectors": [
+      {
+        "id": "contour",
+        "available": true,
+        "reason": null,
+        "device": "cpu",
+        "top5_available": false,
+        "default_threshold": 0.7
+      },
+      {
+        "id": "yolo",
+        "available": false,
+        "reason": "Unavailable in this synthetic scenario",
+        "device": null,
+        "top5_available": false,
+        "default_threshold": 0.25
+      }
+    ],
+    "glossary_available": false
+  },
+  "page": {
+    "image_size": {
+      "width": 1000,
+      "height": 500
+    },
+    "classifier": "hog-svm",
+    "latency_ms": 100,
+    "disclaimer": "Gardiner sign identification only. No sentence translation.",
+    "detector": "contour",
+    "conf_threshold": 0.7,
+    "total_detections": 1,
+    "total_classified": 1,
+    "total_errors": 0,
+    "rejected_count": 0,
+    "detections": [
+      {
+        "id": "example-1",
+        "bbox_xywh": [
+          100,
+          50,
+          200,
+          100
+        ],
+        "clipped_bbox_xywh": null,
+        "detection_confidence": 0.8,
+        "predicted_label": "G17",
+        "classifier_score": 0.83,
+        "glossary": null,
+        "status": "ok",
+        "reason": null
+      }
+    ]
+  },
+  "empty_page": {
+    "image_size": {
+      "width": 1000,
+      "height": 500
+    },
+    "classifier": "hog-svm",
+    "latency_ms": 100,
+    "disclaimer": "Gardiner sign identification only. No sentence translation.",
+    "detector": "contour",
+    "conf_threshold": 0.7,
+    "total_detections": 0,
+    "total_classified": 0,
+    "total_errors": 0,
+    "rejected_count": 0,
+    "detections": []
+  },
+  "crop": {
+    "image_size": {
+      "width": 1000,
+      "height": 500
+    },
+    "classifier": "hog-svm",
+    "latency_ms": 100,
+    "disclaimer": "Gardiner sign identification only. No sentence translation.",
+    "predicted_label": "G17",
+    "classifier_score": 0.83,
+    "glossary": null,
+    "top5": null
+  },
+  "unavailable": {
+    "error": {
+      "code": "model_unavailable",
+      "message": "Selected classifier is unavailable."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Sol 6.2 — paste this implementation prompt
+
+You are the Windows backend implementation agent for the Hieroglyphics-Translator university demo. Implement now. The student approved Option A. Astra owns architecture and will independently retest your work. The delivery window is two hours including deployment and Flutter integration. Flutter is being developed separately against the agreed HTTP contract.
+
+Read AGENTS.md, GUIDELINES.md, docs/PROJECT_IDEA.md, docs/decisions.md, backend/CONTEXT.md, backend/ARCHITECTURE.md, backend/AGENT_PLAN.md, backend/handoff/API_CONTRACT.md and backend/handoff/NETWORK_SETUP.md before editing. Follow the three execution phases and acceptance matrix in order without waiting between routine tasks. Keep the approved contract stable. Report real blockers immediately while continuing independent work.
+
+Check the Git base first. The planning checkout was a/classical-models at e85e3e3 while local main at 743eac7 contained PR #24 and the HOG adapter. Preserve the planning files and all user work. Use the compatible main base as described in AGENT_PLAN.md. Do not reset, force, commit or push.
+
+Implement only under backend/. Reuse the existing ClassicalHOGAdapter and FineTunedDinoAdapter, detector functions and run_pipeline. No retraining, shared ML changes, test-set decisions, new mappings or synthetic results. Keep Silo untouched. Start with real HOG plus contour inference, then DINO and frozen YOLO when verified. Handle missing weights, cache or glossary independently with clear status. Never substitute one model for another. Load models once. Expose GET /health, GET /models, POST /predict/page, POST /predict/crop and GET /glossary/{code}. Use one FastAPI process, one Docker Compose service, read-only asset mounts and a single configurable LAN base URL.
+
+Run actual tests and smoke calls. Deliver a native Windows fallback, Docker setup, backend README, exported OpenAPI, sanitized real samples and backend/VERIFICATION.md. Keep synthetic Flutter fixtures distinct. Finish with changed paths, exact startup commands, verified combinations, tests passed/failed/blocked, LAN and Docker status, and remaining actions for Astra. Do not implement mobile UI or write the student's review. Do not claim success for anything you did not execute.
