@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Spectral+SC:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Egyptian+Hieroglyphs&display=swap" rel="stylesheet">
 <!--
-  One-file slide deck. Open in a browser. Keys: → / space next, ← back, N notes, F full screen.
+  One-file slide deck. Open in a browser. Keys: → / space next, ← back, F full screen.
   Every number comes from docs/decisions.md, results/figures/all_tracks_table.md or docs/report/report.tex.
 -->
 <style>
@@ -79,9 +79,6 @@ p{margin:0}
 .phone{width:400px;height:820px;border:2px solid var(--ink);background:var(--paper);box-shadow:14px 14px 0 var(--sunk);display:flex;flex-direction:column;overflow:hidden}
 .phone .top{height:64px;border-bottom:1px solid var(--ink);display:flex;align-items:center;padding:0 20px;font:500 18px/1 var(--sc);letter-spacing:.12em}
 
-/* notes */
-#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#1b1814;color:#efe8d8;font:400 18px/1.5 var(--serif);padding:16px 24px;display:none;z-index:5}
-#notes.on{display:block}
 #count{position:fixed;right:14px;bottom:10px;color:#8a8275;font:400 13px/1 var(--mono);z-index:6}
 
 @media (prefers-reduced-motion: reduce){
@@ -91,18 +88,15 @@ p{margin:0}
   .proto{transition:opacity .3s ease}
 }
 
-.pnote{display:none}
 @media print{
-  @page{size:1920px 1320px;margin:0}
+  @page{size:1920px 1080px;margin:0}
   html,body{overflow:visible;background:#fff;height:auto}
   #stage{position:static;transform:none!important;width:1920px;height:auto}
-  .slide{position:relative;inset:auto;height:1080px;opacity:1!important;visibility:visible!important;transition:none}
+  .slide{position:relative;inset:auto;height:1080px;opacity:1!important;visibility:visible!important;transition:none;break-after:page;page-break-after:always}
   [data-step]{opacity:1!important;transform:none!important;transition:none!important}
   .bar .f{width:var(--w)!important;transition:none!important}
   .dot,.proto{transition:none!important}
-  .pnote{display:block;height:240px;padding:28px 128px;background:#fff;color:#1b1814;font:400 26px/1.45 var(--serif);border-top:3px double #1b1814;break-after:page;page-break-after:always}
-  .pnote b{font:500 20px/1 var(--sc);letter-spacing:.12em;color:#a3301e;display:block;margin-bottom:10px}
-  #notes,#count{display:none!important}
+  #count{display:none!important}
 }
 </style>
 </head>
@@ -110,7 +104,7 @@ p{margin:0}
 <div id="stage">
 
 <!-- 1 Title -->
-<section class="slide" data-notes="Introduce the team and the one-line goal: find every hieroglyph in a picture and name it by its Gardiner code. Say early that it identifies signs and does not translate.">
+<section class="slide">
   <div class="run"><span>cse 429 · computer vision and pattern recognition</span><span>fall 2026</span></div>
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:40px">
     <div class="kicker">pyramid of unas · mmm · meh</div>
@@ -124,7 +118,7 @@ p{margin:0}
 </section>
 
 <!-- 2 Task -->
-<section class="slide" data-notes="Walk through the four steps. Each lights up on a click. The glossary text is copied unchanged from Unicode's Unikemet file; nothing is generated.">
+<section class="slide">
   <div class="run"><span>the task</span><span>02</span></div>
   <div class="kicker">picture in, named signs out</div>
   <h2>Four steps from a photo <i>to a sign list</i></h2>
@@ -138,7 +132,7 @@ p{margin:0}
 </section>
 
 <!-- 3 Data -->
-<section class="slide" data-notes="Three public sources merged into one dataset with one set of splits for every track. Splits are by whole document, never by single sign, so the same page never appears in both train and test.">
+<section class="slide">
   <div class="run"><span>the data</span><span>03</span></div>
   <div class="kicker">one unified dataset · data-v1</div>
   <h2>Three sources, <i>one set of splits</i></h2>
@@ -157,7 +151,7 @@ p{margin:0}
 </section>
 
 <!-- 4 Tests -->
-<section class="slide" data-notes="P1 is the normal test. P3 is the hard one: train only on drawn and printed styles, test on photographed carved stone. The rare-sign question is answered inside P1 by grouping classes by how many training examples they have.">
+<section class="slide">
   <div class="run"><span>how we score</span><span>04</span></div>
   <div class="kicker">one scoring script for every track</div>
   <h2>Three questions <i>for every model</i></h2>
@@ -171,7 +165,7 @@ p{margin:0}
 </section>
 
 <!-- 5 Four families -->
-<section class="slide" data-notes="One sentence per family. Everyone should be able to explain all four at the poster.">
+<section class="slide">
   <div class="run"><span>the classifiers</span><span>05</span></div>
   <div class="kicker">one model family per track</div>
   <h2>Four ways <i>to name a sign</i></h2>
@@ -185,7 +179,7 @@ p{margin:0}
 </section>
 
 <!-- 6 Track C -->
-<section class="slide" data-notes="Click once: training pulls copies of the same sign together and pushes different signs apart, past a margin of 0.5 on cosine similarity. The dashed circles are class prototypes: the average embedding of each class. A new sign gets the class of the nearest prototype. The dots are an illustration, not real embeddings.">
+<section class="slide">
   <div class="run"><span>track c · metric learning</span><span>06</span></div>
   <div class="kicker">learn a space, not a list of classes</div>
   <div style="display:flex;gap:80px;align-items:flex-start">
@@ -218,7 +212,7 @@ p{margin:0}
 </section>
 
 <!-- 7 P1 results -->
-<section class="slide" data-notes="Fine-tuned networks lead. The frozen DINOv2 with a trained layer only equals HOG + SVM; fine-tuning the same network makes it the best model. The most-frequent-class baseline shows how far above chance everything is.">
+<section class="slide">
   <div class="run"><span>results · p1</span><span>07</span></div>
   <div class="kicker">top-1 on the standard split, 7,224 test signs</div>
   <h2>Fine-tuning <i>wins</i></h2>
@@ -235,7 +229,7 @@ p{margin:0}
 </section>
 
 <!-- 8 P3 -->
-<section class="slide" data-notes="Every model drops sharply on carved stone it has never seen. The best model keeps about two thirds of its accuracy, every other model less than half.">
+<section class="slide">
   <div class="run"><span>results · p3</span><span>08</span></div>
   <div class="kicker">trained on drawn and printed signs, tested on carved stone</div>
   <h2>A new style <i>costs everyone</i></h2>
@@ -247,7 +241,7 @@ p{margin:0}
 </section>
 
 <!-- 9 Rare signs -->
-<section class="slide" data-notes="On classes with a single training example nothing works well. This is the one group where metric learning is ahead, but it rests on 32 signs.">
+<section class="slide">
   <div class="run"><span>results · rare signs</span><span>09</span></div>
   <div class="kicker">classes with one training example · 32 test signs</div>
   <h2>One example <i>is not enough</i></h2>
@@ -261,7 +255,7 @@ p{margin:0}
 </section>
 
 <!-- 10 Detector -->
-<section class="slide" data-notes="A trained YOLO detector finds far more signs than contours, but at its working threshold it still misses more than half, and small signs are the problem.">
+<section class="slide">
   <div class="run"><span>finding the signs</span><span>10</span></div>
   <div class="kicker">detection on 15 test pages · AP50</div>
   <h2>A trained detector <i>finds far more</i></h2>
@@ -281,7 +275,7 @@ p{margin:0}
 </section>
 
 <!-- 11 Pipeline -->
-<section class="slide" data-notes="One chain was scored end to end: contour boxes named by the frozen DINOv2 layer. Recall is the product of the two steps. The classifier is fine; finding the signs is the weak step.">
+<section class="slide">
   <div class="run"><span>the whole chain</span><span>11</span></div>
   <div class="kicker">contour boxes, named by DINOv2 with a trained layer · 15 test pages</div>
   <h2>The detector <i>limits the system</i></h2>
@@ -297,7 +291,7 @@ p{margin:0}
 </section>
 
 <!-- 12 Demo -->
-<section class="slide" data-notes="The demo is a phone app talking to a server on a laptop over Wi-Fi. Show it live if the server is up. The numbers on the mock come from a recorded run on validation page unas_07.">
+<section class="slide">
   <div class="run"><span>the demo</span><span>12</span></div>
   <div style="display:flex;gap:96px;align-items:center;flex:1">
     <div style="flex:1;display:flex;flex-direction:column;gap:30px">
@@ -326,7 +320,7 @@ p{margin:0}
 </section>
 
 <!-- 13 Takeaways -->
-<section class="slide" data-notes="Three findings, then the honest limits.">
+<section class="slide">
   <div class="run"><span>what we learned</span><span>13</span></div>
   <div class="kicker">findings</div>
   <h2>What held, <i>and what did not</i></h2>
@@ -340,7 +334,7 @@ p{margin:0}
 </section>
 
 <!-- 14 Thanks -->
-<section class="slide" data-notes="Invite questions. Every member can explain every model.">
+<section class="slide">
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:36px">
     <div class="g" style="font-size:140px;color:var(--rubric)" data-step>𓅓</div>
     <h1>Thank <i>you</i></h1>
@@ -350,7 +344,6 @@ p{margin:0}
 </section>
 
 </div>
-<div id="notes"></div>
 <div id="count"></div>
 
 <script>
@@ -395,7 +388,6 @@ function show(i, s) {
   all.forEach((el, k) => el.classList.toggle('shown', k < step));
   slides[cur].querySelectorAll('[data-count]').forEach(countUp);
   if (slides[cur].querySelector('#space')) space(step > 0);
-  document.getElementById('notes').textContent = slides[cur].dataset.notes || '';
   document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
   history.replaceState(null, '', `#${cur + 1}.${step}`);
 }
@@ -407,17 +399,15 @@ addEventListener('keydown', e => {
   else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
   else if (e.key === 'Home') show(0, 0);
   else if (e.key === 'End') show(slides.length - 1, 0);
-  else if (e.key === 'n' || e.key === 'N') document.getElementById('notes').classList.toggle('on');
   else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 });
-addEventListener('click', e => { if (e.target.closest('#notes')) return; (e.clientX < innerWidth / 4 ? prev : next)(); });
+addEventListener('click', e => { (e.clientX < innerWidth / 4 ? prev : next)(); });
 addEventListener('resize', fit);
 fit();
 const [hs, hp] = location.hash.slice(1).split('.').map(Number);
 show((hs || 1) - 1, hp || 0);
 
-// print and PDF: every step shown, final numbers, notes under each slide
-slides.forEach((el, i) => { const n = document.createElement('div'); n.className = 'pnote'; n.innerHTML = `<b>slide ${i + 1} · speaker notes</b>${el.dataset.notes || ''}`; el.after(n); });
+// print and PDF: every step shown, final numbers
 function preparePrint() { document.querySelectorAll('[data-count]').forEach(el => el.textContent = (+el.dataset.count).toLocaleString('en-US')); space(true); }
 addEventListener('beforeprint', preparePrint);
 window.preparePrint = preparePrint;
