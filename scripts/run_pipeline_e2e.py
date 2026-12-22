@@ -11,6 +11,10 @@ Classifier selection (``--classifier``):
                If the backbone is not cached, this is reported BLOCKED and no
                download is attempted (pass --allow-download only with explicit
                authorization).
+  ``hog-svm``  Track A classical HOG-SVM via the local joblib checkpoint
+               (default: models/classical/a_hog-svm_p1_seed0.joblib).
+               No download. A missing/incompatible checkpoint is reported as
+               BLOCKED/ERROR and exits non-zero without a fallback.
 
 Output is structured JSON: one row per detection, preserving the original box
 and detection confidence, the clipped extraction box (when different), and the
@@ -20,6 +24,9 @@ dropped; failures carry an explicit status/reason.
 Examples (validation only):
   # detection-only, using existing val detection records
   python scripts/run_pipeline_e2e.py --detections results/predictions/det_yolo26s_unsliced-val.json --classifier none --out results/predictions/e2e/val_detection_only.json
+
+  # Track A classical HOG-SVM (local checkpoint, no download)
+  python scripts/run_pipeline_e2e.py --detections <val.json> --classifier hog-svm --out <out.json>
 
   # Track D fine-tuned (BLOCKED without the HF backbone; no download by default)
   python scripts/run_pipeline_e2e.py --detections <val.json> --classifier dino-ft --out <out.json>
@@ -42,6 +49,9 @@ FROZEN_IMGSZ = 768
 FROZEN_IOU = 0.5
 FROZEN_MAX_DET = 3000
 FROZEN_EXPORT_CONF = 0.001  # map/export confidence (frozen map export)
+
+# Default Track A HOG-SVM checkpoint (P1 seed 0, the primary locked model).
+DEFAULT_HOG_SVM_CHECKPOINT = REPO_ROOT / "models/classical/a_hog-svm_p1_seed0.joblib"
 
 
 def _resolve(path: Path) -> Path:
@@ -110,6 +120,25 @@ def _check_trackd_available() -> tuple[bool, str]:
         return False, f"could not inspect HF cache: {exc}"
 
 
+def _write_blocked_or_error(args, *, status: str, reason: str, n_detections: int) -> int:
+    """Emit a structured blocked/error payload and return exit code 2."""
+    out = {
+        "split": args.split,
+        "status": status,
+        "reason": reason,
+        "detector": "frozen YOLO26s seed1",
+        "classifier": args.classifier,
+        "classification_enabled": True,
+        "classifier_loaded": False,
+        "n_detections": n_detections,
+    }
+    out_path = _resolve(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    print(f"{status.upper()}: {reason}")
+    return 2
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -122,8 +151,12 @@ def main() -> int:
     parser.add_argument("--detector-out", type=Path, default=None,
                         help="output path for --run-detector predictions")
     parser.add_argument("--classifier", default="none",
-                        choices=["none", "dino-ft"],
-                        help="none (detection-only) or dino-ft (Track D fine-tuned)")
+                        choices=["none", "dino-ft", "hog-svm"],
+                        help="none (detection-only), dino-ft (Track D fine-tuned), "
+                             "or hog-svm (Track A classical HOG-SVM)")
+    parser.add_argument("--hog-checkpoint", type=Path, default=None,
+                        help="Track A HOG-SVM checkpoint (default: "
+                             "models/classical/a_hog-svm_p1_seed0.joblib)")
     parser.add_argument("--min-score", type=float, default=0.0,
                         help="keep detections with score >= this (0 = keep all)")
     parser.add_argument("--out", type=Path, required=True,
@@ -164,25 +197,16 @@ def main() -> int:
             if not ok:
                 if not args.allow_download:
                     # BLOCKED: report and exit non-zero WITHOUT downloading.
-                    out = {
-                        "split": args.split,
-                        "status": "blocked",
-                        "reason": (
+                    return _write_blocked_or_error(
+                        args,
+                        status="blocked",
+                        reason=(
                             "Track D backbone not cached locally and download not "
                             "authorized. Real Track D inference is BLOCKED / NOT VERIFIED. "
                             f"({detail}) No fallback classifier was used."
                         ),
-                        "detector": "frozen YOLO26s seed1",
-                        "classifier": "dino-ft",
-                        "classification_enabled": True,
-                        "classifier_loaded": False,
-                        "n_detections": len(kept),
-                    }
-                    out_path = _resolve(args.out)
-                    out_path.parent.mkdir(parents=True, exist_ok=True)
-                    out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
-                    print(f"BLOCKED: {out['reason']}")
-                    return 2
+                        n_detections=len(kept),
+                    )
                 # Explicit download authorization: load the adapter (downloads).
                 from hieroglyph.classification.transformer.fine_tuned_adapter import (
                     FineTunedDinoAdapter,
@@ -207,6 +231,38 @@ def main() -> int:
                     "dino-ft",
                     True,
                 )
+
+        elif args.classifier == "hog-svm":
+            # Track A classical HOG-SVM: local joblib model, no download.
+            # A missing/incompatible checkpoint is a clear actionable error
+            # (no silent fallback, no fabrication).
+            from hieroglyph.classification.classical.classical_hog_adapter import (
+                ClassicalHOGAdapter,
+            )
+
+            ckpt = args.hog_checkpoint or DEFAULT_HOG_SVM_CHECKPOINT
+            adapter = ClassicalHOGAdapter(checkpoint=ckpt)
+            try:
+                adapter.load()  # lazy; raises FileNotFoundError/TypeError/ValueError
+            except FileNotFoundError as exc:
+                return _write_blocked_or_error(
+                    args,
+                    status="blocked",
+                    reason=f"Track A HOG-SVM checkpoint not found: {exc} No fallback classifier was used.",
+                    n_detections=len(kept),
+                )
+            except (TypeError, ValueError) as exc:
+                return _write_blocked_or_error(
+                    args,
+                    status="error",
+                    reason=f"Track A HOG-SVM checkpoint incompatible: {exc} No fallback classifier was used.",
+                    n_detections=len(kept),
+                )
+            classifier, classifier_name, classifier_loaded = (
+                adapter,
+                "hog-svm",
+                True,
+            )
 
     # 4. Run the orchestrator (imports lazily; no download here).
     from hieroglyph.pipeline.e2e import run_pipeline
@@ -259,11 +315,17 @@ def main() -> int:
             for r in output.rows
         ],
         "notes": {
-            "track_d_always_predicts": True,
+            "track_a_always_predicts": args.classifier == "hog-svm",
+            "track_a_score_is_calibrated": args.classifier == "hog-svm",
+            "track_a_score_is_calibrated_reject": False,
+            "track_d_always_predicts": args.classifier == "dino-ft",
             "track_d_score_is_calibrated_reject": False,
-            "track_d_limitation": (
-                "Fine-tuned DINOv2 always returns one of its 751 classes, including "
-                "on non-sign inputs; its max softmax is not a calibrated reject score."
+            "limitation": (
+                "Track A HOG-SVM always returns one of its own classes (no reject/"
+                "unknown outcome); its temperature-scaled probability is a calibrated "
+                "class probability but not an 'is this a sign' rejection threshold. "
+                "Track D fine-tuned DINOv2 always returns one of its 751 classes; "
+                "its max softmax is not a calibrated reject score."
                 if classification_enabled
                 else "Detection-only: no classifier was used; labels/scores absent."
             ),
