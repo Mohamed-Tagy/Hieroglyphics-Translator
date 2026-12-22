@@ -49,6 +49,9 @@ for f in tables:
             add(v, f.name)
 for f in [repo / "results/phase5/recovery/summary.json", repo / "data/splits/summary.json"]:
     walk(json.loads(f.read_text(encoding="utf-8")), f.name)
+# Detector scores written next to the validation tables (Track E's evaluator).
+for f in sorted((repo / "results/metrics/validation").glob("*.json")):
+    walk(json.loads(f.read_text(encoding="utf-8")), f.name)
 for f in list((repo / "configs").rglob("*.yaml")):
     walk(yaml.safe_load(f.read_text(encoding="utf-8")), f.name)
 texts = [

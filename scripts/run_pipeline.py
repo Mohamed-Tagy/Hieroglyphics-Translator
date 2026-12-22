@@ -1,4 +1,4 @@
-"""Label the boxes of a detector with a Track D classifier and write pipeline files.
+"""Label the boxes of a detector with a classifier and write pipeline files.
 
 Usage:
     python scripts/run_pipeline.py --config configs/transformer/pipe_contour-baseline_dinov2-small-linear.yaml
@@ -6,14 +6,16 @@ Usage:
 
 For the validation pages and then the test pages, the script reads the detector
 file named in the config, keeps the boxes with ``score >= min_score``, cuts each
-box out of its page, classifies it, and writes
+box out of its page, classifies it with the classifier the config names
+(``classifier_kind``: ``linear``, ``finetuned`` or ``hog-svm``), and writes
 
 * ``results/predictions/validation/pipe_<detector>_<classifier>.json`` and
 * ``results/predictions/pipe_<detector>_<classifier>.json``,
 
 each with a ``.meta.json`` note next to it. ``python scripts/score_predictions.py``
 turns them into scores. ``--validation-only`` stops before the test pages; use it
-while ``min_score`` is still being chosen.
+while ``min_score`` is still being chosen. A config whose detector has no file
+for the test pages is run on the validation pages only.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from pathlib import Path
 
 from hieroglyph.classification.transformer.classifier import DinoClassifier
 from hieroglyph.classification.transformer.pipeline_file import (
+    config_splits,
     label_boxes,
     load_config,
     pipeline_file_name,
@@ -33,6 +36,23 @@ from hieroglyph.evaluation.scoring import load_labels
 from hieroglyph.utils import paths
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def build_classifier(kind: str, device: str | None):
+    """Return an unloaded classifier of the kind a config names.
+
+    Every kind has ``load(checkpoint_path)`` and ``predict(images)`` (GUIDELINES.md
+    section 6). HOG with the SVM runs on the CPU and takes no device.
+    """
+    if kind == "linear":
+        return DinoClassifier(device=device)
+    if kind == "finetuned":
+        from hieroglyph.classification.transformer.finetune import FineTunedDinoClassifier
+
+        return FineTunedDinoClassifier(device=device)
+    from hieroglyph.classification.classical.classical_hog_adapter import ClassicalHOGAdapter
+
+    return ClassicalHOGAdapter()
 
 
 def main() -> None:
@@ -45,9 +65,10 @@ def main() -> None:
     config = load_config(args.config)
     file_name = pipeline_file_name(config)
     labels = load_labels()
-    classifier = DinoClassifier(device=args.device).load(REPO_ROOT / config["checkpoint"])
+    classifier = build_classifier(config["classifier_kind"], args.device)
+    classifier.load(REPO_ROOT / config["checkpoint"])
 
-    for split in ["val"] if args.validation_only else ["val", "test"]:
+    for split in ["val"] if args.validation_only else config_splits(config):
         pages = load_pages(split)
         page_files = {
             int(image["id"]): paths.processed_dir() / "pages" / image["file_name"]

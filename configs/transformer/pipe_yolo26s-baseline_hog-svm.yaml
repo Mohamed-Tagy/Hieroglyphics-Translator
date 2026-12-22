@@ -1,0 +1,22 @@
+# Pipeline: Track E's YOLO boxes (validation pages) + Track A's HOG with an SVM.
+# Run: python scripts/run_pipeline.py --config configs/transformer/pipe_yolo26s-baseline_hog-svm.yaml
+# Needs the page pictures in data/processed/pages/ and the checkpoint below.
+
+track: d
+data_tag: data-v1
+
+detector: yolo26s-baseline      # name in the pipeline file name
+classifier: hog-svm    # name in the pipeline file name
+classifier_kind: hog-svm
+
+# The only committed file of YOLO boxes: the validation pages, from the weights
+# yolo26s_baseline_seed0 at size 512 (see its .meta.json). There is no file for the
+# test pages, so this chain is run and scored on the validation pages only.
+detections:
+  val: results/predictions/det_yolo26s_unsliced-val.json
+
+checkpoint: models/classical/a_hog-svm_p1_seed0.joblib   # HOG + SVM of Track A, seed 0, P1 (in Git)
+
+# The working confidence of the YOLO detector (Track E): the value its precision and
+# recall are reported at and the one the demo service uses. Not chosen on these pages.
+min_score: 0.25

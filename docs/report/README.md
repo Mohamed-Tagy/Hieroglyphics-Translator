@@ -47,3 +47,5 @@ It prints the decimals and the large whole numbers it could not find in a result
 The table of all tracks is `results/figures/all_tracks_table.tex`, written by `scripts/make_results_assets.py`.
 
 Fig. 6 (the demo) is drawn in `report.tex` itself. The counts of Section III-F and of the chain on YOLO boxes come from `backend/VERIFICATION.md`, `backend/handoff/sample_responses/` and `results/final/VALIDATION_COMPARISON.md` (Track E's validation run of the chain); `check_numbers.py` reads these reports and those in `results/track_a/` and `results/track_d/`.
+
+The end-to-end scores of the chains (Table IX) come from `pipeline_runs.csv` in `results/metrics/` (test pages) and in `results/metrics/validation/` (validation pages). The AP50 of the committed file of YOLO boxes comes from `results/metrics/validation/det_yolo26s_unsliced-val.metrics.json`, written by `scripts/eval_detection.py`.

@@ -1,0 +1,22 @@
+# Pipeline: Track E's YOLO boxes (validation pages) + Track D's fine-tuned DINOv2.
+# Run: python scripts/run_pipeline.py --config configs/transformer/pipe_yolo26s-baseline_dinov2-small-ft.yaml
+# Needs the page pictures in data/processed/pages/ and the checkpoint below.
+
+track: d
+data_tag: data-v1
+
+detector: yolo26s-baseline      # name in the pipeline file name
+classifier: dinov2-small-ft    # name in the pipeline file name
+classifier_kind: finetuned
+
+# The only committed file of YOLO boxes: the validation pages, from the weights
+# yolo26s_baseline_seed0 at size 512 (see its .meta.json). There is no file for the
+# test pages, so this chain is run and scored on the validation pages only.
+detections:
+  val: results/predictions/det_yolo26s_unsliced-val.json
+
+checkpoint: models/transformer/d_dinov2-small-ft_p1_seed0.pt   # fine-tuned DINOv2, seed 0, P1 (scripts/finetune_dinov2.py)
+
+# The working confidence of the YOLO detector (Track E): the value its precision and
+# recall are reported at and the one the demo service uses. Not chosen on these pages.
+min_score: 0.25

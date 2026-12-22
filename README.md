@@ -35,7 +35,7 @@ Share of test signs named correctly (top-1), mean over three seeds where a model
 | DINOv2, frozen, trained linear layer (D) | 0.743 | 0.572 | 0.303 |
 | DINOv2, fine-tuned (D) | 0.863 | 0.738 | 0.588 |
 
-The full table with every model and the spread over seeds is [results/figures/all_tracks_table.md](results/figures/all_tracks_table.md). On the 15 test pages the YOLO sign finder reaches AP50 0.561 and the contour sign finder 0.215; the one chain that was scored end to end (contour boxes named by the DINOv2 linear layer) has F1 0.261. What these numbers mean, and where the models fail, is in the report.
+The full table with every model and the spread over seeds is [results/figures/all_tracks_table.md](results/figures/all_tracks_table.md). On the 15 test pages the YOLO sign finder reaches AP50 0.561 and the contour sign finder 0.215; of the chains scored end to end on the test pages, the best (contour boxes named by the fine-tuned DINOv2) has F1 0.303; the same boxes named by the DINOv2 linear layer give 0.261 and by HOG with the SVM 0.242. A chain with YOLO boxes is scored on the validation pages only, because the repository has no YOLO boxes for the test pages. What these numbers mean, and where the models fail, is in the report.
 
 ## Where to start
 
@@ -68,7 +68,7 @@ Then follow [data/README.md](data/README.md) to download the datasets.
 
 To score the prediction files in `results/predictions/`, run `python scripts/score_predictions.py`. The tables go to `results/metrics/`. With `--split val` it scores the validation files in `results/predictions/validation/` instead and writes to `results/metrics/validation/`; those numbers are for choosing settings only.
 
-The same command scores pipeline files (`results/predictions/pipe_<detector>_<classifier>.json`: detector boxes with a Gardiner code each) and writes the end-to-end precision, recall and F1 to `results/metrics/pipeline_runs.csv`. A first pipeline file, Track A's contour boxes labelled by Track D's linear layer, is made by `python scripts/run_pipeline.py --config configs/transformer/pipe_contour-baseline_dinov2-small-linear.yaml`. The same script labels the boxes of any detector file named in its config.
+The same command scores pipeline files (`results/predictions/pipe_<detector>_<classifier>.json`: detector boxes with a Gardiner code each) and writes the end-to-end precision, recall and F1 to `results/metrics/pipeline_runs.csv`. A first pipeline file, Track A's contour boxes labelled by Track D's linear layer, is made by `python scripts/run_pipeline.py --config configs/transformer/pipe_contour-baseline_dinov2-small-linear.yaml`. The same script labels the boxes of any detector file named in its config, with the classifier the config names (`classifier_kind`: `linear`, `finetuned` or `hog-svm`). Every scored chain has a config of this form in `configs/transformer/` (`pipe_<detector>_<classifier>.yaml`). A config without a detector file for the test pages, as for the YOLO boxes, is run on the validation pages only; its scores are in `results/metrics/validation/pipeline_runs.csv`.
 
 Track D: to compute the frozen DINOv2 features of every crop, run `python scripts/extract_features.py --config configs/transformer/dinov2-small.yaml`. They go to `data/processed/features/` (not in Git). The first run downloads the network (about 88 MB) from Hugging Face.
 
@@ -130,7 +130,7 @@ signs = [(box.tolist(), label, score) for (box, _), (label, score) in zip(kept, 
 - `ImageOps.exif_transpose` matters for phone photos: the sign finder turns the picture the way the camera recorded it, so the picture that is cut must be turned the same way.
 - On the page above (1150 x 1600 pixels, 455 true signs) this gives 974 boxes, of which 275 pass the threshold. Finding the boxes takes about 0.1 s and naming them about 1 s on a laptop GPU; loading the classifier the first time takes about 15 s.
 - The checkpoint is not in Git. Build it with `scripts/extract_features.py` and then `scripts/run_linear.py`, as described under Setup.
-- The measured quality of this chain on the 15 test pages is in `results/metrics/pipeline_runs.csv` (end-to-end F1 0.261). It is a baseline, not a finished reader.
+- The measured quality of this chain on the 15 test pages is in `results/metrics/pipeline_runs.csv` (end-to-end F1 0.261, and 0.303 when the fine-tuned DINOv2 names the same boxes). It is a baseline, not a finished reader.
 
 Any other classifier with `load` and `predict` (Track A, Track B, Track C) can take the place of `DinoClassifier`. A YOLO detector can take the place of the contour finder once its weights are on the machine.
 

@@ -7,8 +7,10 @@ pipeline format of GUIDELINES.md section 6: the detector's box and score, plus
 ``label_score``.
 
 The classifier can be any object with ``predict(images)`` that returns
-``(label, score)`` pairs, so a detector of another track can be used the same
-way.
+``(label, score)`` pairs, so a detector or a classifier of another track can be
+used the same way. A config names the kind of classifier in ``classifier_kind``:
+the linear layer on frozen DINOv2 (the default), the fine-tuned DINOv2, or
+Track A's HOG with an SVM.
 """
 
 from __future__ import annotations
@@ -30,6 +32,9 @@ CONFIG_KEYS = [
     "min_score",
 ]
 
+# The classifiers a config can ask for. ``scripts/run_pipeline.py`` builds them.
+CLASSIFIER_KINDS = ["linear", "finetuned", "hog-svm"]
+
 
 def load_config(path: Path) -> dict:
     """Read a pipeline config and check that every setting is there."""
@@ -45,7 +50,23 @@ def load_config(path: Path) -> dict:
                 f"{key} '{config[key]}' cannot be part of a file name: use lower-case "
                 "letters, digits, dots and hyphens, and no underscore"
             ) from None
+    config.setdefault("classifier_kind", "linear")
+    if config["classifier_kind"] not in CLASSIFIER_KINDS:
+        raise ValueError(
+            f"classifier_kind '{config['classifier_kind']}' is not one of: "
+            f"{', '.join(CLASSIFIER_KINDS)}"
+        )
+    if "val" not in (config["detections"] or {}):
+        raise ValueError("detections needs a file for val: settings are chosen there")
     return config
+
+
+def config_splits(config: dict) -> list[str]:
+    """Return the page splits a config has a detector file for, validation first.
+
+    A detector that was only run on the validation pages gives ``["val"]``.
+    """
+    return ["val", "test"] if "test" in config["detections"] else ["val"]
 
 
 def pipeline_file_name(config: dict) -> str:

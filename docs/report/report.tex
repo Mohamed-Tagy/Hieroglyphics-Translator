@@ -510,8 +510,12 @@ that ship with the application, as a single sign or as a whole inscription. The
 result screen draws the boxes on the photo and lists the signs; for each sign it
 shows the Gardiner code, the score of the classifier, the confidence of the
 sign finder and the description of the sign. A second screen puts the answers
-of the two classifiers for the same sign side by side. The application shows
-only what the service returned and computes nothing itself.
+of the two classifiers for the same sign side by side. When something goes
+wrong (a picture that cannot be read or is too large, no permission for the
+camera, a lost connection, a model that the service no longer offers) the
+application names the problem and offers the next step, for example another
+picture or another model. The application shows only what the service returned
+and computes nothing itself.
 
 \subsubsection{The sign descriptions}
 The descriptions are not written by us. A script
@@ -533,7 +537,8 @@ DINOv2. The files of the HOG models and the fine-tuned DINOv2 of seed~0 are in
 the repository, so the demonstration runs from a clone with the contour sign
 finder. The weights of YOLO are not in the repository; with them in place the
 service offers YOLO as well, but no request with YOLO is recorded
-(\code{backend/VERIFICATION.md}).
+(\code{backend/VERIFICATION.md}). The application has its own tests in
+\code{app/test/}; they were not run for this report.
 
 \subsection{Existing Code and Pretrained Models}
 
@@ -991,46 +996,80 @@ score 0.649 at size 640 and 0.698 at size 768 on validation, and less again at
 
 \subsection{The Whole Pipeline}
 
-One complete chain was scored end to end: the contour sign finder, then the
-DINOv2 linear layer, showing only boxes whose score is at least 0.70 (the
-threshold with the best validation F1).
+Six chains were scored end to end with the shared scoring script: two kinds
+of boxes, each named by three classifiers. The contour boxes exist for the
+validation and the test pages; a box is kept if the sign finder gives it a
+score of at least 0.70, the threshold with the best validation F1 for the
+linear layer. The only YOLO boxes in the repository are for the validation
+pages; they are kept at the working confidence of the detector, 0.25, which was
+not chosen on these pages. Every classifier is the model of seed~0 of P1.
 
 \begin{table*}[!t]
-\caption{End-to-end score of contour boxes named by the DINOv2 linear layer}
+\caption{End-to-end scores of the chains}
 \label{tab:pipe}
 \centering\small
-\begin{tabular}{@{}l r rrr rr@{}}
+\begin{tabular}{@{}l l rrr rr@{}}
 \toprule
-Test pages & True signs & Precision & Recall & F1 & Signs found & Found signs named right \\
+Sign finder & Classifier & Precision & Recall & F1 & Signs found & Found signs named right \\
 \midrule
-All 15       & 4{,}698 & 0.339 & 0.212 & \textbf{0.261} & 0.284 & 0.746 \\
-Unas (2)     & 782     & 0.658 & 0.391 & 0.491 & 0.432 & 0.905 \\
-MEH (13)     & 3{,}916 & 0.279 & 0.176 & 0.216 & 0.254 & 0.692 \\
+\multicolumn{7}{@{}l}{\emph{Test, 15 pages, 4{,}698 true signs}} \\
+Contours & HOG + SVM              & 0.315 & 0.196 & 0.242 & 0.284 & 0.692 \\
+Contours & DINOv2, linear layer   & 0.339 & 0.212 & 0.261 & 0.284 & 0.746 \\
+Contours & DINOv2, fine-tuned     & 0.395 & 0.246 & \textbf{0.303} & 0.284 & 0.869 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Validation, 10 pages, 2{,}384 true signs}} \\
+Contours & HOG + SVM              & 0.343 & 0.303 & 0.322 & 0.406 & 0.745 \\
+Contours & DINOv2, linear layer   & 0.358 & 0.317 & 0.336 & 0.406 & 0.779 \\
+Contours & DINOv2, fine-tuned     & 0.414 & 0.365 & 0.388 & 0.406 & 0.899 \\
+YOLO, early model & HOG + SVM            & 0.257 & 0.294 & 0.274 & 0.475 & 0.619 \\
+YOLO, early model & DINOv2, linear layer & 0.311 & 0.355 & 0.332 & 0.475 & 0.748 \\
+YOLO, early model & DINOv2, fine-tuned   & 0.368 & 0.421 & 0.393 & 0.475 & 0.887 \\
 \bottomrule
 \end{tabular}
 
 \vspace{3pt}
-\begin{minipage}{0.97\linewidth}\footnotesize Recall is the product of the last two columns: a sign must be found and then named.\end{minipage}
+\begin{minipage}{0.97\linewidth}\footnotesize Recall is the product of the last two columns: a sign must be found and then named. A YOLO chain has no test row because the repository holds no YOLO boxes for the test pages.\end{minipage}
 \end{table*}
 
-Table~\ref{tab:pipe} gives the result and separates the two sources of error. The classifier names three of
-four found signs correctly, close to its accuracy on clean crops (0.743), so
-imperfect boxes cost it little. The loss is in the first step: the contour
-finder reaches only 28\% of the true signs. \textbf{The detector, not the
-classifier, limits the system.} A chain with YOLO boxes and a fine-tuned
-classifier uses a better model at both steps. Its code is in the repository
-(Section~\ref{sec:demo}), and Track E ran it on the 10 validation pages
-(\code{results/final/VALIDATION_COMPARISON.md}). The committed file of YOLO
-boxes for these pages holds 12{,}682 boxes, kept down to a confidence of 0.001,
-and 1{,}565 of them sit on one of the 2{,}457 true signs. Of these, HOG with
-the SVM names 856 correctly and the fine-tuned DINOv2 1{,}289: with the better
-classifier the chain finds and names about half of all true signs, against
-about a third. On a CPU that run takes 882 seconds against 68. These are
-validation numbers from one run. They are counted by Track E's own script, not
-by the shared scoring script, and without a threshold on the boxes, so their
-precision means little and they cannot be set beside Table~\ref{tab:pipe}.
-For the test pages no prediction file of this chain exists, and this report
-gives no test number for it.
+Table~\ref{tab:pipe} gives the scores and separates the two sources of error.
+
+\textbf{A better classifier helps, as far as the boxes allow.} On the same
+contour boxes the test F1 rises from 0.242 with HOG and the SVM to 0.261 with
+the DINOv2 linear layer and to 0.303 with the fine-tuned DINOv2. The fine-tuned
+network names 87\% of the found signs correctly, about its accuracy on clean
+crops (0.863), and the linear layer 75\% (0.743 on clean crops), so imperfect
+boxes cost these two little. HOG with the SVM names 69\% of them, against 0.747
+on clean crops. Per source the best chain has an F1 of 0.526 on the two Unas
+pages and 0.260 on the 13 MEH pages.
+
+\textbf{The detector, not the classifier, limits the system.} The contour
+finder reaches only 28\% of the true signs, and no classifier can name a sign
+that has no box. With these boxes even a classifier that never erred would
+have a recall of 0.284 and an F1 of 0.349; the best chain is at 0.303.
+
+\textbf{YOLO boxes: validation pages only, and an early model.} The file of
+YOLO boxes in the repository was written with the weights of an early training
+run at size 512, as its note says. Track E's evaluator gives this file an AP50
+of 0.380 on the validation pages, against 0.706 for the final recipe
+(Table~\ref{tab:yolo}), so these rows do not show what the final detector can
+do. At a confidence of 0.25 the early boxes reach 47\% of the true signs,
+against 41\% for the contours, but fewer of them sit on a sign (0.415 against
+0.460). End to end the two sign finders are level with the fine-tuned DINOv2:
+F1 0.393 and 0.388. The sources differ: on the one Unas page the YOLO boxes
+give 0.602 against 0.485, on the nine MEH pages 0.340 against 0.371. The order
+of the three classifiers is the same on both kinds of boxes. These are
+validation numbers, and the threshold of the contour chain was chosen on these
+pages.
+
+Track E also ran the chain on the same file without a threshold on the boxes
+(\code{results/final/VALIDATION_COMPARISON.md}), counted by its own script. Of
+the 12{,}682 boxes, 1{,}565 sit on one of the 2{,}457 true signs; HOG with the
+SVM names 856 of them correctly and the fine-tuned DINOv2 1{,}289. On a CPU
+that run takes 68 seconds with HOG and 882 with the fine-tuned network.
+
+For the test pages no file of YOLO boxes exists, and the weights of the final
+detector are not in the repository. This report therefore gives no test number
+for a chain with YOLO.
 
 \subsection{Are the Results as Expected?}
 
@@ -1105,7 +1144,7 @@ where contours work.}
 \includegraphics[width=\linewidth]{fig_page_meh.png}\\[1pt]
 {\footnotesize (b) MEH, \code{meh_58}: 2 right, 24 wrong, 80 signs without a box.}
 \end{minipage}
-\caption{The scored pipeline on parts of two test pages (blue: right code;
+\caption{The chain of contour boxes and the DINOv2 linear layer on parts of two test pages (blue: right code;
 orange: wrong code or no sign there; dashed: true sign left without a box). (a)~A success:
 many signs are boxed and named. A sign is left without a box when the contour
 finder misses it or when its name scores below the threshold of 0.70; several
@@ -1131,14 +1170,17 @@ than a third of the accuracy it has on the styles it was trained on, and every
 other model more than half. A trained YOLO
 detector finds signs far better than image contours (AP50 0.561 against 0.215)
 but still misses more than half of them at its working threshold, and in the
-one chain we scored end to end (F1 0.261) finding the signs is the weak step.
+chains we scored end to end (best test F1 0.303) finding the signs is the
+weak step.
 The parts are joined in a service and a phone application that name the signs
 on a photograph and show their descriptions.
 
 \subsection{Limits of This Work}
-Glyphnet, planned as a second CNN, was not implemented. Only one pipeline was
-scored end to end on the test pages, and it uses the weaker sign finder; the
-chain with YOLO boxes has validation counts only. The weights of YOLO are
+Glyphnet, planned as a second CNN, was not implemented. Every chain
+scored on the test pages uses the weaker sign finder. Chains with YOLO boxes
+are scored on the validation pages only and with the boxes of an early model,
+because neither the boxes nor the weights of the final detector are in the
+repository. The weights of YOLO are
 not stored in the repository, so from a clone the demonstration runs with the
 contour sign finder, and no run of the application on a phone is recorded in
 the repository. The sign descriptions cover 730 of the 817 codes. Settings were chosen with one seed, and several differences between
@@ -1150,10 +1192,9 @@ pages.
 
 \subsection{Future Work}
 \begin{itemize}
-\item Score the chain with YOLO boxes and a fine-tuned classifier on the test
-pages, with a box threshold chosen on validation. So far it has validation
-counts only, and only the chain with the weaker model at both steps has a
-prediction file.
+\item Score the chain with the final YOLO detector and a fine-tuned classifier
+on the test pages. So far a chain with YOLO is scored on the validation pages
+only, with the boxes of an early model.
 \item For the style shift: train on a mix of styles that includes some carved
 stone, or imitate relief in the augmentation (shading, noise, low contrast).
 \item For rare signs: draw the Siamese training pairs evenly over classes, and
@@ -1189,7 +1230,7 @@ Siamese & \code{python scripts/train_siamese.py --config configs/metric/siamese-
 DINOv2 & \code{python scripts/extract_features.py --config configs/transformer/dinov2-small.yaml}, then \code{scripts/run_prototypes.py}, \code{run_knn.py} or \code{run_linear.py} with a config from \code{configs/transformer/} \\
 DINOv2, fine-tuned & \code{python scripts/finetune_dinov2.py --config configs/transformer/dinov2-small-ft_p1.yaml}, after \code{run_linear.py} for the same protocol \\
 YOLO & \code{python scripts/train_yolo.py configs/detection/yolo26s_a2.yaml}; the test evaluation is \code{scripts/eval_test_frozen.py}, which reads \code{configs/detection/frozen_detection.yaml} \\
-Pipeline & \code{python scripts/run_pipeline.py --config configs/transformer/pipe_contour-baseline_dinov2-small-linear.yaml} \\
+Pipeline & \code{python scripts/run_pipeline.py --config configs/transformer/pipe_contour-baseline_dinov2-small-linear.yaml}; each chain of Table~\ref{tab:pipe} has a config of this form, \code{pipe_<sign finder>_<classifier>.yaml} \\
 Chain on any boxes & \code{python scripts/run_pipeline_e2e.py --detections results/predictions/det_yolo26s_unsliced-val.json --classifier hog-svm --out out.json} (or \code{--classifier dino-ft}) \\
 Demonstration & service: \code{backend/README.md}; phone application: \code{app/README.md} \\
 All scores & \code{python scripts/score_predictions.py} (add \code{--split val} for the validation files) \\
@@ -1213,13 +1254,17 @@ score files, and \code{docs/decisions.md}.
 \item YOLO: validation in \code{results/phase3a/} and \code{results/phase4/},
 test in \code{results/phase5/recovery/summary.json}. These are the detector's
 own evaluation files; they are not produced by the shared scoring script.
-\item Pipeline (Table~\ref{tab:pipe}): \code{results/metrics/pipeline_runs.csv}.
+\item Pipeline (Table~\ref{tab:pipe}): \code{pipeline_runs.csv} in
+\code{results/metrics/} for the test pages and in
+\code{results/metrics/validation/} for the validation pages. The AP50 of the
+file of YOLO boxes: \code{det_yolo26s_unsliced-val.metrics.json} in
+\code{results/metrics/validation/}.
 \item Confusion (Figs.~\ref{fig:confcat}, \ref{fig:confsign},
 Table~\ref{tab:pairs}): \code{confusion_categories_p1.csv},
 \code{confusion_categories_p3.csv} and \code{confusion_pairs.md} in
 \code{results/figures/}.
 \item Dataset counts: \code{data/splits/summary.json}.
-\item Chain on YOLO boxes (Section~\ref{sec:results}):
+\item Track E's run of the chain on YOLO boxes (Section~\ref{sec:results}):
 \code{results/final/VALIDATION_COMPARISON.md} and
 \code{results/final/validation_e2e_metrics.json}.
 \item Demonstration (Section~\ref{sec:demo}): \code{backend/VERIFICATION.md}
