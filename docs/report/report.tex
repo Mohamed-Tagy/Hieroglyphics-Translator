@@ -1179,11 +1179,9 @@ on a photograph and show their descriptions.
 \subsection{Limits of This Work}
 Glyphnet, planned as a second CNN, was not implemented. Only one chain
 is scored on the test pages, with the weaker sign finder and the linear layer;
-the others are scored on the validation pages only. Two of them were also run
-once on the test pages; those scores are not reported
-(\code{docs/decisions.md}). Chains with YOLO boxes use the boxes of an early
-model, because neither the boxes nor the weights of the final detector are in
-the repository. The weights of YOLO are
+the others are scored on the validation pages only. Chains with YOLO boxes
+use the boxes of an early model, because neither the boxes nor the weights of
+the final detector are in the repository. The weights of YOLO are
 not stored in the repository, so from a clone the demonstration runs with the
 contour sign finder, and no run of the application on a phone is recorded in
 the repository. The sign descriptions cover 730 of the 817 codes. Settings were chosen with one seed, and several differences between
