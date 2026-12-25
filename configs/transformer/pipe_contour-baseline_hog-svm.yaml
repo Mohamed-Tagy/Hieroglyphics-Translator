@@ -9,10 +9,11 @@ detector: contour-baseline      # name in the pipeline file name
 classifier: hog-svm    # name in the pipeline file name
 classifier_kind: hog-svm
 
-# The detector files of Track A (configs/detection/contour_baseline.yaml), one per split.
+# The detector file of Track A (configs/detection/contour_baseline.yaml) for the validation
+# pages. No file for the test pages is named on purpose: this chain is run and scored on the
+# validation pages only (docs/decisions.md, 2026-12-25).
 detections:
   val: results/predictions/det_contour_baseline-val.json
-  test: results/predictions/det_contour_baseline-test.json
 
 checkpoint: models/classical/a_hog-svm_p1_seed0.joblib   # HOG + SVM of Track A, seed 0, P1 (in Git)
 
