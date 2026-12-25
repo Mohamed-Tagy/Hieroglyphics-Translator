@@ -1,10 +1,4 @@
 run,detector,classifier,subset,n_pages,n_true,n_true_ignored,n_pred,n_pred_ignored,n_matched,tp,fp,fn,precision,recall,f1,det_precision,det_recall,det_f1,label_accuracy
-pipe_contour-baseline_dinov2-small-ft,contour-baseline,dinov2-small-ft,main,15,4698,122,2934,49,1333,1158,1776,3540,0.394683,0.246488,0.303459,0.454329,0.283738,0.349319,0.868717
-pipe_contour-baseline_dinov2-small-ft,contour-baseline,dinov2-small-ft,source_meh,13,3916,89,2469,33,995,830,1639,3086,0.336168,0.211951,0.259984,0.402997,0.254086,0.311668,0.834171
-pipe_contour-baseline_dinov2-small-ft,contour-baseline,dinov2-small-ft,source_unas,2,782,33,465,16,338,328,137,454,0.705376,0.419437,0.526063,0.726882,0.432225,0.542101,0.970414
 pipe_contour-baseline_dinov2-small-linear,contour-baseline,dinov2-small-linear,main,15,4698,122,2934,49,1333,995,1939,3703,0.339127,0.211792,0.260744,0.454329,0.283738,0.349319,0.746437
 pipe_contour-baseline_dinov2-small-linear,contour-baseline,dinov2-small-linear,source_meh,13,3916,89,2469,33,995,689,1780,3227,0.279060,0.175945,0.215818,0.402997,0.254086,0.311668,0.692462
 pipe_contour-baseline_dinov2-small-linear,contour-baseline,dinov2-small-linear,source_unas,2,782,33,465,16,338,306,159,476,0.658065,0.391304,0.490778,0.726882,0.432225,0.542101,0.905325
-pipe_contour-baseline_hog-svm,contour-baseline,hog-svm,main,15,4698,122,2934,49,1333,923,2011,3775,0.314588,0.196467,0.241876,0.454329,0.283738,0.349319,0.692423
-pipe_contour-baseline_hog-svm,contour-baseline,hog-svm,source_meh,13,3916,89,2469,33,995,637,1832,3279,0.257999,0.162666,0.199530,0.402997,0.254086,0.311668,0.640201
-pipe_contour-baseline_hog-svm,contour-baseline,hog-svm,source_unas,2,782,33,465,16,338,286,179,496,0.615054,0.365729,0.458701,0.726882,0.432225,0.542101,0.846154
